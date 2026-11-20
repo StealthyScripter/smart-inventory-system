@@ -1,0 +1,70 @@
+{
+  "title": "Smart Inventory",
+  "slug": "smart-inventory",
+  "summary": "Manage products, suppliers, stock levels and audited adjustments.",
+  "excerpt": "Manage products, suppliers, stock levels and audited adjustments.",
+  "status": {
+    "value": "repository project; release status unverified",
+    "source": "../README.md"
+  },
+  "cover_image": null,
+  "project_story": {
+    "overview": "Manage products, suppliers, stock levels and audited adjustments.",
+    "why_it_exists": {
+      "text": "Provide inventory visibility and accountable stock adjustments across locations.",
+      "basis": "Summary of repository purpose and workflows; not a founder quotation."
+    },
+    "how_it_works": "A server-rendered Rails application uses SQLite and Hotwire for product, location and stock-management workflows.",
+    "technologies": [
+      "Ruby on Rails",
+      "SQLite",
+      "Hotwire",
+      "Turbo",
+      "Stimulus",
+      "importmap"
+    ],
+    "live_url": null,
+    "repo_url": "https://github.com/StealthyScripter/smart-inventory-system",
+    "next_steps": [],
+    "start_date": null,
+    "earliest_recorded_commit_date": "2025-08-11",
+    "start_date_note": "Actual project start date is undocumented. Earliest commit is supplied separately as historical evidence.",
+    "last_updated_date": "2026-06-19",
+    "last_updated_note": "Date of the latest HEAD commit; excludes uncommitted work.",
+    "profile_last_reviewed": "2026-11-19"
+  },
+  "screenshots": [],
+  "features": [
+    "Product catalog",
+    "Locations",
+    "Suppliers",
+    "Stock visibility",
+    "Audited adjustments",
+    "Role-based inventory access"
+  ],
+  "video": null,
+  "collaborators": [],
+  "related_links": [
+    {
+      "title": "Source repository",
+      "url": "https://github.com/StealthyScripter/smart-inventory-system"
+    },
+    {
+      "title": "README.md",
+      "path": "../README.md"
+    }
+  ],
+  "evidence": {
+    "repository_revision": "6f6c79ce80b02f35b0a7bffae50ae39a55d8756d",
+    "repository_url_source": "git remote origin",
+    "date_source": "full local Git history",
+    "content_sources": [
+      "../README.md"
+    ]
+  },
+  "notes": [
+    "Live deployment URL and named collaborators are not verified.",
+    "Screenshots and video are missing; no synthetic media or demo records were added.",
+    "Status describes repository evidence, not production availability."
+  ]
+}
