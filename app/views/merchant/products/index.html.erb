@@ -44,7 +44,7 @@
             </div>
             <div class="card-meta">
               <span><%= product.supplier&.name %></span>
-              <span><%= currency(product.selling_price.to_f) %></span>
+              <span><%= currency(product.selling_price, product.currency) %></span>
               <span>Stock <strong><%= number_with_delimiter(product.total_stock) %></strong></span>
             </div>
             <div class="card-actions">

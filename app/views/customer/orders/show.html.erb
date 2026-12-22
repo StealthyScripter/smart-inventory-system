@@ -14,7 +14,7 @@
 
   <div class="dashboard-card-grid">
     <%= render "shared/metric_card", label: "Status", value: @order.status.titleize %>
-    <%= render "shared/metric_card", label: "Total", value: currency(@order.total_amount.to_f) %>
+    <%= render "shared/metric_card", label: "Total", value: currency(@order.total_amount, @order.currency) %>
     <%= render "shared/metric_card", label: "Submitted", value: (@order.submitted_at&.to_date || @order.created_at.to_date) %>
   </div>
 </section>

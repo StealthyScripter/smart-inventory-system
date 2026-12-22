@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_06_18_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_000000) do
   create_table "account_memberships", force: :cascade do |t|
     t.integer "account_id", null: false
     t.boolean "active", default: true, null: false
@@ -29,6 +29,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_18_000000) do
     t.string "account_type", null: false
     t.datetime "created_at", null: false
     t.integer "created_by_id"
+    t.string "currency", default: "USD", null: false
     t.string "name", null: false
     t.string "status", default: "active", null: false
     t.datetime "updated_at", null: false
@@ -290,6 +291,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_18_000000) do
 
   create_table "orders", force: :cascade do |t|
     t.datetime "created_at", null: false
+    t.string "currency", default: "USD", null: false
     t.integer "customer_account_id"
     t.string "order_number", null: false
     t.string "status", default: "pending", null: false

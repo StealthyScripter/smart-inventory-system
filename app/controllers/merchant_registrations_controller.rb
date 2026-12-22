@@ -14,7 +14,8 @@ class MerchantRegistrationsController < ApplicationController
 
     User.transaction do
       @user.save!
-      account = Account.create_with_owner!(creator: @user, name: shop_name, account_type: account_type)
+      account = Account.create_with_owner!(creator: @user, name: shop_name, account_type: account_type,
+        currency: merchant_params.fetch(:currency, "USD"))
       supplier = Supplier.create!(name: shop_name, default_lead_time_days: 7, shop_status: "draft")
       MerchantProfile.create!(account: account, supplier: supplier, display_name: shop_name)
     end
@@ -22,7 +23,8 @@ class MerchantRegistrationsController < ApplicationController
     reset_session
     session[:user_id] = @user.id
     redirect_to merchant_root_path, notice: "Welcome! Your merchant account has been created."
-  rescue ActiveRecord::RecordInvalid
+  rescue ActiveRecord::RecordInvalid => error
+    @user.errors.add(:base, "Choose a supported currency.") if error.record.errors[:currency].any?
     render :new, status: :unprocessable_content
   end
 
@@ -36,7 +38,7 @@ class MerchantRegistrationsController < ApplicationController
   end
 
   def merchant_params
-    params.fetch(:merchant, {}).permit(:account_type, :shop_name)
+    params.fetch(:merchant, {}).permit(:account_type, :shop_name, :currency)
   end
 
   def user_params

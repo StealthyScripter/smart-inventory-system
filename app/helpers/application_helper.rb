@@ -304,8 +304,16 @@ module ApplicationHelper
     end
   end
 
-  def currency(amount)
-    number_to_currency(amount, precision: 2)
+  def currency(amount, code = "USD")
+    return currency_totals(amount) if amount.is_a?(Hash)
+
+    number_to_currency(amount, precision: 2, unit: code == "USD" ? "$" : "#{code} ")
+  end
+
+  def currency_totals(totals)
+    return currency(0) if totals.empty?
+
+    totals.sort.map { |code, amount| currency(amount, code) }.join(" · ")
   end
 
   def page_number

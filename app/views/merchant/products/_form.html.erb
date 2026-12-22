@@ -70,12 +70,12 @@
           </div>
 
           <div class="form-group">
-            <%= form.label :unit_cost, "Unit Cost ($)", class: "form-label" %>
+            <%= form.label :unit_cost, "Unit Cost (#{current_merchant_account&.currency || "USD"})", class: "form-label" %>
             <%= form.number_field :unit_cost, step: 0.01, min: 0, class: "form-input" %>
           </div>
 
           <div class="form-group">
-            <%= form.label :selling_price, "Selling Price ($)", class: "form-label" %>
+            <%= form.label :selling_price, "Selling Price (#{current_merchant_account&.currency || "USD"})", class: "form-label" %>
             <%= form.number_field :selling_price, step: 0.01, min: 0, class: "form-input" %>
           </div>
 
@@ -130,12 +130,12 @@
 
             <div>
               <div class="form-group">
-                <%= label_tag "marketplace_listing_public_price", "Public Price ($)", class: "form-label" %>
+                <%= label_tag "marketplace_listing_public_price", "Public Price (#{current_merchant_account&.currency || "USD"})", class: "form-label" %>
                 <%= number_field_tag "marketplace_listing[public_price]", listing.public_price, step: 0.01, min: 0, class: "form-input" %>
               </div>
 
               <div class="form-group">
-                <%= label_tag "marketplace_listing_sale_price", "Sale Price ($)", class: "form-label" %>
+                <%= label_tag "marketplace_listing_sale_price", "Sale Price (#{current_merchant_account&.currency || "USD"})", class: "form-label" %>
                 <%= number_field_tag "marketplace_listing[sale_price]", listing.sale_price, step: 0.01, min: 0, class: "form-input" %>
               </div>
 

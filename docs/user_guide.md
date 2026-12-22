@@ -12,7 +12,7 @@ Use a current browser. Paths below start at your site's address. For example, on
 | Work for an existing shop | Ask the shop owner to add your existing email | `/merchants/sign_in` |
 | Manage internal inventory or platform users | Ask your administrator for a role and location | `/login`, then `/dashboard` or `/admin/users` |
 
-Enter your name, email and a password of at least six characters and confirm it when registering. Use a unique password. Select **Individual** for a one-person shop or **Enterprise** for a team. A new shop starts in draft. Signing in through a different page does not change your role. Log out before switching users on a shared device. For local practice only, see the [demo accounts](demo_user_matrix.md).
+Enter your name, email and a password of at least six characters and confirm it when registering. Use a unique password. Select **Individual** for a one-person shop or **Enterprise** for a team. Choose **US dollar (USD)** or **Kenyan shilling (KES)** as your shop currency when registering. The selection is permanent for that shop. Existing shops use USD. A new shop starts in draft. Signing in through a different page does not change your role. Log out before switching users on a shared device. For local practice only, see the [demo accounts](demo_user_matrix.md).
 
 ### Switch shops
 
@@ -25,7 +25,7 @@ Use `/search` for a phrase, merchant or service category. In `/catalog`, choose 
 ## Place and follow a product order
 
 1. Sign in as a customer, open a product, enter the quantity and choose **Add to cart**. Adding the same item again increases its quantity.
-2. At `/cart` enter the desired total and select **Update**, or use **Remove** to delete a line. The minimum quantity is one. Finish or clear your cart before buying from another shop. The cart uses the current sale price, then public price, then the product selling price. Prices are recorded when you submit the order. Remove any withdrawn products before checking out.
+2. At `/cart` enter the desired total and select **Update**, or use **Remove** to delete a line. The minimum quantity is one. Finish or clear your cart before buying from another shop. The cart uses the current sale price, then public price, then the product selling price. Prices and currency are recorded when you submit the order. The dollar symbol means USD. Kenyan shillings display as KES. The app never converts between currencies. Reports show separate totals. Remove any withdrawn products before checking out.
 3. Select **Checkout**, check the total and choose **Create Draft Order** once. Despite the label, this submits a **pending order**. The checkout screen now shows a fresh cart and may display zero. Check `/customer/orders` before placing another order.
 4. On that checkout screen, **Start Manual Payment** creates a pending payment record. This is a test/manual workflow. It does not charge a card or confirm payment. If the button is gone or payment is uncertain, give the operator your order number before trying again. Never send card details by message.
 5. Open the order under `/customer/orders` for individual item progress, tracking and **PDF Receipt**. Items can ship separately. A receipt alone does not establish payment. There is no customer order cancellation or refund control here. Contact the merchant about changes.

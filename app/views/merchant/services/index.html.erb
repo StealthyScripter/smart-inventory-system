@@ -15,7 +15,7 @@
           </div>
           <h3 class="card-title"><%= service.service_category %></h3>
           <% if service.name != service.service_category %><div class="card-meta clamp-2"><%= service.name %></div><% end %>
-          <div class="price"><%= service.starting_price.present? ? "From #{currency(service.starting_price.to_f)}" : "Quote required" %></div>
+          <div class="price"><%= service.starting_price.present? ? "From #{currency(service.starting_price, service.currency)}" : "Quote required" %></div>
           <div class="card-actions"><%= link_to "Edit", edit_merchant_service_path(service), class: "btn btn-secondary btn-compact" %></div>
         </article>
       <% end %>

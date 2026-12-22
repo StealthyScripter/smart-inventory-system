@@ -77,6 +77,10 @@ class ServiceListing < ApplicationRecord
     account || supplier&.merchant_account
   end
 
+  def currency
+    merchant_account&.currency || "USD"
+  end
+
   def soft_delete!
     update!(discarded_at: Time.current, status: "archived")
   end

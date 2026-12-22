@@ -71,7 +71,7 @@
           </td>
           <td><%= stock_level.reserved_quantity %></td>
           <td><strong><%= stock_level.available_quantity %></strong></td>
-          <td><%= currency(stock_level.current_quantity * stock_level.product.unit_cost.to_f) %></td>
+          <td><%= currency(stock_level.current_quantity * stock_level.product.unit_cost.to_d, stock_level.product.currency) %></td>
           <td><%= stock_status_badge(stock_level.product, stock_level.location) %></td>
           <% if can_adjust_inventory? %>
             <td>
@@ -93,7 +93,7 @@
         <td><%= @stock_levels.sum(&:current_quantity) %></td>
         <td><%= @stock_levels.sum(&:reserved_quantity) %></td>
         <td><%= @stock_levels.sum(&:available_quantity) %></td>
-        <td><%= currency(@stock_levels.sum { |level| level.current_quantity * level.product.unit_cost.to_f }) %></td>
+        <td><%= currency_totals(StockLevel.value_by_currency(@stock_levels)) %></td>
         <td colspan="<%= can_adjust_inventory? ? 2 : 1 %>"></td>
       </tr>
     </tfoot>

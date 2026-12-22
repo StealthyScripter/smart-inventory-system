@@ -7,9 +7,16 @@ class Payment < ApplicationRecord
   validates :provider, inclusion: { in: PROVIDERS }
   validates :status, inclusion: { in: STATUSES }
   validates :amount, numericality: { greater_than: 0 }
-  validates :currency, presence: true
+  validates :currency, inclusion: { in: Account::CURRENCIES.keys }
+  validate :match_order_currency, on: :create
 
   def paid?
     status == "paid"
+  end
+
+  private
+
+  def match_order_currency
+    errors.add(:currency, "must match the order") if order && currency != order.currency
   end
 end

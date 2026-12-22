@@ -17,7 +17,7 @@
             <span>🏬 <%= item.supplier.name %></span>
             <span>📦 <%= item.quantity %> x <%= item.product.name %></span>
           </div>
-          <div class="price"><%= currency(item.total_amount.to_f) %></div>
+          <div class="price"><%= currency(item.total_amount, item.order.currency) %></div>
             <% next_statuses = OrderItem::TRANSITIONS.fetch(item.fulfillment_status) %>
             <% if next_statuses.any? %>
               <%= form_with url: merchant_order_path(item), method: :patch, local: true, class: "stack" do |form| %>

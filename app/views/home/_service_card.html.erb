@@ -17,7 +17,7 @@
   <div class="card-body">
     <div class="price">
       <% if service.starting_price.present? %>
-        From <%= currency(service.starting_price.to_f) %>
+        From <%= currency(service.starting_price, service.currency) %>
       <% else %>
         Quote required
       <% end %>

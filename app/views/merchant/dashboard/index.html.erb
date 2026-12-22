@@ -48,7 +48,7 @@
   <div class="stat-card merchant-metric-card">
     <%= nav_icon(:analytics) %>
     <div class="stat-header"><span class="stat-title">Sales</span></div>
-    <div class="stat-value"><%= currency(@sales_summary[:sales_total].to_f) %></div>
+    <div class="stat-value"><%= currency(@sales_summary[:sales_total], @sales_summary[:currency]) %></div>
   </div>
 </div>
 

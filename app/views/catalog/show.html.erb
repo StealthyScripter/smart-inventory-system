@@ -24,7 +24,7 @@
 
     <aside class="summary-panel stack">
       <div>
-        <div class="price"><%= currency(@listing.current_price.to_f) %></div>
+        <div class="price"><%= currency(@listing.current_price, @product.currency) %></div>
         <div class="card-meta">
           <span>🏷 <%= @product.category.name %></span>
           <span>★ <%= number_with_precision(@product.average_rating, precision: 1) %></span>

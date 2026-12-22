@@ -7,7 +7,7 @@
 <div class="stats-grid">
   <div class="stat-card">
     <div class="stat-header"><span class="stat-title">Sales</span></div>
-    <div class="stat-value"><%= currency(@summary[:sales_total].to_f) %></div>
+    <div class="stat-value"><%= currency(@summary[:sales_total], @summary[:currency]) %></div>
   </div>
   <div class="stat-card">
     <div class="stat-header"><span class="stat-title">Delivered Items</span></div>

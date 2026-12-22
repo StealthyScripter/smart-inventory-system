@@ -8,7 +8,7 @@ module PaymentProviders
         provider: PROVIDER,
         provider_reference: "manual_#{SecureRandom.hex(8)}",
         amount: order.total_amount,
-        currency: "USD",
+        currency: order.currency,
         status: "pending"
       )
     end

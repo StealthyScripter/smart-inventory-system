@@ -11,7 +11,7 @@
         <%= order.order_number %>
       <% end %>
     </h3>
-    <div class="price"><%= currency(order.total_amount.to_f) %></div>
+    <div class="price"><%= currency(order.total_amount, order.currency) %></div>
   </div>
   <% if local_assigns[:path].present? %>
     <div class="card-actions">

@@ -26,7 +26,7 @@
     </div>
 
     <aside id="booking" class="summary-panel stack">
-      <div class="price"><%= @service.starting_price.present? ? "From #{currency(@service.starting_price.to_f)}" : "Quote required" %></div>
+      <div class="price"><%= @service.starting_price.present? ? "From #{currency(@service.starting_price, @service.currency)}" : "Quote required" %></div>
       <div class="card-meta">
         <span>★ <%= number_with_precision(@service.average_rating, precision: 1) %></span>
         <%= render "shared/status_badge", status: @service.status, label: "Available" %>

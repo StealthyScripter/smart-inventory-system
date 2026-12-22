@@ -11,13 +11,13 @@
         <h3 class="card-title"><%= item.product.marketplace_listing&.title.presence || item.product.name %></h3>
         <div class="card-meta">
           <span>Qty <%= item.quantity %></span>
-          <span><strong><%= currency(item.total_amount) %></strong></span>
+          <span><strong><%= currency(item.total_amount, item.product.currency) %></strong></span>
         </div>
       </article>
     <% end %>
   </div>
   <div class="summary-panel action-row" style="margin: 0 1.25rem 1.25rem; justify-content: space-between;">
-    <div class="price">Total <%= currency(@cart.total_amount) %></div>
+    <div class="price">Total <%= currency(@cart.total_amount, @cart.currency) %></div>
     <%= button_to "Create Draft Order", checkout_path, method: :post, class: "btn btn-primary" %>
     <% if params[:order_id].present? %>
       <%= button_to "Start Manual Payment", payments_path(order_id: params[:order_id]), method: :post, class: "btn btn-secondary" %>

@@ -20,10 +20,10 @@
   <div class="card-body">
     <div class="price">
       <% if sale_price.present? %>
-        <span class="price-sale"><%= currency(sale_price.to_f) %></span>
-        <span class="price-compare"><%= currency(listing.public_price.to_f) %></span>
+        <span class="price-sale"><%= currency(sale_price, product.currency) %></span>
+        <span class="price-compare"><%= currency(listing.public_price, product.currency) %></span>
       <% else %>
-        <%= currency((listing&.current_price || product.selling_price).to_f) %>
+        <%= currency((listing&.current_price || product.selling_price), product.currency) %>
       <% end %>
     </div>
 

@@ -18,10 +18,10 @@
   <div class="card-body">
     <div class="price-row">
       <% if listing.sale_price.present? %>
-        <span class="price"><%= currency(listing.sale_price) %></span>
-        <span class="list-price"><%= currency(listing.public_price) %></span>
+        <span class="price"><%= currency(listing.sale_price, product.currency) %></span>
+        <span class="list-price"><%= currency(listing.public_price, product.currency) %></span>
       <% else %>
-        <span class="price"><%= currency(listing.current_price.to_f) %></span>
+        <span class="price"><%= currency(listing.current_price, product.currency) %></span>
       <% end %>
     </div>
     <h3 class="card-title clamp-2"><%= link_to listing.title, catalog_product_path(product) %></h3>

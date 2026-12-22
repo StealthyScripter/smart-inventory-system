@@ -23,9 +23,9 @@ module Customer
       lines = [
         "Customer: #{current_user.full_name}",
         "Status: #{@order.status.titleize}",
-        "Total: #{helpers.currency(@order.total_amount.to_f)}"
+        "Total: #{helpers.currency(@order.total_amount, @order.currency)}"
       ] + @order.order_items.map do |item|
-        "#{item.quantity} x #{item.product.name} - #{helpers.currency(item.total_amount.to_f)}"
+        "#{item.quantity} x #{item.product.name} - #{helpers.currency(item.total_amount, @order.currency)}"
       end
       SimplePdfRenderer.render("Invoice #{@order.order_number}", lines)
     end

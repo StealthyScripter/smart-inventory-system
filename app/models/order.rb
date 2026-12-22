@@ -1,4 +1,7 @@
 class Order < ApplicationRecord
+  validates :currency, inclusion: { in: Account::CURRENCIES.keys }
+  attr_readonly :currency
+
   STATUSES = %w[pending confirmed processing packed shipped delivered cancelled returned].freeze
   TRANSITIONS = {
     "pending" => %w[confirmed cancelled],

@@ -6,7 +6,7 @@
       <div class="stat-header"><span class="stat-title"><%= label.to_s.titleize %></span></div>
       <div class="stat-value">
         <% if label == :sales_total %>
-          <%= currency(value.to_f) %>
+          <%= currency_totals(value) %>
         <% else %>
           <%= number_with_delimiter(value) %>
         <% end %>

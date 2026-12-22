@@ -41,8 +41,8 @@
       </div>
       <div>
         <h4>Pricing & Stock</h4>
-        <p><strong>Unit Cost:</strong> $<%= number_with_delimiter(@product.unit_cost.to_f.round(2)) %></p>
-        <p><strong>Selling Price:</strong> $<%= number_with_delimiter(@product.selling_price.to_f.round(2)) %></p>
+        <p><strong>Unit Cost:</strong> <%= currency(@product.unit_cost.to_d, @product.currency) %></p>
+        <p><strong>Selling Price:</strong> <%= currency(@product.selling_price, @product.currency) %></p>
         <p><strong>Total Stock:</strong>
           <span class="<%= @product.total_stock < @product.reorder_point ? 'stock-low' : 'stock-ok' %>">
             <%= number_with_delimiter(@product.total_stock) %> units
@@ -51,7 +51,7 @@
         <p><strong>Reorder Point:</strong> <%= @product.reorder_point %> units</p>
         <p><strong>Lead Time:</strong> <%= @product.lead_time_days %> days</p>
         <p><strong>Total Inventory Value:</strong>
-          $<%= number_with_delimiter((@product.total_stock * @product.unit_cost.to_f).round(2)) %>
+          <%= currency((@product.total_stock * @product.unit_cost.to_d), @product.currency) %>
         </p>
 
         <% if @product.total_stock < @product.reorder_point %>
@@ -83,7 +83,7 @@
               <td><%= stock_level.current_quantity %></td>
               <td><%= stock_level.reserved_quantity %></td>
               <td><%= stock_level.available_quantity %></td>
-              <td>$<%= number_with_delimiter((stock_level.current_quantity * @product.unit_cost.to_f).round(2)) %></td>
+              <td><%= currency((stock_level.current_quantity * @product.unit_cost.to_d), @product.currency) %></td>
               <td>
                 <% if stock_level.current_quantity <= 0 %>
                   <span class="badge badge-danger">Out of Stock</span>
@@ -102,7 +102,7 @@
             <td><%= @product.total_stock %></td>
             <td><%= @product.stock_levels.sum(:reserved_quantity) %></td>
             <td><%= @product.available_stock %></td>
-            <td>$<%= number_with_delimiter((@product.total_stock * @product.unit_cost.to_f).round(2)) %></td>
+            <td><%= currency((@product.total_stock * @product.unit_cost.to_d), @product.currency) %></td>
             <td></td>
           </tr>
         </tfoot>

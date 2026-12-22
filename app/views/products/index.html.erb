@@ -34,8 +34,8 @@
           <td><%= product.supplier&.name || "Unassigned" %></td>
           <td><span class="badge badge-secondary"><%= product.marketplace_status.titleize %></span></td>
           <td><span class="badge badge-secondary"><%= product.listing_scope.titleize %></span></td>
-          <td><%= currency(product.unit_cost.to_f) %></td>
-          <td><%= currency(product.selling_price.to_f) %></td>
+          <td><%= currency(product.unit_cost, product.currency) %></td>
+          <td><%= currency(product.selling_price, product.currency) %></td>
           <td class="<%= product.total_stock < product.reorder_point ? 'stock-low' : 'stock-ok' %>">
             <%= number_with_delimiter(product.total_stock) %>
           </td>

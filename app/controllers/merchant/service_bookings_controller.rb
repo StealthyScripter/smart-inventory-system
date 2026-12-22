@@ -34,7 +34,7 @@ module Merchant
         "Status: #{booking.status.titleize}",
         "Schedule: #{[booking.scheduled_date, booking.scheduled_time&.strftime('%H:%M')].compact.join(' ')}"
       ] + booking.service_booking_items.map do |item|
-        "#{item.service_listing.name} - #{helpers.currency((item.quoted_price || item.service_listing.starting_price).to_f)}"
+        "#{item.service_listing.name} - #{helpers.currency(item.quoted_price || item.service_listing.starting_price, item.service_listing.currency)}"
       end
       send_data SimplePdfRenderer.render("Service Estimate #{booking.booking_number}", lines),
                 filename: "#{booking.booking_number}-estimate.pdf",

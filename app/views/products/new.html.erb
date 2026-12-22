@@ -69,12 +69,12 @@
           <h4 style="margin-bottom: 1rem;">Pricing & Inventory</h4>
 
           <div class="form-group">
-            <%= form.label :unit_cost, "Unit Cost ($)", class: "form-label" %>
+            <%= form.label :unit_cost, "Unit Cost (supplier currency)", class: "form-label" %>
             <%= form.number_field :unit_cost, step: 0.01, min: 0, class: "form-input" %>
           </div>
 
           <div class="form-group">
-            <%= form.label :selling_price, "Selling Price ($)", class: "form-label" %>
+            <%= form.label :selling_price, "Selling Price (supplier currency)", class: "form-label" %>
             <%= form.number_field :selling_price, step: 0.01, min: 0, class: "form-input" %>
           </div>
 

@@ -9,7 +9,7 @@ module Merchant
       @service_count = ServiceListing.where(supplier: merchant_suppliers).count
       @public_service_count = ServiceListing.where(supplier: merchant_suppliers).publicly_listed.count
       @low_stock_products = low_stock_products
-      @sales_summary = AnalyticsSummary.for_merchant(merchant_suppliers)
+      @sales_summary = AnalyticsSummary.for_merchant(merchant_suppliers, currency: current_merchant_account&.currency || "USD")
       @pending_orders_count = OrderItem.where(supplier: merchant_suppliers).where.not(fulfillment_status: ["delivered", "cancelled"]).count
       @booking_queue = ServiceBooking.where(supplier: merchant_suppliers, status: ["requested", "accepted"]).order(:created_at).limit(5)
       @upcoming_jobs = ServiceBooking.where(supplier: merchant_suppliers, status: ["scheduled", "in_progress"])

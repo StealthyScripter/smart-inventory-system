@@ -11,7 +11,7 @@
   </div>
   <div class="stat-card">
     <div class="stat-header"><span class="stat-title">Purchases</span></div>
-    <div class="stat-value"><%= currency(@summary[:purchase_total].to_f) %></div>
+    <div class="stat-value"><%= currency_totals(@summary[:purchase_total]) %></div>
   </div>
   <div class="stat-card">
     <div class="stat-header"><span class="stat-title">Reviews</span></div>

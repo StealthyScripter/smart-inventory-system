@@ -9,6 +9,8 @@ class CheckoutService
       raise ActiveRecord::RecordInvalid, cart unless cart.status == "active" && items.any?
       raise ActiveRecord::RecordInvalid, cart unless items.map { |item| item.product.supplier_id }.uniq.size == 1
       raise ActiveRecord::RecordInvalid, cart unless items.all? { |item| item.product.supplier_id && item.unit_price }
+      currencies = items.map { |item| item.product.currency }.uniq
+      raise ActiveRecord::RecordInvalid, cart unless currencies.one?
       visible = Product.publicly_listed.where(id: items.map(&:product_id))
       raise ActiveRecord::RecordInvalid, cart unless visible.count == items.size
 
@@ -16,6 +18,7 @@ class CheckoutService
         user: cart.user,
         customer_account: cart.customer_account,
         status: "pending",
+        currency: currencies.first,
         total_amount: items.sum(&:total_amount),
         submitted_at: Time.current
       )

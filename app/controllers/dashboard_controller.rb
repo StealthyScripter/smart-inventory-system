@@ -22,7 +22,7 @@ class DashboardController < ApplicationController
   end
 
   def calculate_total_inventory_value
-    scoped_stock_levels.sum("stock_levels.current_quantity * COALESCE(products.unit_cost, 0)").to_f
+    StockLevel.value_by_currency(scoped_stock_levels.preload(product: [:account, { supplier: :merchant_account }]))
   end
 
   def find_low_stock_products

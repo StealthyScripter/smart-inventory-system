@@ -1,4 +1,13 @@
 class Account < ApplicationRecord
+  CURRENCIES = { "USD" => "US dollar (USD)", "KES" => "Kenyan shilling (KES)" }.freeze
+  validates :currency, inclusion: { in: CURRENCIES.keys }
+  validate :preserve_currency, on: :update
+
+  def preserve_currency
+    errors.add(:currency, "cannot change after registration") if will_save_change_to_currency?
+  end
+  private :preserve_currency
+
   ACCOUNT_TYPES = %w[customer individual_merchant enterprise_merchant].freeze
   STATUSES = %w[active suspended closed pending].freeze
 

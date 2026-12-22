@@ -28,8 +28,8 @@
                 <span class="badge <%= status_badge_class(listing.availability) %>"><%= listing.availability.humanize %></span>
               <% end %>
             <div class="card-meta">
-              <span>Unit <%= currency(unit_price) %></span>
-              <span>Subtotal <strong><%= currency(subtotal) %></strong></span>
+              <span>Unit <%= currency(unit_price, item.product.currency) %></span>
+              <span>Subtotal <strong><%= currency(subtotal, item.product.currency) %></strong></span>
             </div>
             <div class="action-row">
               <%= form_with url: cart_path, method: :patch, local: true, class: "inline-form" do |form| %>
@@ -44,7 +44,7 @@
     </div>
 
     <div class="summary-panel action-row" style="margin: 0 1.25rem 1.25rem; justify-content: space-between;">
-      <div class="price">Total <%= currency(cart_total) %></div>
+      <div class="price">Total <%= currency(cart_total, @cart.currency) %></div>
       <%= link_to "Keep shopping", catalog_path, class: "btn btn-secondary" %>
       <%= link_to "Checkout", checkout_path, class: "btn btn-primary" %>
     </div>

@@ -1,8 +1,11 @@
 class AnalyticsSummary
-  def self.for_merchant(suppliers)
+  def self.for_merchant(suppliers, currency: "USD")
     order_items = OrderItem.where(supplier: suppliers)
+    sales = order_items.joins(:order).group("orders.currency").sum("order_items.total_amount")
+    sales[currency] = 0 if sales.empty?
     {
-      sales_total: order_items.sum(:total_amount),
+      sales_total: sales.one? ? sales.values.first : sales,
+      currency: sales.one? ? sales.keys.first : "Multiple",
       delivered_count: order_items.where(fulfillment_status: "delivered").count,
       open_order_count: order_items.where.not(fulfillment_status: ["delivered", "cancelled"]).count,
       product_count: Product.where(supplier: suppliers).count,
@@ -16,7 +19,7 @@ class AnalyticsSummary
 
   def self.for_customer(user)
     {
-      purchase_total: user.orders.sum(:total_amount),
+      purchase_total: user.orders.group(:currency).sum(:total_amount),
       order_count: user.orders.count,
       delivered_order_count: user.orders.where(status: "delivered").count,
       review_count: user.reviews.count,
@@ -30,7 +33,7 @@ class AnalyticsSummary
       product_count: Product.count,
       service_count: ServiceListing.count,
       order_count: Order.count,
-      sales_total: Order.sum(:total_amount),
+      sales_total: Order.group(:currency).sum(:total_amount),
       review_count: Review.published.count
     }
   end

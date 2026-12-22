@@ -16,6 +16,10 @@ Use an isolated development database, [demo accounts](demo_user_matrix.md) and s
 4. As the owner, find the matching item in `/merchant/orders`. Advance through processing, packed and shipped with test tracking. Verify the location now holds nine units and the customer sees tracking. Mark delivered and verify the count remains nine.
 5. As the buyer open **PDF Receipt**, submit one review and confirm the form disappears. Sign in as a different buyer and verify the first buyer's order is inaccessible.
 
+## Currency checks
+
+Register a new KES merchant, create a site and list an item at 1,234.56. Check out two units as a buyer. Verify KES 2,469.12 on both the order and PDF. With an additional USD order, verify separate totals and currency-specific CSV rows under customer analytics. Use `spec/requests/merchant_currency_spec.rb` to check rejected currency changes and inventory totals.
+
 ## Services and notifications
 
 1. As a customer request a public service with a future date and duration. Record the booking number. Check `/customer/service_bookings`.

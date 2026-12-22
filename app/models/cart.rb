@@ -11,4 +11,8 @@ class Cart < ApplicationRecord
   def total_amount
     cart_items.includes(product: :marketplace_listing).sum(&:total_amount)
   end
+
+  def currency
+    cart_items.first&.product&.currency || "USD"
+  end
 end
