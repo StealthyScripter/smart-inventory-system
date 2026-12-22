@@ -94,6 +94,14 @@ Write a failing example first. Fix the narrowest responsible query, guard, servi
 
 ## Verify and maintain
 
+### Rehearse inventory migration
+
+On a quiescent, isolated development or test copy, run `ruby bin/rails inventory:readiness`. The [audit](../app/services/inventory_readiness_audit.rb) prints JSON containing counts, exception IDs and current/reserved balances keyed by account, product and location. Keep the report private. The command does not backfill, reserve or repair records. A successful exit means the report ran. Inspect every nonempty issue list before migration.
+
+Reconcile supplier-only products against the linked merchant profile. Resolve conflicting product, stock and location ownership before adding constraints. Verify physical counts separately because legacy adjustments have unsigned quantities. Compare the same keys and open transaction counts after migration. Use `bundle exec rspec spec/services/inventory_readiness_audit_spec.rb` for the fixtures.
+
+### Test commands
+
 Use a dedicated test shell with no external database override. RSpec defaults to test only when `RAILS_ENV` is unset. In PowerShell set `$env:RAILS_ENV='test'` or in a POSIX shell use `export RAILS_ENV=test`. Close that shell after testing.
 
 ```sh

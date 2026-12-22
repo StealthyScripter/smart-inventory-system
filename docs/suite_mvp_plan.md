@@ -28,7 +28,11 @@ The package estimates **10–15 developer-weeks through Inventory** and **34–5
 | 4 | Product and engineering classify each existing feature as keep, adapt, isolate or retire. Trace excluded routes through forms, jobs, callbacks, files, reports and data retention. | A dependency map for all 48 exclusions, owner decisions on open transactions and explicit negative tests for exposed features. |
 | 5 | Product, engineering and operations approve D01, D14 and D15 below and define acceptance fixtures for the first site. | Signed pilot scope, data dictionary, test fixtures, recovery targets and revised estimate. |
 
-**First implementation change after F0** — add request specs for a two-account operator, a revoked member, a legacy supplier link and a viewer trying to change listing visibility. Assert that denied actions leave product, listing and audit state as expected. Then implement explicit account selection, checks on every request and an action-specific publication permission. Review [ApplicationController](../app/controllers/application_controller.rb), [Authorization](../app/controllers/concerns/authorization.rb) and [merchant inventory](../app/controllers/merchant/inventory_controller.rb) together. A hidden button alone cannot enforce access.
+### F0 rehearsal evidence
+
+On 22 December 2026 the local demo database was copied with SQLite `VACUUM INTO`. The copy passed integrity and foreign key checks. Row counts matched across 41 tables. The [read-only audit](../app/services/inventory_readiness_audit.rb) found 9 products, 30 stock levels, 3 movements, 5 locations without an account, 1 open order and 1 pending payment. No invalid stock quantities or conflicting product owners were reported. Do not assign shared locations automatically. Confirm ownership, open commitments and physical counts with the pilot operator before cutover. A database copy alone does not verify attachment restoration.
+
+Baseline checks passed 337 examples and Zeitwerk. RuboCop reported no offenses and Brakeman reported zero active warnings with one existing suppression. This SQLite rehearsal leaves PostgreSQL concurrency, operational recovery, regional and pilot decisions open.
 
 ## Inventory work packages
 
