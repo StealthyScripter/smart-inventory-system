@@ -1,0 +1,40 @@
+<% content_for :page_title, "Physical count" %>
+<%= link_to "Physical counts", merchant_stock_counts_path %>
+<h2>Count #<%= @count.id %> · <%= @count.location.name %> · <%= @count.status.humanize %></h2>
+<p>Started <%= @count.created_at.to_fs(:long) %> by <%= @count.user.first_name %></p>
+<% if @count.posted_at %>
+  <p>Posted <%= @count.posted_at.to_fs(:long) %> by <%= @count.posted_by.first_name %> · <%= @count.reason %></p>
+<% end %>
+<%= form_with model: [:merchant, @count] do |form| %>
+  <div class="table-container">
+    <table>
+      <thead><tr><th>Product</th><th>Expected</th><th>Observed</th><th>Variance</th></tr></thead>
+      <tbody>
+        <% @lines.each do |line| %>
+          <% product = line.stock_level.product %>
+          <tr>
+            <th scope="row"><%= product.name %> (<%= product.sku %>)</th>
+            <td><%= line.expected %></td>
+            <td>
+              <% if @count.status == "open" %>
+                <%= number_field_tag "observed[#{line.id}]", nil, min: 0, required: true, class: "form-input",
+                                     aria: { label: "Observed units for #{product.sku}" } %>
+              <% else %>
+                <%= line.observed %>
+              <% end %>
+            </td>
+            <td><%= line.variance %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <% if @count.status == "open" %>
+    <%= label_tag :reason, "Reason" %>
+    <%= text_field_tag :reason, nil, required: true, class: "form-input" %>
+    <%= form.submit "Post count", class: "btn btn-primary" %>
+  <% end %>
+<% end %>
+<% if @count.status == "open" %>
+  <%= button_to "Cancel count", cancel_merchant_stock_count_path(@count), method: :patch, class: "btn btn-secondary" %>
+<% end %>

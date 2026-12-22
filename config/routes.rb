@@ -50,6 +50,9 @@ Rails.application.routes.draw do
       end
     end
     get "inventory", to: "inventory#index"
+    resources :stock_counts, only: [:index, :show, :create, :update] do
+      patch :cancel, on: :member
+    end
     post "inventory/entries", to: "inventory#entry", as: :inventory_entries
     post "inventory/:id/reservations", to: "reservations#create", as: :inventory_reservations
     patch "inventory/:id/reservations/:reservation_id/release", to: "reservations#release", as: :release_reservation

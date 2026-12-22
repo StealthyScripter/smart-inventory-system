@@ -3,6 +3,7 @@
 <div class="table-container">
   <div class="table-header">
     <h3 class="table-title">Inventory</h3>
+    <%= link_to "Physical counts", merchant_stock_counts_path if @transfer_sites.present? %>
   </div>
   <% if @transfer_sites.present? && @inventory_products.any? %>
     <details class="ui-card">

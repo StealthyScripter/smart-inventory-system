@@ -53,6 +53,14 @@ Open an offering, check the starting price and provider, enter the proposed date
 
 Use `/merchant/catalog` for **Marketplace Preview**. Compare listing status, visibility, product status and scope. For public discovery look for active, public, public and either marketplace or both, respectively. Check the separate private/local section for items kept off the market.
 
+### Take a physical count
+
+With stock adjustment permission, open **Merchant → Inventory → Physical counts**. Choose an assigned location and select **Start count**. Check the listed products against the site. The sheet includes existing stock rows assigned to this shop and location. Resolve any missing products before counting.
+
+Count all units physically present, including reserved units. Enter each observed total in single units, including zero where applicable. Enter a reason and choose **Post count**. A count of 95 against 100 expected records a variance of −5. Unchanged rows create no movement. You can reopen a posted sheet from **Physical counts** and check the adjustment in **Movement history**.
+
+An open sheet saves the expected balances. Entries are saved when you post. If stock changes, use **Cancel count** and start again. No partial adjustments are saved when a line fails. A posted count cannot be edited.
+
 ### Receive or issue stock
 
 In **Merchant → Inventory**, open **Receive or issue stock**. Choose **Receive stock** for incoming units or **Issue stock** for units leaving the site. Select the product by name and SKU, choose the site, enter the number of units being added or removed, and optionally enter a reason. Select **Record stock entry** and check **Movement history**.

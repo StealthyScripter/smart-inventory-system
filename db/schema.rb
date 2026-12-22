@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_22_030000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_010000) do
   create_table "account_memberships", force: :cascade do |t|
     t.integer "account_id", null: false
     t.boolean "active", default: true, null: false
@@ -488,6 +488,35 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_030000) do
     t.index ["supplier_id"], name: "index_service_listings_on_supplier_id"
   end
 
+  create_table "stock_count_lines", force: :cascade do |t|
+    t.integer "expected", null: false
+    t.datetime "level_updated_at", null: false
+    t.integer "observed"
+    t.integer "stock_count_id", null: false
+    t.integer "stock_level_id", null: false
+    t.integer "stock_movement_id"
+    t.index ["stock_count_id", "stock_level_id"], name: "index_stock_count_lines_on_stock_count_id_and_stock_level_id", unique: true
+    t.index ["stock_count_id"], name: "index_stock_count_lines_on_stock_count_id"
+    t.index ["stock_level_id"], name: "index_stock_count_lines_on_stock_level_id"
+    t.index ["stock_movement_id"], name: "index_stock_count_lines_on_stock_movement_id", unique: true
+  end
+
+  create_table "stock_counts", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.datetime "created_at", null: false
+    t.integer "location_id", null: false
+    t.datetime "posted_at"
+    t.integer "posted_by_id"
+    t.text "reason"
+    t.string "status", default: "open", null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["account_id"], name: "index_stock_counts_on_account_id"
+    t.index ["location_id"], name: "index_stock_counts_on_location_id"
+    t.index ["posted_by_id"], name: "index_stock_counts_on_posted_by_id"
+    t.index ["user_id"], name: "index_stock_counts_on_user_id"
+  end
+
   create_table "stock_levels", force: :cascade do |t|
     t.integer "account_id"
     t.datetime "created_at", null: false
@@ -690,6 +719,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_030000) do
   add_foreign_key "service_bookings", "users"
   add_foreign_key "service_listings", "accounts"
   add_foreign_key "service_listings", "suppliers"
+  add_foreign_key "stock_count_lines", "stock_counts"
+  add_foreign_key "stock_count_lines", "stock_levels"
+  add_foreign_key "stock_count_lines", "stock_movements"
+  add_foreign_key "stock_counts", "accounts"
+  add_foreign_key "stock_counts", "locations"
+  add_foreign_key "stock_counts", "users"
+  add_foreign_key "stock_counts", "users", column: "posted_by_id"
   add_foreign_key "stock_levels", "accounts"
   add_foreign_key "stock_levels", "locations"
   add_foreign_key "stock_levels", "products"

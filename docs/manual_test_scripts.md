@@ -16,6 +16,12 @@ Use an isolated development database, [demo accounts](demo_user_matrix.md) and s
 4. As the owner, find the matching item in `/merchant/orders`. Advance through processing, packed and shipped with test tracking. Verify the location now holds nine units and the customer sees tracking. Mark delivered and verify the count remains nine.
 5. As the buyer open **PDF Receipt**, submit one review and confirm the form disappears. Sign in as a different buyer and verify the first buyer's order is inaccessible.
 
+## Physical stocktaking and adjustment history
+
+1. Start a physical count at a test site with two products at 100 units each. Enter 95 and 100 with a reason, then post. Reopen the count from the list. Confirm variances of −5 and zero, the posting actor and the reason.
+2. Check the first product's movement history for the count number and −5 adjustment. Correct the total back to 100 with a reason in Inventory. Check the +5 adjustment and both running balances.
+3. Start a fresh count. Change stock in another tab before posting. Confirm the stale sheet cannot change balances. Cancel it and start a new count.
+
 ## Pack conversion
 
 Receive two packs of 24 at an empty site. Verify 48 on hand and **2 packs × 24** in movement history. Issue one pack of 24 and confirm 24 remain. Reopen the entry form and confirm the size defaults to one.
