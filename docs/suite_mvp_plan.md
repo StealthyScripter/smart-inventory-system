@@ -2,7 +2,7 @@
 
 **Proposed plan • 22 December 2026 • Application baseline c83cbec plus local setup and documentation changes**
 
-**First release target — an Inventory pilot.** Keep the existing Rails app running while replacing the highest-risk parts in small, tested changes. Prove that access, stock and sales reconcile before creating additional apps. The existing [user manual](user_guide.md) describes today's application. This plan describes proposed changes.
+**First release target — an Inventory pilot.** Each application owns its transactions, identities and storage independently. There are no cross-application links, transfers, shared balances or runtime dependencies. Reusable source code must run independently inside each application. The existing [user manual](user_guide.md) describes today's application.
 
 ## Scope and estimates
 
@@ -33,6 +33,12 @@ The package estimates **10–15 developer-weeks through Inventory** and **34–5
 On 22 December 2026 the local demo database was copied with SQLite `VACUUM INTO`. The copy passed integrity and foreign key checks. Row counts matched across 41 tables. The [read-only audit](../app/services/inventory_readiness_audit.rb) found 9 products, 30 stock levels, 3 movements, 5 locations without an account, 1 open order and 1 pending payment. No invalid stock quantities or conflicting product owners were reported. Do not assign shared locations automatically. Confirm ownership, open commitments and physical counts with the pilot operator before cutover. A database copy alone does not verify attachment restoration.
 
 Baseline checks passed 337 examples and Zeitwerk. RuboCop reported no offenses and Brakeman reported zero active warnings with one existing suppression. This SQLite rehearsal leaves PostgreSQL concurrency, operational recovery, regional and pilot decisions open.
+
+### F1 merchant location rehearsal
+
+On a separate SQLite copy the five legacy sites produced 23 merchant-specific sites, one per distinct site and merchant represented in balances or movements. All 30 balances and 3 movement histories matched their source records after mapping the location IDs. Users, products, orders, order items and payments matched exactly. The five original sites remain for historical staff assignments and have no stock on the rehearsal copy. Assign staff separately after ownership review. The running development database was not split.
+
+To repeat, create a fresh SQLite snapshot in `tmp/f1-rehearsal.sqlite3` using SQLite backup or `VACUUM INTO`. In a separate shell set `RAILS_ENV=test` and `DATABASE_URL=sqlite3:tmp/f1-rehearsal.sqlite3`. Run `ruby bin/rails runner "puts JSON.generate(LocationSplitRehearsal.call)"` and keep the returned location map private. An ambiguous balance or movement aborts the transaction. Repeating on the same copy should return an empty map. Close that shell before running any other database tasks.
 
 ## Inventory work packages
 
@@ -86,7 +92,7 @@ For each retirement, first prove the replacement or retention path, test the dis
 
 | Due | Decision owner and questions from document 01 |
 |---|---|
-| F0 | Product and operations — D01 country, currency, locale and required regional review. D14 hosting, volumes, acceptable downtime and data loss, connectivity and pilot sites. D15 expenses for Inventory and Property only. |
+| F0 | D01 currencies are US dollars (USD) and Kenyan shillings (KES). Country, local business dates and regional review remain open. D14 covers hosting, volumes, acceptable downtime and data loss, connectivity and pilot sites. D15 expense scope is reopened. P42 remains a proposed change to the original exclusion until confirmed. Any expense ledger must belong exclusively to its application. |
 | F1–F2 | Engineering and merchant lead — D02 repository and PostgreSQL migration. D03 recovery. D04 costing, rounding and opening balances. D05 reservation, amendment and stock deduction point. D06 single-shop guest access, POS and external payment reporting. |
 | F4–F5 | Property lead — D07 booking boundaries, proration, deposits and corrections. D08 public listings and restricted maintenance submissions. |
 | F6–F7 | Clinic, privacy, lab and pharmacy reviewers — D09 access, consent, retention and identity. D10 result verification and escalation. D11 dispensing scope. D12 portal release and guardians. |
