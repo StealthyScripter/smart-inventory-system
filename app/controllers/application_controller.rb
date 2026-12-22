@@ -50,11 +50,20 @@ class ApplicationController < ActionController::Base
                                           &.first
   end
 
+  def merchant_memberships
+    @merchant_memberships ||= current_user.account_memberships.active
+      .joins(account: :merchant_profile).merge(Account.active.merchants)
+      .where.not(merchant_profiles: { supplier_id: nil })
+      .includes(account: :merchant_profile).order("accounts.name", :id).to_a
+  end
+
   def current_merchant_membership
-    @current_merchant_membership ||= current_user&.account_memberships&.active
-                                          &.joins(:account)
-                                          &.merge(Account.active.merchants)
-                                          &.includes(account: :merchant_profile)
-                                          &.first
+    return unless current_user
+
+    # Never silently move an existing session to a different business after revocation.
+    if session[:merchant_account_id].nil? && merchant_memberships.one?
+      session[:merchant_account_id] = merchant_memberships.first.account_id
+    end
+    merchant_memberships.find { |membership| membership.account_id == session[:merchant_account_id] }
   end
 end

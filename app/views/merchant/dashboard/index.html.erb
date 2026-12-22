@@ -8,6 +8,7 @@
       <p>Listings, fulfillment, stock, and services at a glance.</p>
     </div>
     <div class="action-row">
+      <%= link_to "Switch shop", merchant_accounts_path, class: "btn btn-secondary" if @can_switch_shops %>
       <%= link_to "Add product", new_merchant_product_path, class: "btn btn-primary" if can_manage_merchant?(:manage_catalog) %>
       <%= link_to "View orders", merchant_orders_path, class: "btn btn-secondary" if can_manage_merchant?(:view_orders) %>
     </div>

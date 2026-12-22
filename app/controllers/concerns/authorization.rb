@@ -52,7 +52,7 @@ module Authorization
   end
 
   def can_manage_products?
-    admin? || regional_manager? || manageable_suppliers.exists?
+    admin? || regional_manager? || can_manage_merchant?(:manage_catalog)
   end
 
   def can_manage_locations?
@@ -171,16 +171,20 @@ module Authorization
   end
 
   def merchant_compatible_suppliers
-    supplier_ids = []
-    supplier_ids.concat(current_user.suppliers.select(:id).pluck(:id)) if supplier_user?
+    return Supplier.where(id: current_merchant_account.merchant_profile.supplier_id) if current_merchant_account
+    return legacy_suppliers if legacy_supplier_merchant?
 
-    account_supplier_id = current_merchant_account&.merchant_profile&.supplier_id
-    supplier_ids << account_supplier_id if account_supplier_id.present?
+    Supplier.none
+  end
 
-    Supplier.where(id: supplier_ids.compact.uniq)
+  def legacy_suppliers
+    current_user.suppliers.where.missing(:merchant_profile)
   end
 
   def legacy_supplier_merchant?
-    current_merchant_account.blank? && supplier_user? && current_user.suppliers.exists?
+    return false unless supplier_user? && session[:merchant_account_id].nil? && merchant_memberships.empty?
+    return @legacy_supplier_merchant if defined?(@legacy_supplier_merchant)
+
+    @legacy_supplier_merchant = legacy_suppliers.exists?
   end
 end

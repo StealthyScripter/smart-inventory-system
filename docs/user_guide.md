@@ -14,6 +14,10 @@ Use a current browser. Paths below start at your site's address. For example, on
 
 Enter your name, email and a password of at least six characters and confirm it when registering. Use a unique password. Select **Individual** for a one-person shop or **Enterprise** for a team. A new shop starts in draft. Signing in through a different page does not change your role. Log out before switching users on a shared device. For local practice only, see the [demo accounts](demo_user_matrix.md).
 
+### Switch shops
+
+If you belong to multiple active shops, sign in at `/merchants/sign_in` and choose **Open shop** next to the correct account name, number and role. Use **Switch shop** on `/merchant` or open `/merchant/accounts` to change it. The selection applies to all tabs in this browser session. Finish or discard edits first and reload older tabs. A single eligible shop opens automatically on a fresh login. If access changes, choose an available shop or ask its owner to restore your membership.
+
 ## Find goods and services
 
 Use `/search` for a phrase, merchant or service category. In `/catalog`, choose a category, supplier and sort order, then **Apply**. Clear the filters by opening `/catalog` again. Open a result for details. **View merchant** opens the supplier's storefront. Use `/services` for work you want to book. Service requests have their own history and do not go in the shopping cart.

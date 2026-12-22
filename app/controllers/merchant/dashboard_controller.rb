@@ -1,6 +1,7 @@
 module Merchant
   class DashboardController < BaseController
     def index
+      @can_switch_shops = merchant_memberships.many?
       @products = merchant_products.includes(:stock_levels)
       @product_count = @products.count
       @public_product_count = @products.publicly_listed.count

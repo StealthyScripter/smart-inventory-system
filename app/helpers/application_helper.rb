@@ -9,7 +9,7 @@ module ApplicationHelper
   end
 
   def sidebar_navigation_items
-    if current_merchant_account.present? || (current_user.supplier_user? && current_user.suppliers.exists?)
+    if merchant_navigation?
       merchant_navigation_items
     elsif current_user.customer?
       customer_navigation_items

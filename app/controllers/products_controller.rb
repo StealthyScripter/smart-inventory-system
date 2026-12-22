@@ -1,7 +1,7 @@
 class ProductsController < ApplicationController
   before_action :require_product_catalog_access
   before_action :set_product, only: [:show, :edit, :update, :destroy, :barcode, :qr_code]
-  before_action :require_product_read_permission, only: [:show]
+  before_action :require_product_read_permission, only: [:show, :barcode, :qr_code]
   before_action :require_product_management_permission, only: [:new, :create, :edit, :update]
   before_action :require_product_ownership_permission, only: [:edit, :update]
   before_action :require_delete_permission, only: [:destroy]
@@ -90,9 +90,7 @@ class ProductsController < ApplicationController
 
   def product_scope
     return Product.all if admin? || regional_manager? || location_manager? || department_manager? || employee? || client?
-    return Product.owned_by_suppliers(current_user.suppliers.select(:id)) if supplier_user?
-
-    Product.none
+    Product.owned_by_suppliers(manageable_suppliers.select(:id))
   end
 
   def require_product_read_permission
@@ -102,9 +100,9 @@ class ProductsController < ApplicationController
   end
 
   def supplier_assignment_allowed?(product, template)
-    return true unless supplier_user?
+    return true if admin? || regional_manager?
 
-    if product.supplier_id.present? && current_user.suppliers.exists?(id: product.supplier_id)
+    if product.supplier_id.present? && manageable_suppliers.exists?(id: product.supplier_id)
       return true
     end
 

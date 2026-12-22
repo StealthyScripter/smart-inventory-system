@@ -1,0 +1,21 @@
+<% content_for :page_title, "Choose a shop" %>
+
+<section class="merchant-page">
+  <header class="merchant-page-header">
+    <div>
+      <h1>Choose a shop</h1>
+      <p>Your selection applies to all tabs in this browser session.</p>
+    </div>
+  </header>
+  <div class="card-grid">
+    <% @memberships.each do |membership| %>
+      <article class="ui-card">
+        <h2 class="card-title"><%= membership.account.name %></h2>
+        <p><%= membership.role.titleize %> · Account #<%= membership.account_id %></p>
+        <%= button_to "Open shop", merchant_accounts_path, method: :patch,
+                      params: { account_id: membership.account_id }, class: "btn btn-primary",
+                      aria: { label: "Open #{membership.account.name} (#{membership.account_id})" } %>
+      </article>
+    <% end %>
+  </div>
+</section>

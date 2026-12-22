@@ -28,12 +28,11 @@ class SessionsController < ApplicationController
 
   def post_login_path(login_context)
     return catalog_path if login_context == "customer"
-    return merchant_root_path if login_context == "merchant" && current_merchant_entry?
+    if login_context == "merchant"
+      return merchant_root_path if current_merchant_account || legacy_supplier_merchant?
+      return merchant_accounts_path if merchant_memberships.any?
+    end
 
     root_path
-  end
-
-  def current_merchant_entry?
-    current_merchant_account.present? || (current_user&.supplier_user? && current_user.suppliers.exists?)
   end
 end

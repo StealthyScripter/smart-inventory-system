@@ -26,6 +26,8 @@ Rails.application.routes.draw do
 
   namespace :merchant do
     root "dashboard#index"
+    get "accounts", to: "accounts#index"
+    patch "accounts", to: "accounts#update"
     get "catalog", to: "catalog#index"
     resource :profile, only: [:show]
     resources :products, only: [:index, :new, :create, :edit, :update]

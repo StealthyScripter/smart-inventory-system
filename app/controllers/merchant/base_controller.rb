@@ -7,7 +7,8 @@ module Merchant
 
     def require_merchant_access
       return if current_merchant_account&.active? && merchant_suppliers.exists?
-      return if supplier_user? && current_user.suppliers.exists?
+      return if legacy_supplier_merchant?
+      return redirect_to merchant_accounts_path if request.get? && merchant_memberships.any?
 
       render plain: "You don't have permission to access the merchant portal.", status: :forbidden
     end
