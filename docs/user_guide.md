@@ -53,6 +53,12 @@ Open an offering, check the starting price and provider, enter the proposed date
 
 Use `/merchant/catalog` for **Marketplace Preview**. Compare listing status, visibility, product status and scope. For public discovery look for active, public, public and either marketplace or both, respectively. Check the separate private/local section for items kept off the market.
 
+### Receive or issue stock
+
+In **Merchant → Inventory**, open **Receive or issue stock**. Choose **Receive stock** for incoming units or **Issue stock** for units leaving the site. Select the product by name and SKU, choose the site, enter the number of units being added or removed, and optionally enter a reason. Select **Record stock entry** and check **Movement history**.
+
+For example, to remove five from 80, issue **5**. The resulting count is 75. You can only issue available units. A receipt can create the first balance for a product at an assigned site. Both actions require stock adjustment permission. Use the count form for a physical recount and the transfer form for moves between sites.
+
 ### Transfer stock between sites
 
 In **Merchant → Inventory**, open **Transfer stock** on the sending site's row. Choose another site belonging to the selected shop, enter a positive whole number of available units, add an optional reason and select **Transfer now**. Check both balances after submission. Reserved units stay at the sending site.

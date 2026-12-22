@@ -1,7 +1,7 @@
 module Merchant
   class InventoryController < BaseController
     before_action -> { require_merchant_permission(:view_inventory) }, only: [:index, :movements]
-    before_action -> { require_merchant_permission(:adjust_stock) }, only: [:update, :transfer]
+    before_action -> { require_merchant_permission(:adjust_stock) }, only: [:update, :transfer, :entry]
     before_action :require_visibility_permission, only: [:update_marketplace]
 
     def index
@@ -22,6 +22,20 @@ module Merchant
       rows = rows.where(source_location_id: @level.location_id).or(rows.where(destination_location_id: @level.location_id))
       @page = params[:page].to_s.to_i.clamp(1, 2_147_483_647)
       @movements = rows.order(movement_date: :desc, id: :desc).offset((@page - 1) * 25).limit(26).to_a
+    end
+
+    def entry
+      product = merchant_products.find(params[:product_id])
+      location = transfer_sites.find(params[:location_id])
+      result = StockPosting.new(product: product, actor: current_user).entry!(
+        location: location, kind: params[:kind], quantity: params[:quantity], token: params[:token], reason: params[:reason]
+      )
+      notice = result == :duplicate ? "Entry already recorded." : "Stock entry recorded at #{location.name}."
+      redirect_to merchant_inventory_path, notice: notice, status: :see_other
+    rescue StockPosting::Invalid => error
+      redirect_to merchant_inventory_path, alert: error.message, status: :see_other
+    rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotUnique
+      redirect_to merchant_inventory_path, alert: "Entry failed. Check the balance before retrying.", status: :see_other
     end
 
     def update

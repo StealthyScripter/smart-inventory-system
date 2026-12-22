@@ -16,6 +16,8 @@ class StockMovement < ApplicationRecord
   end
 
   enum :movement_type, {
+    receipt: "receipt",
+    issue: "issue",
     sale: "sale",
     purchase: "purchase",
     transfer: "transfer",

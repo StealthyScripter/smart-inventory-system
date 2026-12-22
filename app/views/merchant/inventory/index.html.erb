@@ -4,6 +4,26 @@
   <div class="table-header">
     <h3 class="table-title">Inventory</h3>
   </div>
+  <% if @transfer_sites.present? && @inventory_products.any? %>
+    <details class="ui-card">
+      <summary>Receive or issue stock</summary>
+      <%= form_with url: merchant_inventory_entries_path, namespace: "entry" do |form| %>
+        <%= form.hidden_field :token, value: SecureRandom.uuid %>
+        <%= form.label :kind, "Action" %>
+        <%= form.select :kind, [["Receive stock", "receipt"], ["Issue stock", "issue"]], { prompt: "Choose an action" }, required: true, class: "form-select" %>
+        <%= form.label :product_id, "Product" %>
+        <%= form.collection_select :product_id, @inventory_products, :id, ->(item) { "#{item.name} (#{item.sku})" },
+                                   { prompt: "Choose a product" }, required: true, class: "form-select" %>
+        <%= form.label :location_id, "Location" %>
+        <%= form.collection_select :location_id, @transfer_sites, :id, :name, { prompt: "Choose a location" }, required: true, class: "form-select" %>
+        <%= form.label :quantity, "Units to add or remove" %>
+        <%= form.number_field :quantity, min: 1, required: true, class: "form-input" %>
+        <%= form.label :reason, "Reason" %>
+        <%= form.text_field :reason, class: "form-input" %>
+        <%= form.submit "Record stock entry", class: "btn btn-primary" %>
+      <% end %>
+    </details>
+  <% end %>
   <div class="section-header">
     <h3 class="section-title">Location breakdown</h3>
   </div>

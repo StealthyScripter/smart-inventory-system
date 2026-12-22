@@ -18,10 +18,10 @@ Use an isolated development database, [demo accounts](demo_user_matrix.md) and s
 
 ## Merchant transfers
 
-1. Use a test shop with two assigned locations. Start with 100 units at the depot, five reserved, and zero at the counter.
+1. Use a test shop with two assigned locations and a product with zero stock. In **Receive or issue stock**, receive 100 units at the depot. Use a test fixture with five of those units reserved for the availability check.
 2. Open **Transfer stock** at the depot and transfer 20 units to the counter. Verify 80 and 20 on hand, with 75 available at the depot.
-3. Try transferring 76 more. Check that both balances stay unchanged. Reduce the depot count by five to 75 and confirm the counter still has 20.
-4. Sign in as a viewer and check that the transfer controls are absent. Open **Movement history** at each site. Confirm the depot transfer shows 100 → 80, the subsequent adjustment shows 80 → 75 and the counter transfer shows 0 → 20.
+3. Try transferring 76 more. Check that both balances stay unchanged. Select **Issue stock** and issue five from the depot. Confirm 75 and 20 remain.
+4. Sign in as a viewer and check that the entry and transfer controls are absent. Open **Movement history** at each site. Confirm the depot receipt shows 0 → 100, the transfer shows 100 → 80, the issue shows 80 → 75 and the counter transfer shows 0 → 20.
 
 ## Currency checks
 

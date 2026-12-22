@@ -20,11 +20,41 @@ class StockPosting
     end
   end
 
+  def entry!(location:, kind:, quantity:, token:, reason:)
+    units = count(quantity)
+    raise Invalid, "Enter at least one unit." if units.zero?
+    raise Invalid, "Choose receive or issue." unless %w[receipt issue].include?(kind)
+
+    validate_token!(token)
+    product.with_lock do
+      raise Invalid, "Check the stock location." unless account_id && location.lock!.account_id == account_id
+
+      key = "entry:#{product.id}:#{actor.id}:#{token}"
+      notes = reason.to_s.strip
+      previous = StockMovement.find_by(operation_key: key)
+      if previous
+        unless previous.movement_type == kind && previous.quantity == units && previous.notes == notes &&
+            (previous.source_location_id || previous.destination_location_id) == location.id
+          raise Invalid, "This reference was already used. Refresh to start a new entry."
+        end
+        next :duplicate
+      end
+
+      level = product.stock_levels.lock.find_or_initialize_by(location: location)
+      target = level.current_quantity + (kind == "receipt" ? units : -units)
+      raise Invalid, "Insufficient available units." if target < level.reserved_quantity
+      raise Invalid, "Receipt exceeds stock limit." if target > 2_147_483_647
+
+      post!(level, target, movement_type: kind, operation_key: key, notes: notes)
+      :posted
+    end
+  end
+
   def transfer!(from:, to:, quantity:, token:, reason:)
     units = count(quantity)
     raise Invalid, "Choose two different locations." if from.id == to.id
     raise Invalid, "Transfer at least one unit." if units.zero?
-    raise Invalid, "Refresh the page and try again." unless token.to_s.match?(/\A[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\z/)
+    validate_token!(token)
 
     product.with_lock do
       sites = Location.where(id: [from.id, to.id], account_id: account_id).order(:id).lock.to_a
@@ -75,6 +105,10 @@ class StockPosting
   private
 
   attr_reader :product, :actor
+
+  def validate_token!(token)
+    raise Invalid, "Refresh the page and try again." unless token.to_s.match?(/\A[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\z/)
+  end
 
   def account_id
     product.merchant_account&.id
