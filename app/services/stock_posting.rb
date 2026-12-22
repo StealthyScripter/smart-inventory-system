@@ -20,6 +20,40 @@ class StockPosting
     end
   end
 
+  def transfer!(from:, to:, quantity:, token:, reason:)
+    units = count(quantity)
+    raise Invalid, "Choose two different locations." if from.id == to.id
+    raise Invalid, "Transfer at least one unit." if units.zero?
+    raise Invalid, "Refresh the page and try again." unless token.to_s.match?(/\A[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\z/)
+
+    product.with_lock do
+      sites = Location.where(id: [from.id, to.id], account_id: account_id).order(:id).lock.to_a
+      raise Invalid, "Both sites must belong to this shop." unless account_id && sites.size == 2
+
+      key = "transfer:#{product.id}:#{actor.id}:#{token}"
+      notes = reason.to_s.strip.presence || "Site transfer"
+      previous = StockMovement.find_by(operation_key: "#{key}:out")
+      if previous
+        credit = StockMovement.find_by(operation_key: "#{key}:in")
+        unless previous.source_location_id == from.id && previous.quantity == units &&
+            previous.notes == notes && credit&.destination_location_id == to.id
+          raise Invalid, "This transfer reference has already been used. Refresh before starting a new transfer."
+        end
+        next :duplicate
+      end
+
+      levels = product.stock_levels.where(location_id: sites.map(&:id)).order(:location_id).lock.index_by(&:location_id)
+      source = levels.fetch(from.id)
+      target = levels[to.id] || product.stock_levels.build(location: to, account_id: account_id)
+      raise Invalid, "Insufficient available units." if source.available_quantity < units
+      raise Invalid, "Destination exceeds stock limit." if target.current_quantity + units > 2_147_483_647
+
+      post!(source, source.current_quantity - units, movement_type: "transfer", operation_key: "#{key}:out", notes: notes)
+      post!(target, target.current_quantity + units, movement_type: "transfer", operation_key: "#{key}:in", notes: notes)
+      :posted
+    end
+  end
+
   def ship!(item)
     product.with_lock do
       raise Invalid if item.product_id != product.id || item.supplier_id != product.supplier_id

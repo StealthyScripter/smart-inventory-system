@@ -1,10 +1,11 @@
 module Merchant
   class InventoryController < BaseController
     before_action -> { require_merchant_permission(:view_inventory) }, only: [:index]
-    before_action -> { require_merchant_permission(:adjust_stock) }, only: [:update]
+    before_action -> { require_merchant_permission(:adjust_stock) }, only: [:update, :transfer]
     before_action :require_visibility_permission, only: [:update_marketplace]
 
     def index
+      @transfer_sites = transfer_sites.order(:name, :id).to_a if can_manage_merchant?(:adjust_stock)
       @stock_levels = merchant_stock_levels
       @inventory_products = merchant_products
                             .includes(:marketplace_listing, stock_levels: :location)
@@ -23,6 +24,23 @@ module Merchant
       redirect_to merchant_inventory_path, alert: error.message
     rescue ActiveRecord::RecordInvalid
       redirect_to merchant_inventory_path, alert: "Inventory could not be updated."
+    end
+
+    def transfer
+      level = merchant_stock_levels.where(location_id: transfer_sites.select(:id)).find(params[:id])
+      destination = transfer_sites.find(params[:destination_id])
+      return head :forbidden unless level.product.merchant_account == current_merchant_account
+
+      result = StockPosting.new(product: level.product, actor: current_user).transfer!(
+        from: level.location, to: destination, quantity: params[:quantity],
+        token: params[:token], reason: params[:reason]
+      )
+      notice = result == :duplicate ? "Transfer already recorded." : "Stock transferred to #{destination.name}."
+      redirect_to merchant_inventory_path, notice: notice, status: :see_other
+    rescue StockPosting::Invalid => error
+      redirect_to merchant_inventory_path, alert: error.message, status: :see_other
+    rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotUnique
+      redirect_to merchant_inventory_path, alert: "Transfer failed. Check both balances before retrying.", status: :see_other
     end
 
     def update_marketplace
@@ -53,6 +71,10 @@ module Merchant
     end
 
     private
+
+    def transfer_sites
+      current_merchant_account ? Location.where(account: current_merchant_account) : Location.none
+    end
 
     def require_visibility_permission
       case params[:visibility_choice]

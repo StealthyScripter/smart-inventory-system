@@ -28,6 +28,22 @@
               <%= form.text_field :reason, placeholder: "Stock count", aria: { label: "Reason for adjustment" }, class: "form-input" %>
               <%= form.submit "Save", class: "btn btn-secondary" %>
             <% end %>
+            <% if stock_level.available_quantity.positive? && @transfer_sites.many? && @transfer_sites.include?(stock_level.location) %>
+              <details class="card-body">
+                <summary>Transfer stock</summary>
+                <%= form_with url: merchant_inventory_transfer_path(stock_level), scope: nil, namespace: "transfer_#{stock_level.id}" do |form| %>
+                  <%= form.hidden_field :token, value: SecureRandom.uuid %>
+                  <%= form.label :destination_id, "Destination", class: "form-label" %>
+                  <%= form.collection_select :destination_id, @transfer_sites - [stock_level.location], :id, :name,
+                                             { prompt: "Choose a location" }, required: true, class: "form-select" %>
+                  <%= form.label :quantity, "Units to transfer", class: "form-label" %>
+                  <%= form.number_field :quantity, min: 1, max: stock_level.available_quantity, required: true, class: "form-input" %>
+                  <%= form.label :reason, "Reason", class: "form-label" %>
+                  <%= form.text_field :reason, class: "form-input" %>
+                  <%= form.submit "Transfer now", class: "btn btn-primary" %>
+                <% end %>
+              </details>
+            <% end %>
           <% end %>
         </article>
       <% end %>

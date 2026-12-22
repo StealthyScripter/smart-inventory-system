@@ -53,6 +53,12 @@ Open an offering, check the starting price and provider, enter the proposed date
 
 Use `/merchant/catalog` for **Marketplace Preview**. Compare listing status, visibility, product status and scope. For public discovery look for active, public, public and either marketplace or both, respectively. Check the separate private/local section for items kept off the market.
 
+### Transfer stock between sites
+
+In **Merchant → Inventory**, open **Transfer stock** on the sending site's row. Choose another site belonging to the selected shop, enter a positive whole number of available units, add an optional reason and select **Transfer now**. Check both balances after submission. Reserved units stay at the sending site.
+
+You need permission to adjust stock, two sites assigned to the shop and available units at the source. If the connection drops, refresh Inventory and check both counts before opening a fresh form.
+
 ### Change multiple products
 
 Use **Duplicate** to open a copy with a different SKU. Review its price, stock and publication before use. For bulk edits, select the intended rows, set status or scope, leave other fields at **No change**, then choose **Apply to Selected**. Check each public result because a bulk change may leave the separate listing hidden.
