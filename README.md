@@ -1,51 +1,31 @@
 # Smart Inventory System
 
-This application is now scoped to inventory management only.
+A Rails marketplace with inventory management. Customers discover goods and services, place orders and request bookings. Merchants manage listings, stock and fulfillment. Staff manage locations, suppliers, access and moderation.
 
-## Current Scope
+## Manuals
 
-- Product catalog management
-- Location management
-- Supplier management
-- Stock visibility across locations
-- Audited stock adjustments
-- Inventory dashboard and low-stock monitoring
-- User access management for inventory roles
+| Start here | What it covers |
+|---|---|
+| [User manual](docs/user_guide.md) | Registration, shopping, selling, stock, administration and help |
+| [Developer manual](docs/developer_guide.md) | Setup, request flow, maintenance, failure diagnosis and tests |
+| [AI coding agent instructions](AGENTS.md) | Repository conventions, change checklist and verification |
+| [Feature and documentation audit](docs/feature_inventory.md) | What works, known gaps and older documents |
+| [Demo logins](docs/demo_user_matrix.md) and [walkthroughs](docs/manual_test_scripts.md) | Local practice and regression checks |
 
-POS, ecommerce, sales, and forecasting workflows are intentionally out of scope for this codebase.
+## Proposed Smart Business Suite MVP
 
-## Role Hierarchy
+The [delivery plan](docs/suite_mvp_plan.md) and [feature register](docs/mvp_traceability.csv) describe future work, starting with the Inventory pilot. See the manuals above for features available today.
 
-From highest to lowest access:
+## Run locally
 
-1. `admin`
-2. `regional_manager`
-3. `location_manager`
-4. `department_manager`
-5. `employee`, `client`, `supplier`
-6. `guest`, `customer`
+From the repository root with Ruby 3.4.4, Bundler 2.6.7 and native build tools installed, run the following against a local development database. See the [Windows instructions](docs/developer_guide.md#local-development) for this checkout.
 
-## Access Rules
+```sh
+bundle install
+ruby bin/rails db:prepare
+ruby bin/rails server -b 127.0.0.1 -p 3000
+```
 
-- `admin` and `regional_manager` can manage products, locations, suppliers, and users across all locations.
-- `location_manager` and `department_manager` can adjust inventory, but only in their assigned location.
-- `employee`, `client`, `supplier`, `guest`, and `customer` are read-only.
+Open [the marketplace](http://127.0.0.1:3000/) and [health check](http://127.0.0.1:3000/up). A fresh database includes demo accounts. Keep it local. Checkout supports manual payment records. Live card processing is unfinished.
 
-## Architecture
-
-- Rails 8 app with server-rendered ERB views
-- SQLite for development, test, and production persistence
-- Solid Queue, Solid Cache, and Solid Cable configured for production
-- Hotwire via Turbo and Stimulus with importmap
-
-## Core Data Model
-
-- `users`
-- `locations`
-- `categories`
-- `suppliers`
-- `products`
-- `stock_levels`
-- `stock_movements`
-
-Legacy purchasing, sales, and forecasting tables still exist in the schema, but they are no longer part of the active application surface.
+Use the [current documentation](docs/) for day-to-day work. The [archive](docs/archive/) contains older designs, plans, audits and release reports. Check [routes](config/routes.rb), [schema](db/schema.rb) and [request specs](spec/requests) before relying on an older claim.

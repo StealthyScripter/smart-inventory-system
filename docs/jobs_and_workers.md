@@ -1,34 +1,10 @@
-# Jobs And Workers
+# Jobs and workers
 
-## Current State
+[NotificationEmailJob](../app/jobs/notification_email_job.rb) uses the `mailers` queue. It receives a mailer name, action and record, then calls `deliver_now` inside the job. Standard errors retry at five-minute intervals with three attempts configured. Keep mailer names and actions under application control.
 
-Active Job is loaded and Solid Queue is configured, but no domain jobs exist.
+1. Find the enqueue site with `git grep NotificationEmailJob app`. Inspect its conditions. A saved [notification](notifications.md) alone does not prove email was enqueued.
+2. Check the effective adapter with `ruby bin/rails runner "puts ActiveJob::Base.queue_adapter.class.name"` in the intended environment. Production uses Solid Queue with a separate queue connection. Check [database configuration](../config/database.yml) and [worker configuration](../config/queue.yml).
+3. Verify a worker covers `mailers`. Production can use `ruby bin/jobs` in the configured environment or the Puma plugin enabled by `SOLID_QUEUE_IN_PUMA`. Check existing processes before starting another.
+4. Trace the job ID through enqueue, execution, retries and mail delivery. Check for missing records, template errors and delivery configuration. Confirm whether an earlier attempt delivered before retrying. Keep real recipient addresses out of shared logs.
 
-Existing files:
-
-- `app/jobs/application_job.rb`
-- `config/queue.yml`
-- `config/recurring.yml`
-- `db/queue_schema.rb`
-
-Configured recurring task:
-
-- Production clears finished Solid Queue jobs hourly through `SolidQueue::Job.clear_finished_in_batches`.
-
-## Missing Domain Jobs
-
-No jobs exist for:
-
-- Notifications.
-- Report generation.
-- Forecast generation.
-- Payment webhook processing.
-- Order fulfillment.
-- Stock reservation expiration.
-- Auction closing.
-- RFQ deadline handling.
-
-## Marketplace Direction
-
-Keep jobs inside this Rails app and use Solid Queue first. Add domain jobs only when workflows become asynchronous or retryable, such as payment webhook handling, notification fan-out, stock reservation expiration, and report exports.
-
+Use isolated test records to exercise booking, message, review and fulfillment paths. See the [developer verification commands](developer_guide.md#verify-and-maintain).

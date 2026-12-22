@@ -1,33 +1,12 @@
-# Notifications
+# Notifications and email
 
-## Current State
+Open `/notifications` to see your own alerts, newest first. **Mark Read** updates the alert timestamp. Opening a conversation changes message read state separately.
 
-There is no domain notification system.
+| Trigger | Recipient path |
+|---|---|
+| Booking request or buyer cancellation, delivered-product review, customer message | `NotificationService.notify_supplier_users!` iterates `supplier.users` |
+| Merchant booking update, merchant reply or order shipment/delivery | The relevant controller or `FulfillmentService` creates a notification for the buyer |
 
-Existing notification-like behavior:
+For a missing alert check the triggering record, event type, intended user and `read_at`. Supplier notification recipients come from supplier links. Check these separately from account membership. `NotificationsController#update` looks up the alert through the current user's notifications.
 
-- Rails flash messages in controllers/views.
-- `ApplicationMailer` base class.
-- Mailer layouts.
-- PWA service worker placeholder comments for web push notification handling.
-- User role changes are logged to Rails logger with a security warning.
-
-Missing:
-
-- Notification model.
-- Mailer classes.
-- Delivery jobs.
-- In-app notification center.
-- User notification preferences.
-- Web push subscription storage.
-- Notification tests.
-
-## Marketplace Direction
-
-Add notifications incrementally:
-
-1. In-app notifications backed by a `notifications` table.
-2. Email mailers for account, order, fulfillment, RFQ, auction, and payment events.
-3. Solid Queue jobs for delivery.
-4. Optional web push after in-app/email notifications are stable.
-
+Email is a separate effect. For example, merchant acceptance and completion enqueue email, while every successful merchant booking transition creates an in-app alert. See [jobs and workers](jobs_and_workers.md). Check `spec/requests/notifications_spec.rb` and the workflow request spec when changing delivery.

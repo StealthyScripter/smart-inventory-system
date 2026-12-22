@@ -1,69 +1,41 @@
-# Manual Test Scripts
+# Manual regression walkthroughs
 
-## Guest
+Use an isolated development database, [demo accounts](demo_user_matrix.md) and separate browser sessions. Keep a record of the account, URL, test SKU, booking or order number, expected and actual result. Use disposable products, memberships and bookings. Never experiment on live orders. These are repeatable checks, not a record of tests already run.
 
-1. Visit `/`.
-2. Confirm the catalog renders public marketplace listings.
-3. Search for `cement`.
-4. Open a product detail page and confirm SKU, unit cost, internal stock, and
-   private inventory notes are not shown.
-5. Visit `/services` and open a public service.
-6. Visit `/merchants/:id` for Oak City Hardware.
-7. Confirm merchant, inventory, and admin tools are not visible.
+## Public discovery and product publication
 
-## Customer
+1. Signed out, visit `/`, `/catalog`, `/services` and `/search`. Open a result and its storefront. Check that internal unit costs and private inventory notes are absent. Opening `/merchant` should require login.
+2. As the hardware owner create a uniquely named local product at `/merchant/products`. Set selling price and public price equal. In `/merchant/inventory` set one location to 12. Save, reload and verify 12.
+3. Choose **List on marketplace**. Check the signed-out catalog, detail and search. Save the detail URL. Choose **Keep private/local**. Verify the detail is no longer available publicly and the stock count remains 12. Republish for the next walkthrough.
 
-1. Sign in at `/customers/sign_in` as `buyer.contractor@example.com`.
-2. Confirm redirect/default navigation is catalog-first.
-3. Add a public product to the cart.
-4. Complete checkout with the manual/test payment flow.
-5. View order history and tracking.
-6. Book `Interior Design Consultation`.
-7. Open customer bookings and verify status/history.
-8. Start or view a conversation with a merchant.
-9. Leave a review only for a completed purchase or booking.
-10. Confirm merchant dashboard, inventory routes, enterprise settings, and admin
-    pages are blocked.
+## Purchase and shipment
 
-## Individual Merchant
+1. Sign in as the contractor buyer at `/customers/sign_in`. Add the test item twice, verify quantity two, change it to three and check the total.
+2. Choose **Checkout** and **Create Draft Order** once. Confirm the new cart is empty and `/customer/orders` contains a pending order with three units. Return to the checkout result with its order ID and choose **Start Manual Payment** once. Expect a pending payment.
+3. For a confirmed order use a prepared paid test fixture or an authorized local provider simulation. Stop at pending if neither is available. Use the automated payment checks below independently.
+4. As the owner, find the matching item in `/merchant/orders`. Advance through processing, packed and shipped with test tracking. Verify the location now holds nine units and the customer sees tracking. Mark delivered and verify the count remains nine.
+5. As the buyer open **PDF Receipt**, submit one review and confirm the form disappears. Sign in as a different buyer and verify the first buyer's order is inaccessible.
 
-1. Sign in at `/merchants/sign_in` as `merchant.construction@example.com`.
-2. Confirm landing on `/merchant`.
-3. Update shop profile.
-4. Create or edit an inventory product.
-5. Create or edit the related marketplace listing.
-6. Hide the listing and confirm inventory remains intact.
-7. Process an order item.
-8. Review analytics, messages, services, and bookings.
-9. Confirm team-management routes are unavailable.
+## Services and notifications
 
-## Enterprise Merchant
+1. As a customer request a public service with a future date and duration. Record the booking number. Check `/customer/service_bookings`.
+2. As the matching provider use `/merchant/service_bookings` to accept, schedule and download **Estimate PDF**. Verify the buyer sees the new state and notification. Mark the alert read and refresh.
+3. Advance to in progress and completed. Check cancellation is unavailable. Request another booking and cancel it as the buyer. Verify the provider sees cancellation.
+4. With a pre-existing conversation, reply as one participant and open as the other. Verify unread state changes. Record an unavailable fixture as skipped if the inbox is empty.
 
-1. Sign in at `/merchants/sign_in` as `merchant.hardware@example.com` using
-   `password123` in local demo environments.
-2. Confirm Team and Settings are visible.
-3. Add an existing user as a member and confirm default role is employee.
-4. Promote and demote a member.
-5. Disable and re-enable member access.
-6. Confirm the last owner/admin cannot be removed.
-7. Sign in as `merchant.hardware.employee@example.com`.
-8. Confirm employee permissions are limited immediately.
+## Permissions and governance
 
-## Admin
+1. As an individual merchant verify enterprise settings and members are denied. As the hardware owner add an existing disposable user without another merchant membership. Verify employee defaults, change role, disable and re-enable. Confirm the last active owner/admin cannot be removed.
+2. As a viewer check read access to orders and stock. Attempt a stock edit on the disposable item. Verify denial and unchanged count. Report any unexpected write separately.
+3. As assigned inventory staff verify stock scope. As an admin check `/admin/users` and `/admin/analytics`. A regional manager may access these but should be denied `/admin/moderation` and `/admin/reports`.
+4. On disposable records, change report status and verify it persists. Use **Hide** on a test product and verify guest discovery again. Test suspension only with an isolated shop. Record whether its direct storefront remains reachable.
 
-1. Sign in at `/login` as `admin@inventory.com` using `password123` in local
-   demo environments.
-2. Visit `/admin/moderation`.
-3. Hide and approve a listing.
-4. Hide and approve a review.
-5. Suspend and approve a merchant.
-6. Review reports.
-7. Confirm non-admin users cannot access admin routes.
+## Automated companion checks
 
-## Payments
+Use the isolated test shell from the [developer manual](developer_guide.md#verify-and-maintain). Use requests to check signed callbacks, duplicate events, provider configuration, unauthorized record access and controller-only actions.
 
-1. Complete a manual/test checkout.
-2. Submit a valid simulated manual webhook.
-3. Submit an invalid webhook signature and confirm it is rejected.
-4. Submit the same valid webhook twice and confirm the duplicate is ignored.
-5. Attempt Stripe payment without credentials and confirm it fails safely.
+```sh
+bundle exec rspec spec/requests/payments_spec.rb spec/requests/cart_and_checkout_spec.rb
+bundle exec rspec spec/requests/merchant_access_control_spec.rb spec/requests/admin_moderation_spec.rb
+bundle exec rspec spec/requests/service_bookings_spec.rb spec/requests/notifications_spec.rb
+```

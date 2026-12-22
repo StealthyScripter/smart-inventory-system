@@ -1,5 +1,7 @@
 # Database Schema
 
+> **Historical reference.** This earlier snapshot may omit marketplace workflows or describe planned behavior. Use the [current feature audit](../feature_inventory.md), [developer manual](../developer_guide.md), [routes](../../config/routes.rb) and [schema](../../db/schema.rb) for current behavior.
+
 ## Overview
 
 The application uses SQLite and Active Record. The active schema version is `2025_08_15_000000`.

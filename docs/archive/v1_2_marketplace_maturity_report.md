@@ -49,7 +49,7 @@ storage.
 New staging QA materials cover guest, customer, individual merchant, enterprise
 merchant, admin, payment, and release acceptance flows:
 
-- `docs/staging_qa_plan.md`
+- `docs/archive/staging_qa_plan.md`
 - `docs/manual_test_scripts.md`
 - `docs/demo_user_matrix.md`
 - `docs/release_acceptance_checklist.md`

@@ -1,0 +1,97 @@
+# Marketplace and inventory user manual
+
+Use a current browser. Paths below start at your site's address. For example, on the local demo open [the catalog](http://localhost:3000/catalog). Use the path directly if a link is missing from your menu. Access depends on the signed-in user and, for merchant work, the shop membership.
+
+## Choose where to start
+
+| I want to | First visit | Returning user |
+|---|---|---|
+| Browse without signing in | `/`, `/catalog`, `/services` or `/search` | Open any public result |
+| Buy or book | `/customers/sign_up` | `/customers/sign_in`, then `/customer/profile` |
+| Sell goods or offer services | `/merchants/sign_up` | `/merchants/sign_in`, then `/merchant` or `/merchant/profile` |
+| Work for an existing shop | Ask the shop owner to add your existing email | `/merchants/sign_in` |
+| Manage internal inventory or platform users | Ask your administrator for a role and location | `/login`, then `/dashboard` or `/admin/users` |
+
+Enter your name, email and a password of at least six characters and confirm it when registering. Use a unique password. Select **Individual** for a one-person shop or **Enterprise** for a team. A new shop starts in draft. Signing in through a different page does not change your role. Log out before switching users on a shared device. For local practice only, see the [demo accounts](demo_user_matrix.md).
+
+## Find goods and services
+
+Use `/search` for a phrase, merchant or service category. In `/catalog`, choose a category, supplier and sort order, then **Apply**. Clear the filters by opening `/catalog` again. Open a result for details. **View merchant** opens the supplier's storefront. Use `/services` for work you want to book. Service requests have their own history and do not go in the shopping cart.
+
+## Place and follow a product order
+
+1. Sign in as a customer, open a product, enter the quantity and choose **Add to cart**. Adding the same item again increases its quantity.
+2. At `/cart` enter the desired total and select **Update**, or use **Remove** to delete a line. The minimum quantity is one. Check the prices here. The cart uses the product selling price, which can differ from a displayed listing or sale price. If they differ, stop and ask the merchant before proceeding.
+3. Select **Checkout**, check the total and choose **Create Draft Order** once. Despite the label, this submits a **pending order**. The checkout screen now shows a fresh cart and may display zero. Check `/customer/orders` before placing another order.
+4. On that checkout screen, **Start Manual Payment** creates a pending payment record. This is a test/manual workflow. It does not charge a card or confirm payment. If the button is gone or payment is uncertain, give the operator your order number before trying again. Never send card details by message.
+5. Open the order under `/customer/orders` for individual item progress, tracking and **PDF Receipt**. Items can ship separately. A receipt alone does not establish payment. There is no customer order cancellation or refund control here. Contact the merchant about changes.
+6. After an item is delivered, open its order and use **Submit Review** with a rating from 1 to 5. You can include comments and photos. Only one review per purchased item is allowed. The form disappears after submission.
+
+## Request a service
+
+Open an offering, check the starting price and provider, enter the proposed date, time, duration in 30-minute steps and any notes, then choose **Request booking**. Check `/customer/service_bookings` for the booking number and agreed schedule. A request awaits the provider's response. Use the cancellation control while offered, then verify the cancelled status. Completed and cancelled jobs are final. To change a time, coordinate with the provider before making another request.
+
+## Messages, alerts and activity
+
+- Open `/customer/conversations` or `/merchant/conversations`. Open an existing thread to read it, enter a reply and send. Opening the thread marks incoming messages read. If no thread exists, use the shop's published contact details. The inbox has no general new-thread workflow.
+- Go to `/notifications` and choose **Mark Read** on an alert. Check the underlying order or booking for its latest state even if email has not arrived.
+- Review activity at `/customer/analytics` or `/merchant/analytics`. Append `.csv` to the path for a spreadsheet download. Check which account you are signed into before sharing an export.
+
+## Run a merchant shop
+
+### Set up and publish a product
+
+1. On `/merchant` select **Shop** beside the supplier name. Review the profile, contact information and media. Choose **Shop Status** and **Update Shop**. Treat storefront details as public. To withdraw goods or services, change each listing too.
+2. Open `/merchant/products` → **Add Product**. Choose the correct supplier and category. Enter a unique SKU, name, cost, selling price, reorder point and lead time. Start with **Inventory visibility** set to local while preparing the item. Save. New form-created products start with zero units at existing locations.
+3. In `/merchant/inventory` find the product and location. Enter the **new count** and **Save**. If there were 12 and you received 3, enter 15. Refresh and check the row. Never enter a change of 3 unless the final count is 3.
+4. In **Edit**, review public title, description, search tags, prices, availability, media and shipping eligibility. Keep internal costs and notes out of public fields. For validated image uploads use image files no larger than 5 MB each.
+5. When authorized to publish, choose **List on marketplace** in merchant inventory. This switches the product to both local and marketplace use and activates its public listing. Verify the result in a signed-out catalog and check the cart price with a customer account. **Keep private/local** removes the public listing from the catalog while retaining stock. If you only have catalog access, ask an inventory operator or owner to verify publication.
+
+Use `/merchant/catalog` for **Marketplace Preview**. Compare listing status, visibility, product status and scope. For public discovery look for active, public, public and either marketplace or both, respectively. Check the separate private/local section for items kept off the market.
+
+### Change multiple products
+
+Use **Duplicate** to open a copy with a different SKU. Review its price, stock and publication before use. For bulk edits, select the intended rows, set status or scope, leave other fields at **No change**, then choose **Apply to Selected**. Check each public result because a bulk change may leave the separate listing hidden.
+
+For imports, **Export CSV** first and keep an untouched copy. Preserve the exact header order. Use one line per product, a unique SKU, a name, a category and the exact name of a supplier you manage. Matching SKUs update existing products. A new category name can create a category. Try one row, choose the file and **Import**, then check the created and updated counts. If import fails, export again and compare before retrying. Earlier rows can already have been saved. Verify location counts and visibility separately.
+
+### Fulfill orders
+
+Open `/merchant/orders`. Work on the correct item and verify payment with the operator before shipping. Select the next state, add carrier, tracking number and notes as appropriate, then **Update**. Check the saved row before moving on.
+
+**Pending → Processing → Packed → Shipped → Delivered**. Cancellation is available from pending or processing only. Shipping deducts the whole quantity from one location with the highest count. If shipping fails, check whether a single location has enough units. Do not record the sale a second time as an adjustment. Have an inventory lead reconcile actual stock before retrying.
+
+### Offer services and schedule work
+
+At `/merchant/services` choose **Add Service**, select the provider, enter the offering name, category, description and starting price, and add gallery or before/after images if useful. Set both status and visibility to public for discovery. Save and check `/services`. Pause or make the offering private to withdraw it.
+
+At `/merchant/service_bookings` review requests, dates and the calendar. Open **Estimate PDF** for a quote. Set the date, time and duration with the next allowed status and select **Update**. A request can be accepted first or scheduled directly. Continue from scheduled to in progress to completed. Cancellation is possible until completion. Check the booking number and new state after saving.
+
+### Manage enterprise access
+
+Use `/merchant/account_settings/edit` for account and profile settings and **Save Settings**. At `/merchant/members` add an existing user's email. Check the assigned role, change it as needed, or disable and later re-enable membership. Keep at least one active owner or administrator. Individual shops support one active member.
+
+| Merchant role | Usual responsibilities |
+|---|---|
+| Owner or admin | All shop operations and enterprise team access |
+| Manager | Operations and account settings, excluding membership and role management |
+| Catalog manager | Products and listings |
+| Inventory manager | Stock management and location permission, subject to back-office access |
+| Order manager | Orders and fulfillment |
+| Service manager | Offerings and bookings |
+| Support staff | View orders and manage bookings |
+| Employee or viewer | View inventory and orders |
+
+These are shop roles. A shop admin does not become a platform administrator.
+
+## Internal stock and administration
+
+- At `/dashboard` review inventory indicators. In `/inventory` filter by location, locate the product, open the adjustment dialog, enter the final count and choose **Update Stock**. Verify the product and site after saving. Correct mistakes with a new adjustment so the history remains available.
+- Platform admins and regional managers can work across locations. Location and department managers adjust their assigned location. Employees can read assigned stock. Clients can enter the back office but have no assigned stock rows under the current rules. A location appearing in a filter does not grant access.
+- Authorized staff use `/suppliers` and `/locations` to create or edit records, then `/products` to maintain catalog records, pricing and replenishment fields. Open a product for barcode and QR options. Check linked stock and open orders before removing anything. Hiding a marketplace listing is sufficient to stop advertising it.
+- At `/admin/users` edit a user's platform role and location. You cannot change your own role. Regional managers cannot manage or assign admins or regional managers. Use shop membership for shop-specific access.
+- Platform admins review `/admin/reports`, record a disposition (reviewed, resolved or dismissed), and use `/admin/moderation` for **Hide** or **Suspend** when appropriate. Changing report status is separate from acting on content. Recheck the public result. Admins and regional managers can review platform totals at `/admin/analytics`.
+
+## When something looks wrong
+
+For a missing page or denied action, check the account, role, shop, assigned location and current item status. For a missing product, clear filters and verify publication and visibility. For a failed save, check the highlighted fields and refresh before repeating a payment, booking or stock change. Send support the path, time, account type, item or order number, expected result and exact error. Omit passwords, payment details and other customers' data.

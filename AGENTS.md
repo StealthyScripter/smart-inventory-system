@@ -1,0 +1,29 @@
+# Coding agent manual
+
+This Rails repository serves public marketplace pages, customers, merchants, back-office staff and platform administrators. Read the [developer manual](docs/developer_guide.md) for setup and debugging, [user manual](docs/user_guide.md) for intended workflows and [audit](docs/feature_inventory.md) for known discrepancies.
+
+## Before editing
+
+1. Check `git status --short` and inspect relevant diffs. Preserve unrelated work. The project root contains `Gemfile`. Older references to an outer Docker Compose workspace are optional historical context.
+2. Identify the actor, account, supplier, location, HTTP method, path, expected result and observed effect. Trace `config/routes.rb` → controller and inherited filters → service/model → ERB and shared partials → request spec. Search with `git grep` to exclude ignored runtime files.
+3. Use the existing Ruby installation when available. In this Windows workspace run `$env:Path="$PWD\tmp\ruby\bin;$env:Path"` in each new PowerShell session. Check `bundle check`. Preserve `tmp/ruby` and local database files. Do not clean the whole temporary directory.
+4. Confirm the test database is isolated before running tests. Use a dedicated shell, check for database overrides and set `$env:RAILS_ENV='test'` in PowerShell or `export RAILS_ENV=test` in a POSIX shell. Never put credentials, real customer information, database copies, logs or generated dependencies into a patch.
+
+## Change checklist
+
+| Area | Preserve and verify |
+|---|---|
+| Access | Platform roles, active account memberships and legacy supplier links are distinct. Scope record lookup to the actor. Check action permissions server-side. Exercise a permitted user, a lower privilege user and another account. Check persisted state after denied requests. |
+| Discovery | Compare `SearchService`, `Product.publicly_listed`, listing status/visibility and product scope. Test signed-out detail, search and storefront. Keep cost, internal notes and private stock out of public views. |
+| Inventory | Preserve product/location identity. Test absolute counts, unchanged counts, validation failures and movement audit fields. Stock changes and movements belong in the same transaction. |
+| Commerce | Use `CheckoutService`, `PaymentService`, `PaymentWebhookService` and `FulfillmentService`. Test order item ownership, price snapshots, duplicate callbacks, invalid transitions and rollback after failed shipment. Keep provider tests local. |
+| Services | Check `ServiceBooking::TRANSITIONS`, both portals, ownership, quote, calendar and notifications. Verify terminal states. |
+| UI | Follow existing ERB, shared components, importmap and Turbo conventions. Verify form nesting, errors, empty states, keyboard use, small screens and role-specific navigation for changed views. |
+| Persistence | Add a migration for schema changes. Inspect the generated schema diff. Preserve legacy ownership and existing records. Test changes on a disposable copy. Avoid reseeding as a debugging shortcut. |
+
+## Verify and report
+
+- For bugs add a focused reproducer. Confirm its failure, implement the smallest coherent fix and rerun it. Use request specs for access and workflows, model specs for constraints and service specs for transactions. For example, run `bundle exec rspec spec/requests/inventory_spec.rb`.
+- Run related specs and `bundle exec rspec`. Check `ruby bin/rails zeitwerk:check` for loading changes. See [.github/workflows/ci.yml](.github/workflows/ci.yml) for lint, security and importmap checks. For UI changes use the [walkthroughs](docs/manual_test_scripts.md). Distinguish browser observations from request tests.
+- Update the matching manual when changing routes, permissions, setup, labels or transitions. For documentation edits check links and commands against source. Run `git diff --check` and review untracked files too.
+- Summarize changed behavior, files, commands, actual results, skipped checks and remaining risks. Flag a newly observed defect separately when fixing it would exceed the request.

@@ -1,5 +1,7 @@
 # Architecture
 
+> **Historical reference.** This earlier snapshot may omit marketplace workflows or describe planned behavior. Use the [current feature audit](../feature_inventory.md), [developer manual](../developer_guide.md), [routes](../../config/routes.rb) and [schema](../../db/schema.rb) for current behavior.
+
 ## Summary
 
 Smart Inventory is a server-rendered Rails monolith. It is not service-oriented and is not a modular monolith yet: domains are separated mostly by Rails conventions rather than explicit module boundaries.

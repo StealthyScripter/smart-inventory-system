@@ -1,46 +1,35 @@
-# Feature Inventory
+# Feature and documentation audit
 
-## Status Legend
+Reviewed against application revision `c83cbec`. Evidence includes [routes](../config/routes.rb), controller filters, ERB forms, models, services, [seeds](../db/seeds.rb) and [request specs](../spec/requests). The local baseline passed 337 RSpec examples and Rails eager loading. Local HTTP checks confirmed sign-in redirects and 29 page responses across the buyer, enterprise owner and platform admin sessions. Browser coverage and live integrations require separate checks.
 
-- COMPLETE: usable end-to-end for the current inventory scope.
-- PARTIAL: implemented but limited or missing important workflow pieces.
-- DORMANT: database or scaffold remnants exist, but no active application surface.
-- NOT STARTED: no meaningful repository support.
+## Which documents to use
 
-## Inventory Management Features
+| Earlier gap | Current reference |
+|---|---|
+| README restricted scope to inventory. The previous feature list described notifications as absent. | [README](../README.md) and this inventory cover both inventory and marketplace work. |
+| Demo logins and QA scripts assumed prior knowledge. No dedicated end-user manual was present. | [User manual](user_guide.md) explains tasks, roles, expected results and recovery. [Walkthroughs](manual_test_scripts.md) distinguish UI steps from backend tests. |
+| Developer instructions depended on an external Compose workspace and left out local Windows setup, transaction boundaries and debugging. | [Developer manual](developer_guide.md) covers boot, persistence, failure paths and maintenance. |
+| No repository-level coding agent manual was present. | [AGENTS.md](../AGENTS.md) describes safe changes, test selection and handoff. |
 
-| Feature | Status | Evidence |
-| --- | --- | --- |
-| Products | COMPLETE | `Product`, `ProductsController`, views, request specs, SKU uniqueness, category/supplier links |
-| Categories | PARTIAL | `Category` model/table exists; no dedicated controller or management UI |
-| Stock levels | COMPLETE | `StockLevel`, inventory index, product/location initialization |
-| Stock movements | PARTIAL | `StockMovement` records inventory adjustments; no standalone movement UI or transfer workflow |
-| Warehouses/locations | COMPLETE | `Location`, `LocationsController`, views, manager assignment |
-| Suppliers | COMPLETE for inventory | `Supplier`, `SuppliersController`, views; passive supplier records only |
-| Users | COMPLETE for inventory roles | Signup, login, admin user management, role hierarchy |
-| Notifications | NOT STARTED | Only flash messages and placeholder PWA service worker comments |
-| Reports | PARTIAL | Dashboard summary only; no report builder/export |
-| Dashboards | PARTIAL | Inventory dashboard exists with counts, value, low stock, recent movements |
-| Forecasting | DORMANT | `demand_forecasts` table only |
-| Purchase orders | DORMANT | `purchase_orders` and `purchase_order_items` tables only |
-| Sales transactions | DORMANT | `sales_transactions` table only |
-| Audit logs | PARTIAL | `stock_movements` audit inventory adjustments; user role changes logged to Rails logger only |
+Use these references for current work. The [documentation archive](archive/) contains older milestone reports, numbered feature proposals, readiness audits and inventory-era notes. A database table, route or model method alone does not establish a working screen.
 
-## Marketplace Features
+## Current capabilities and boundaries
 
-| Feature | Status | Evidence |
-| --- | --- | --- |
-| Merchants | PARTIAL | `supplier` role and `suppliers` table exist, but no merchant account ownership |
-| Customers | PARTIAL | `customer` role exists, but no storefront, orders, addresses, or profiles |
-| Public catalog | NOT STARTED | Product catalog requires login |
-| Search/filtering | NOT STARTED | No query/filter UI beyond basic listing |
-| Cart | NOT STARTED | No cart tables/controllers |
-| Checkout | NOT STARTED | No checkout workflow |
-| Payments | NOT STARTED | No payment models or integrations |
-| Fulfillment | NOT STARTED | No shipment/fulfillment models |
-| Delivery | NOT STARTED | No delivery models |
-| Reviews/ratings | NOT STARTED | No review schema or UI |
-| RFQs | NOT STARTED | No RFQ schema or workflow |
-| Auctions | NOT STARTED | No auction schema or workflow |
-| Analytics | PARTIAL | Dashboard metrics exist, no marketplace analytics |
+| Area | Accessible today | Boundary or maintenance concern |
+|---|---|---|
+| Discovery | Home, catalog, search, service detail, supplier storefronts, tags and recommendations | Product and listing visibility are separate. `MerchantsController#show` finds a supplier by ID without requiring public shop status. Check direct URLs as well as search. |
+| Identity | Guest signup, dedicated buyer and merchant registration, individual and enterprise membership, staff role editing | Default signup creates a guest. First active membership selection and legacy supplier links affect access. No general account switcher or password recovery route. |
+| Merchandising | Inventory-backed products, listing editor, images, bulk status/scope, duplicate, CSV, service offerings and shop profiles | Bulk changes bypass callbacks. Imports commit row by row. Product update and listing synchronization can fail separately. |
+| Inventory | Dashboard, stock by location, adjustments and movements, barcode and QR views, suppliers and locations | No standalone transfer workflow. Merchant inventory visibility action lacks its own explicit publish permission check. Inventory page access and update permissions differ. Review before relying on role isolation. |
+| Customer orders | Persistent cart, pending checkout, order history, tracking, receipt PDF and delivered-item reviews | Product selling price controls totals. Listing sale prices do not automatically change checkout. No customer order refund, return or cancellation screen. |
+| Payments | Pending manual payment and signed test callback processing | Stripe adapter creates a local pending reference. Live checkout and settlement are unfinished. Starting payment does not prove payment. |
+| Fulfillment | Merchant item transitions, tracking, shipment deduction and customer notices | No checkout reservation or fulfillment payment precondition. One location must cover the item. Mixed and cancelled items may leave a previous aggregate state. |
+| Services | Requests, scheduling, cancellation, completion, calendar and estimate PDF | Completed-service review validation exists, but the current review controller and form target product order items. |
+| Communication | Existing conversation replies and read state, in-app notifications, queued email | Conversation creation action expects an existing conversation ID. No general compose-new workflow was found. Email delivery depends on workers and mail configuration. |
+| Governance | Report endpoint, admin report status, hide/suspend controls and moderation records | Report creation has no general form in the reviewed views. Approve, restore and soft-delete controller branches exceed the visible moderation buttons. Verify target state independently from report disposition. |
+| Analytics | Customer and merchant summaries with CSV, platform analytics for admins and regional managers | Customer totals include pending orders. Platform analytics action renders HTML. These summaries do not reconcile payments. |
+| Proposed or legacy areas | Historical documents and schema references | No active RFQ, auction, forecasting, purchase-order, POS or inventory-transfer workflow in the route set. |
 
+## Maintain this audit
+
+When changing a capability, check both its route and reachable form, action guards, affected database records and regression spec. Update the applicable user steps, developer explanation and walkthrough together. Record verification limits separately from product limitations.

@@ -1,5 +1,7 @@
 # Order Lifecycle
 
+> **Historical reference.** This earlier snapshot may omit marketplace workflows or describe planned behavior. Use the [current feature audit](../feature_inventory.md), [developer manual](../developer_guide.md), [routes](../../config/routes.rb) and [schema](../../db/schema.rb) for current behavior.
+
 ## Proposed States
 
 ```mermaid

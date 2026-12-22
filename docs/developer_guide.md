@@ -1,54 +1,111 @@
-# Developer Guide
+# Developer manual
 
-## Local Setup
+Use the [user workflows](user_guide.md) to reproduce a problem, the [coverage audit](feature_inventory.md) to distinguish missing functionality from regressions, and [manual checks](manual_test_scripts.md) to verify the fix.
 
-Run commands from the outer `SmartInventoryFiles` workspace so Docker Compose can mount the Rails app and shared development storage correctly.
+## Local development
 
-```sh
-docker-compose up --build
-docker-compose run --rm app bin/rails db:prepare
-docker-compose run --rm app bin/rails db:seed
+Work from the directory containing `Gemfile`. This checkout runs directly with Ruby 3.4.4, Bundler 2.6.7, SQLite and native build tools. The repository contains a Dockerfile but no standalone Compose project. No outer workspace or JavaScript build command is required for the normal importmap workflow.
+
+**Windows PowerShell on this machine** — activate the installed Ruby for the current shell. Skip this block if using another Ruby installation. The local runtime lives in ignored temporary storage. Copying the repository or clearing `tmp` will not preserve it.
+
+```powershell
+$env:Path = "$PWD\tmp\ruby\bin;$env:Path"
+ruby -v
+bundle -v
+bundle check
+ruby -rsqlite3 -e "puts SQLite3::SQLITE_VERSION"
 ```
 
-The application repository is `smart-inventory-system/`. Development and test SQLite databases, logs, and temporary files are stored outside the repository under `.dev/`.
+For a fresh installation use a Ruby distribution with native compilers (RubyInstaller with Devkit on Windows) and libyaml development files. Install Bundler with `gem install bundler -v 2.6.7` if needed. Run `bundle install` when dependencies are missing. Retain the Windows and Linux platforms in `Gemfile.lock`.
 
-## Common Commands
+**Before database commands**, check `RAILS_ENV` and whether `DATABASE_URL` is set without printing credentials. Use a local development environment. Defaults in [database.yml](../config/database.yml) are `storage/development.sqlite3` and `storage/test.sqlite3`. A new database loads demo users, inventory, services and transactions through [seeds](../db/seeds.rb), `AccountBackfill` and `DemoMarketplaceSeed`. Set `DEMO_SEED_CREDENTIAL` before initialization to override the demo password. Reseeding can overwrite data and reset credentials. Never point demo setup at live data.
 
 ```sh
-docker-compose run --rm app bin/rails db:migrate
-docker-compose run --rm app bin/rails db:seed
-docker-compose run --rm -e RAILS_ENV=test app bundle exec rspec
-docker-compose run --rm -e RAILS_ENV=test app bin/rubocop
-docker-compose run --rm -e RAILS_ENV=test app bundle exec rails zeitwerk:check
-docker-compose run --rm app bundle exec brakeman
+ruby bin/rails db:prepare
+ruby bin/rails db:migrate:status
+ruby bin/rails server -b 127.0.0.1 -p 3000
 ```
 
-## Common Workflows
+Check `/up` for boot health and `/` for actual page rendering. Check `/catalog` for data. Stop a foreground server with Ctrl+C. If port 3000 is occupied, identify the existing listener or use `-p 3001`. On Windows use `Get-NetTCPConnection -LocalPort 3000 -State Listen` and verify the owning process before stopping a background instance.
 
-- Start with `git status` and keep application changes inside `smart-inventory-system/`.
-- Use Rails migrations for schema changes and keep them backward-compatible.
-- Prefer request specs for authorization and workflow coverage.
-- Prefer model specs for validations, scopes, and data integrity.
-- Keep marketplace behavior in existing Rails namespaces: `Merchant`, `Customer`, `Admin`, and public controllers.
+### Local build issues
 
-## Marketplace Domain Overview
+- For `psych` errors check libyaml headers and libraries. This machine used a locally compiled libyaml 0.2.5 under `tmp/yaml-0.2.5`. With that directory present set `$env:BUNDLE_BUILD__PSYCH="--with-libyaml-dir=$($PWD.Path.Replace('\','/'))/tmp/yaml-0.2.5"` before installing. Repair package-manager trust errors before relying on its packages.
+- For `sqlite3_native` load errors test the extension separately with the command above. This Windows installation used a source build of sqlite3 gem 2.7.4 in place of its incompatible prebuilt extension. Reinstalling gems can undo that local fix. On a fresh machine prefer a compatible Ruby/Devkit build. If needed, test `gem install sqlite3 -v 2.7.4 --platform ruby --no-document` and verify **under Bundler** with `bundle exec ruby -rsqlite3 -e "puts SQLite3::SQLITE_VERSION"`. Bundler can still select the prebuilt variant. Check `bundle info sqlite3` before assuming the source build is active.
+- If Puma prints “Listening” then exits with `IO.pipe` permission denied, check process restrictions. The local server needed a normal Windows session outside the restricted shell. Verify with HTTP. Windows signal warnings alone do not imply failure.
 
-- Accounts: customer, individual merchant, and enterprise merchant ownership boundary.
-- Account memberships: merchant account roles and permissions for enterprise access control.
-- Customer profiles: buyer-facing customer account profile data.
-- Merchant profiles: shop-facing merchant account data, linked to suppliers during the transition.
-- Marketplace listings: public listing layer for product discovery.
-- Products: inventory-backed goods with account ownership and legacy supplier compatibility.
-- Services: merchant/provider service listings with booking support.
-- Suppliers: procurement/vendor records and transitional merchant storefront aliases.
-- Customers: carts, orders, bookings, reviews, messages, and purchase analytics.
-- Orders and payments: marketplace order lifecycle with manual/test payment abstraction only.
-- Governance: reports, moderation actions, soft-delete/restore, and admin-only controls.
+## Follow a request
 
-## Account Model Notes
+Start with `ruby bin/rails routes -g orders`, then read the matching action, inherited filters, permitted parameters, scoped query and template. Rails 8.1.1 renders ERB in `app/views`. Shared partials and layouts supply navigation. Inspect `app/javascript` and `config/importmap.rb` for Turbo and Stimulus behavior. For a form failure compare its method, parameter nesting, button and redirect with the controller. A redirect may contain an error flash.
 
-- Keep platform roles on `User#role`; do not add enterprise permissions there.
-- Use `AccountMembership#role` for merchant account permissions.
-- Use `current_customer_account`, `current_merchant_account`, and `current_account_membership` in controllers.
-- Preserve `Supplier` and `SupplierUser` compatibility until a later cleanup release.
-- Run `rails accounts:backfill` after importing legacy supplier/customer data.
+### Identity and scope
+
+[ApplicationController](../app/controllers/application_controller.rb) requires login by default. Public discovery and registration controllers skip it. Sessions reset on login/logout and store `user_id`. `/signup` creates a default guest. Dedicated customer and merchant registration actions create an owner, account and profile transactionally. Merchant registration also creates a draft supplier. A login context influences the redirect only.
+
+1. Check `User#role` and [Authorization](../app/controllers/concerns/authorization.rb) for platform actions. Customer controllers require customer role. Admin moderation and reports require admin. Admin users and analytics use the broader admin/regional manager gate. Regional managers cannot edit privileged peers.
+2. Inspect active memberships on active accounts. The app picks the first eligible membership of each type. There is no general account picker. [AccountMembership](../app/models/account_membership.rb) defines permissions. Enterprise settings and members add account-type checks. Preserve the last active owner/admin.
+3. [Merchant::BaseController](../app/controllers/merchant/base_controller.rb) combines account ownership with supplier links. A merchant profile points to a supplier. Supplier users can also have legacy links through `SupplierUser`. A linked legacy supplier without a current merchant account can pass merchant permission checks. Test both paths before changing membership or suspension behavior. Check the scoped record query as well as the portal entry check.
+4. Customer orders, carts and bookings use the signed-in user. Never infer ownership from a submitted ID. For back-office stock distinguish `accessible_locations` from the broader `viewable_locations` used by filters.
+
+### From catalog to delivery
+
+| Stage | Code and persisted result |
+|---|---|
+| Discover | `CatalogController#index` uses `SearchService`. Detail uses `Product.publicly_listed`. Check public product status, marketplace/both scope, an active public product listing and the product ID. `RecommendationService` supplies related results. Service listings have separate public status and visibility. |
+| Edit | `Merchant::ProductsController` checks supplier assignment, saves the product and synchronizes listing fields. Create initializes stock per existing location. `Product#ensure_marketplace_listing` only creates a missing eligible listing. `MerchantProductOperations` bulk updates bypass callbacks. CSV uses exact headers and supplier-scoped SKU matching, saving each row separately. |
+| Count | `StockLevel` holds current and reserved quantities per product/location. Both inventory controllers accept an absolute count. A changed count and `StockMovement` commit together. Adjustment quantity is the absolute difference. Only the back-office notes encode both counts. Do not infer direction from quantity alone. |
+| Checkout | `CartItem#total_amount` uses selling price. [CheckoutService](../app/services/checkout_service.rb) rejects empty carts, snapshots item price, quantity, supplier and merchant account, creates a pending order and marks the cart checked out in one transaction. The redirected page loads a new active cart. Stock is neither reserved nor deducted here. |
+| Pay | `PaymentsController` scopes the order to the buyer. `PaymentService` delegates to the provider registry. A start creates a pending USD payment. Paid confirms the order transactionally. Failed changes the payment only. Multiple starts can create separate payments. |
+| Ship | `Merchant::OrdersController#update` takes an **order item ID**. [FulfillmentService](../app/services/fulfillment_service.rb) selects the single highest current count, checks quantity, deducts stock and records a sale with actor and order reference on shipment. A failed transition rolls back. There is no split allocation, reservation subtraction or paid-order guard here. |
+| Summarize | All delivered → delivered, any shipped → shipped, all packed → packed, any processing → processing, otherwise the previous order state remains. Inspect every item for mixed or cancelled orders. State changes can trigger in-app notifications and email jobs. |
+
+### Other workflows
+
+- **Payments** — `POST /webhooks/payments/manual` uses the raw body, `X-Manual-Signature` and `MANUAL_PAYMENT_WEBHOOK_SECRET`. The API controller delegates verification to the provider. `PaymentWebhookService` reads `id`, `type` and `payment_reference`, checks provider agreement and skips processed provider/event IDs. Inspect `WebhookEvent` and `Payment` separately. Invalid signatures return 401, handled parsing/lookup errors return 422 and an unsupported event can be recorded as rejected despite HTTP 200. Test `payment.paid` and `payment.failed` through the payment specs. The Stripe adapter checks configuration and generates a local reference. Configuring keys alone cannot collect money.
+- **Services** — `ServiceBookingsController#create` creates a booking then a quoted booking item and sends notifications. These writes lack one enclosing transaction. Check for an existing booking after an error before retrying. `ServiceBooking::TRANSITIONS` controls scheduling and cancellation. Merchant updates notify the buyer. See customer orders and merchant service bookings controllers for receipt and estimate rendering via `SimplePdfRenderer`.
+- **Trust and communication** — `ReviewsController` accepts owned order items. `Review` checks delivery and uniqueness. Conversation participants can read and reply. `NotificationsController` handles the inbox. Inspect `NotificationService`, `NotificationEmailJob` and mailers independently. `Admin::ModerationActionsController` records actions with target changes. Report disposition has a separate controller.
+- **Analytics** — inspect `AnalyticsSummary` before interpreting a total. Customer purchase totals sum orders across statuses. Merchant reports use supplier scopes. `AnalyticsCsvExport` formats portal downloads. Compare to source records before treating a total as paid revenue.
+
+## Diagnose and repair
+
+Reproduce with a disposable record and note role, path, status, record IDs and the last successful step. Inspect `log/development.log` with `Get-Content log/development.log -Tail 80` or `tail -n 80 log/development.log`. Filter secrets and personal data. Find the first application frame. Use `ruby bin/rails console --sandbox` for local investigation. Sandbox rollback does not undo external effects. The following reads assume you substitute real local IDs.
+
+```ruby
+product = Product.find(123)
+product.attributes.slice("marketplace_status", "listing_scope", "supplier_id", "account_id")
+product.marketplace_listing&.attributes&.slice("status", "visibility", "listing_type")
+Product.publicly_listed.exists?(id: product.id)
+product.stock_levels.pluck(:location_id, :current_quantity, :reserved_quantity)
+order = Order.find_by!(order_number: "REPLACE_WITH_LOCAL_NUMBER")
+order.order_items.pluck(:id, :product_id, :quantity, :fulfillment_status)
+order.payments.pluck(:id, :provider, :status)
+```
+
+| Symptom | First check | Regression spec in `spec/requests/` |
+|---|---|---|
+| Redirect, 403 or scoped 404 | Session, role, membership, active account, supplier and location scope | `merchant_access_control_spec.rb`, `authorization_spec.rb` |
+| Visible in inventory only | Check both records above, bulk edit path and discovery filters | `marketplace_listing_separation_spec.rb` |
+| Wrong count or failed shipment | Compare per-location stock, prior item status and sale movement. Reproduce rollback on insufficient stock | `inventory_spec.rb`, `merchant_order_tracking_spec.rb` |
+| Empty checkout or pending payment | Locate the submitted order, payment and event before retrying | `cart_and_checkout_spec.rb`, `payments_spec.rb` |
+| Booking update fails | Compare requested transition, supplier and booking items | `service_bookings_spec.rb` |
+| Missing email | Verify notification, job enqueue, worker, delivery configuration and job errors independently | `notifications_spec.rb` |
+
+Write a failing example first. Fix the narrowest responsible query, guard, service or view. Assert the response **and** persisted effects, including no changes on denied or failed requests. Re-run the reproduction and nearby cases with different owners. For corrections to real data, back up first, rehearse on a copy, reconcile counts and preserve movement history.
+
+## Verify and maintain
+
+Use a dedicated test shell with no external database override. RSpec defaults to test only when `RAILS_ENV` is unset. In PowerShell set `$env:RAILS_ENV='test'` or in a POSIX shell use `export RAILS_ENV=test`. Close that shell after testing.
+
+```sh
+ruby bin/rails db:prepare
+bundle exec rspec spec/requests/cart_and_checkout_spec.rb
+bundle exec rspec
+ruby bin/rails zeitwerk:check
+bundle exec rubocop
+bundle exec brakeman
+```
+
+- **Schema** — inspect `db/schema.rb` and existing migrations. Generate a new migration, test `ruby bin/rails db:migrate` on a copy, review schema and indexes, test rollback there where reversible, then migrate forward again. For legacy imports inspect `AccountBackfill` and rehearse `ruby bin/rails accounts:backfill` on a copy. Compare memberships, account types and supplier links afterward.
+- **Runtime** — production config separates primary, cache, queue and cable databases. Check `config/environments/production.rb`, `config/database.yml` and `config/queue.yml`. Solid Queue needs a worker (`ruby bin/jobs` or the configured Puma plugin). Match `ACTIVE_STORAGE_SERVICE` to `config/storage.yml`. Include local uploads or the configured object store in recovery plans.
+- **Recovery** — stop writers or use a database-consistent snapshot. Keep databases, uploads and required configuration recoverable. Restore to an isolated environment, check migration status, counts, sample attachments, access boundaries and a test order before switching traffic. Never use reseeding as recovery. Keep demo accounts and test callbacks out of production.
+- **Release** — review diffs and passing tests, repeat [role walkthroughs](manual_test_scripts.md), and check HTTP health, catalog, queue and logs after deployment. Keep the previous build and a schema-compatible rollback plan. Update the affected manual when behavior changes.

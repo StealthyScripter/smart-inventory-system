@@ -238,7 +238,7 @@ Backfill accounts/profiles/memberships from users, suppliers, and supplier users
 
 ### Phase 11: Security, privacy, and permission audit
 
-Audit customer, merchant, enterprise employee, admin, catalog, messaging, booking, order, inventory, media, CSV, and analytics access. Create `docs/account_model_security_audit.md`.
+Audit customer, merchant, enterprise employee, admin, catalog, messaging, booking, order, inventory, media, CSV, and analytics access. Create `docs/archive/account_model_security_audit.md`.
 
 ### Phase 12: Final freeze check
 
