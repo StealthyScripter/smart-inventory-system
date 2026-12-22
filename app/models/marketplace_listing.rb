@@ -22,12 +22,7 @@ class MarketplaceListing < ApplicationRecord
   scope :search, lambda { |query|
     return all if query.blank?
 
-    pattern = "%#{sanitize_sql_like(query)}%"
-    where(
-      "marketplace_listings.title LIKE :pattern OR marketplace_listings.public_description LIKE :pattern OR " \
-      "marketplace_listings.search_tags LIKE :pattern",
-      pattern: pattern
-    )
+    where(text_match(query, :title, :public_description, :search_tags))
   }
   scope :for_category, ->(category_id) { category_id.present? ? joins(:product).where(products: { category_id: category_id }) : all }
   scope :for_supplier, ->(supplier_id) { supplier_id.present? ? joins(:product).where(products: { supplier_id: supplier_id }) : all }

@@ -34,6 +34,18 @@ RSpec.describe SearchService do
     )
   end
 
+  it "finds mixed-case names consistently across database adapters" do
+    search = described_class.new(q: "dIsCoVeRy")
+    expect(search.suggestions).to include(product.name, supplier.name, service.name, category.name)
+    expect(search.suggestions).not_to include(hidden_product.name)
+  end
+
+  it "treats underscores and percent signs as literal search text" do
+    supplier.update!(name: "Discovery_50%")
+    expect(described_class.new(q: "_50%").merchants).to contain_exactly(supplier)
+    expect(described_class.new(q: "%").products).to be_empty
+  end
+
   it "returns suggestions from public searchable records" do
     suggestions = described_class.new(q: "coating").suggestions
 

@@ -45,13 +45,8 @@ class Product < ApplicationRecord
   scope :search, lambda { |query|
     return all if query.blank?
 
-    pattern = "%#{sanitize_sql_like(query)}%"
     left_joins(:category, :supplier)
-      .where(
-        "products.name LIKE :pattern OR products.sku LIKE :pattern OR products.description LIKE :pattern OR " \
-        "products.search_tags LIKE :pattern OR categories.name LIKE :pattern OR suppliers.name LIKE :pattern",
-        pattern: pattern
-      )
+      .where(text_match(query, :name, :sku, :description, :search_tags, Category.arel_table[:name], Supplier.arel_table[:name]))
   }
   scope :for_category, ->(category_id) { category_id.present? ? where(category_id: category_id) : all }
   scope :for_supplier, ->(supplier_id) { supplier_id.present? ? where(supplier_id: supplier_id) : all }

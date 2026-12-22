@@ -34,11 +34,7 @@ class Supplier < ApplicationRecord
   scope :search, lambda { |query|
     return all if query.blank?
 
-    pattern = "%#{sanitize_sql_like(query)}%"
-    where(
-      "name LIKE :pattern OR shop_description LIKE :pattern OR address LIKE :pattern OR search_tags LIKE :pattern",
-      pattern: pattern
-    )
+    where(text_match(query, :name, :shop_description, :address, :search_tags))
   }
 
   def average_rating

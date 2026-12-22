@@ -4,8 +4,9 @@ source "https://rubygems.org"
 gem "rails", "~> 8.1.1"
 # The modern asset pipeline for Rails [https://github.com/rails/propshaft]
 gem "propshaft"
-# Use sqlite3 as the database for Active Record
+# Keep SQLite for local installs and migration rehearsals. PostgreSQL uses DATABASE_URL.
 gem "sqlite3", ">= 2.1"
+gem "pg", "~> 1.6", require: false
 # Use the Puma web server [https://github.com/puma/puma]
 gem "puma", ">= 5.0"
 # Use JavaScript with ESM import maps [https://github.com/rails/importmap-rails]

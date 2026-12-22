@@ -41,12 +41,7 @@ class ServiceListing < ApplicationRecord
   scope :search, lambda { |query|
     return all if query.blank?
 
-    pattern = "%#{sanitize_sql_like(query)}%"
-    where(
-      "service_listings.name LIKE :pattern OR service_listings.description LIKE :pattern OR " \
-      "service_listings.service_category LIKE :pattern OR service_listings.search_tags LIKE :pattern",
-      pattern: pattern
-    )
+    where(text_match(query, :name, :description, :service_category, :search_tags))
   }
 
   scope :for_category, ->(category) { category.present? ? where(service_category: category) : all }

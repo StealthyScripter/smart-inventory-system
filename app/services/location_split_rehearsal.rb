@@ -5,11 +5,14 @@ class LocationSplitRehearsal
 
   def self.call
     config = ApplicationRecord.connection_db_config
-    raise ArgumentError, "Use the isolated test rehearsal copy" unless Rails.env.test? && config.adapter == "sqlite3"
+    raise ArgumentError, "Use the isolated test rehearsal copy" unless Rails.env.test?
 
-    path = Rails.root.join(config.database).realpath
-    fixture = path == Rails.root.join("storage/test.sqlite3") && ApplicationRecord.connection.transaction_open?
-    raise ArgumentError, "Unexpected database" unless fixture || path == Rails.root.join("tmp/f1-rehearsal.sqlite3")
+    sqlite_path = Rails.root.join(config.database).realpath if config.adapter == "sqlite3"
+    fixture = sqlite_path == Rails.root.join("storage/test.sqlite3") ||
+      (config.adapter == "postgresql" && config.database.end_with?("_test"))
+    unless sqlite_path == Rails.root.join("tmp/f1-rehearsal.sqlite3") || (fixture && ApplicationRecord.connection.transaction_open?)
+      raise ArgumentError, "Unexpected database"
+    end
 
     ApplicationRecord.transaction(requires_new: true) { new.split }
   end

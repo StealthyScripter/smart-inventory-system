@@ -28,6 +28,14 @@ ruby bin/rails server -b 127.0.0.1 -p 3000
 
 Check `/up` for boot health and `/` for actual page rendering. Check `/catalog` for data. Stop a foreground server with Ctrl+C. If port 3000 is occupied, identify the existing listener or use `-p 3001`. On Windows use `Get-NetTCPConnection -LocalPort 3000 -State Listen` and verify the owning process before stopping a background instance.
 
+### PostgreSQL verification
+
+SQLite remains the default. To exercise PostgreSQL 17, use a separate test shell and an empty dedicated database named `smart_inventory_test`. Set `RAILS_ENV=test` and `DATABASE_URL=postgresql://inventory_test@127.0.0.1:5432/smart_inventory_test` with the correct local port and credentials supplied separately. Never use an existing business database for schema loading.
+
+1. On the **empty test database only**, run `ruby bin/rails db:schema:load`.
+2. Confirm the adapter with `ruby bin/rails runner "puts ActiveRecord::Base.connection.adapter_name"`. Expect PostgreSQL.
+3. Run `bundle exec rspec`. Close the shell and run the suite again with SQLite. The two jobs in [CI](../.github/workflows/ci.yml) check both adapters. Schema loading does not migrate existing data.
+
 ### Local build issues
 
 - For `psych` errors check libyaml headers and libraries. This machine used a locally compiled libyaml 0.2.5 under `tmp/yaml-0.2.5`. With that directory present set `$env:BUNDLE_BUILD__PSYCH="--with-libyaml-dir=$($PWD.Path.Replace('\','/'))/tmp/yaml-0.2.5"` before installing. Repair package-manager trust errors before relying on its packages.
