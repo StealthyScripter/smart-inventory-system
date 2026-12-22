@@ -4,24 +4,29 @@ class CheckoutService
   end
 
   def create_order!
-    raise ActiveRecord::RecordInvalid, cart if cart.cart_items.empty?
+    cart.with_lock do
+      items = cart.cart_items.includes(product: [:marketplace_listing, :supplier]).to_a
+      raise ActiveRecord::RecordInvalid, cart unless cart.status == "active" && items.any?
+      raise ActiveRecord::RecordInvalid, cart unless items.map { |item| item.product.supplier_id }.uniq.size == 1
+      raise ActiveRecord::RecordInvalid, cart unless items.all? { |item| item.product.supplier_id && item.unit_price }
+      visible = Product.publicly_listed.where(id: items.map(&:product_id))
+      raise ActiveRecord::RecordInvalid, cart unless visible.count == items.size
 
-    Order.transaction do
       order = Order.create!(
         user: cart.user,
         customer_account: cart.customer_account,
         status: "pending",
-        total_amount: cart.total_amount,
+        total_amount: items.sum(&:total_amount),
         submitted_at: Time.current
       )
 
-      cart.cart_items.includes(product: :supplier).find_each do |item|
+      items.each do |item|
         order.order_items.create!(
           product: item.product,
           supplier: item.product.supplier,
           account: item.product.merchant_account,
           quantity: item.quantity,
-          unit_price: item.product.selling_price.to_d,
+          unit_price: item.unit_price,
           total_amount: item.total_amount
         )
       end

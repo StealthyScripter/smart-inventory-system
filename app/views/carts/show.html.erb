@@ -1,11 +1,7 @@
 <% content_for :page_title, "Cart" %>
 
 <% cart_items = @cart.cart_items.includes(product: :marketplace_listing) %>
-<% cart_total = cart_items.sum do |item|
-     listing = item.product.marketplace_listing
-     unit_price = listing&.current_price || item.product.selling_price.to_d
-     unit_price.to_d * item.quantity
-   end %>
+<% cart_total = cart_items.sum(&:total_amount) %>
 
 <div class="table-container">
   <div class="table-header">
@@ -24,8 +20,8 @@
         <% cart_items.each do |item| %>
           <% listing = item.product.marketplace_listing %>
           <% listing_title = listing&.title.presence || item.product.name %>
-          <% unit_price = listing&.current_price || item.product.selling_price.to_d %>
-          <% subtotal = unit_price.to_d * item.quantity %>
+          <% unit_price = item.unit_price %>
+          <% subtotal = item.total_amount %>
           <article class="ui-card">
             <h3 class="card-title"><%= link_to listing_title, catalog_product_path(item.product) %></h3>
               <% if listing&.availability.present? %>

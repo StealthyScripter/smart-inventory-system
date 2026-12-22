@@ -9,6 +9,6 @@ class Cart < ApplicationRecord
   validates :status, inclusion: { in: STATUSES }
 
   def total_amount
-    cart_items.includes(:product).sum(&:total_amount)
+    cart_items.includes(product: :marketplace_listing).sum(&:total_amount)
   end
 end

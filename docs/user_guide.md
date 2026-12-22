@@ -25,7 +25,7 @@ Use `/search` for a phrase, merchant or service category. In `/catalog`, choose 
 ## Place and follow a product order
 
 1. Sign in as a customer, open a product, enter the quantity and choose **Add to cart**. Adding the same item again increases its quantity.
-2. At `/cart` enter the desired total and select **Update**, or use **Remove** to delete a line. The minimum quantity is one. Check the prices here. The cart uses the product selling price, which can differ from a displayed listing or sale price. If they differ, stop and ask the merchant before proceeding.
+2. At `/cart` enter the desired total and select **Update**, or use **Remove** to delete a line. The minimum quantity is one. Finish or clear your cart before buying from another shop. The cart uses the current sale price, then public price, then the product selling price. Prices are recorded when you submit the order. Remove any withdrawn products before checking out.
 3. Select **Checkout**, check the total and choose **Create Draft Order** once. Despite the label, this submits a **pending order**. The checkout screen now shows a fresh cart and may display zero. Check `/customer/orders` before placing another order.
 4. On that checkout screen, **Start Manual Payment** creates a pending payment record. This is a test/manual workflow. It does not charge a card or confirm payment. If the button is gone or payment is uncertain, give the operator your order number before trying again. Never send card details by message.
 5. Open the order under `/customer/orders` for individual item progress, tracking and **PDF Receipt**. Items can ship separately. A receipt alone does not establish payment. There is no customer order cancellation or refund control here. Contact the merchant about changes.
