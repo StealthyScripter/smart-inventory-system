@@ -37,6 +37,51 @@ RSpec.describe "Merchant transfers", type: :request do
     expect(level.reload.current_quantity).to eq(80)
   end
 
+  describe "movement history" do
+    let(:history) { "/merchant/inventory/#{level.id}/movements" }
+
+    it "shows each site's signed change to a viewer" do
+      post path, params: payload
+      viewer = create_authenticated_user(role: "customer")
+      account.add_member!(viewer, role: "viewer")
+      login_as(viewer)
+      get merchant_inventory_path
+      expect(response.body).to include(history)
+      get history
+      expect(response.body).to include("Replenish", "-20", "100 → 80")
+      expect(response.body).not_to include("+20")
+      get "/merchant/inventory/#{destination.stock_levels.sole.id}/movements"
+      expect(response.body).to include("+20", "0 → 20")
+    end
+
+    it "pages movements newest first even when timestamps match" do
+      time = Time.current
+      26.times do |index|
+        product.stock_movements.create!(user: owner, account: account, movement_type: "adjustment",
+          movement_date: time, quantity: 1, source_location: source, notes: "Entry #{index}.")
+      end
+      get history
+      expect(response.body).to include("Entry 25.", "Older movements")
+      expect(response.body).not_to include("Entry 0.")
+      get history, params: { page: 2 }
+      expect(response.body).to include("Entry 0.", "Newer movements")
+      expect(response.body).not_to include("Entry 25.")
+    end
+
+    it "excludes foreign records and preserves unknown direction for old counts" do
+      other = Account.create!(name: "Other", account_type: "enterprise_merchant")
+      legacy = product.stock_movements.create!(user: owner, account: account, movement_type: "adjustment",
+        movement_date: Time.current, quantity: 8, source_location: source, notes: "Old count")
+      legacy.dup.update!(account: other, notes: "Foreign count")
+      get history
+      expect(response.body).to include("Old count", "8 units (direction unknown)")
+      expect(response.body).not_to include("Foreign count")
+      source.update_column(:account_id, other.id)
+      get history
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
   it "rejects invalid quantities, same-site transfers and missing tokens" do
     [{ quantity: 96 }, { quantity: 0 }, { quantity: "2.3" }, { destination_id: source.id }, { token: "" }].each do |bad|
       post path, params: payload.merge(bad)

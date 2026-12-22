@@ -59,6 +59,12 @@ In **Merchant → Inventory**, open **Transfer stock** on the sending site's row
 
 You need permission to adjust stock, two sites assigned to the shop and available units at the source. If the connection drops, refresh Inventory and check both counts before opening a fresh form.
 
+### Check movement history
+
+On the Inventory page, choose **Movement history** for the product and site you want to check. Viewers can open this page. The newest 25 entries appear first. Use **Older movements** and **Newer movements** to browse.
+
+For a transfer of 20 units, look for **−20** at the sending site and **+20** at the receiving site. Compare the before and after counts and the reason. Older records without both counts show **direction unknown**. History covers movements recorded for the selected shop and site. Unassigned sites need an ownership review.
+
 ### Change multiple products
 
 Use **Duplicate** to open a copy with a different SKU. Review its price, stock and publication before use. For bulk edits, select the intended rows, set status or scope, leave other fields at **No change**, then choose **Apply to Selected**. Check each public result because a bulk change may leave the separate listing hidden.

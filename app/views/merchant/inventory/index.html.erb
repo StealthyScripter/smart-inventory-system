@@ -12,6 +12,9 @@
       <% @stock_levels.each do |stock_level| %>
         <article class="ui-card">
           <h3 class="card-title"><%= stock_level.product.name %></h3>
+          <% if stock_level.location.account_id == current_merchant_account&.id %>
+            <%= link_to "Movement history", merchant_inventory_movements_path(stock_level) %>
+          <% end %>
           <div class="card-meta">
             <span>🏬 <%= stock_level.product.supplier&.name || "Marketplace" %></span>
             <span>📍 <%= stock_level.location.name %></span>

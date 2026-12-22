@@ -1,0 +1,27 @@
+<% content_for :page_title, "Movement history" %>
+<%= link_to "Back to inventory", merchant_inventory_path %>
+<h2>Movement history</h2>
+<p><%= @level.product.name %> · <%= @level.location.name %> · <%= @level.current_quantity %> on hand</p>
+<% if @movements.empty? %>
+  <p>No movements on this page.</p>
+<% else %>
+  <div class="card-grid">
+    <% @movements.first(25).each do |movement| %>
+      <article class="ui-card">
+        <h3 class="card-title"><%= movement.movement_type.humanize %></h3>
+        <time datetime="<%= movement.movement_date.iso8601 %>"><%= movement.movement_date.to_fs(:long) %></time>
+        <% if movement.signed_quantity %>
+          <p>Change <strong><%= format("%+d", movement.signed_quantity) %></strong></p>
+          <p>On hand <%= movement.balance_before %> → <%= movement.balance_after %></p>
+        <% else %>
+          <p><%= pluralize(movement.quantity, "unit") %> (direction unknown)</p>
+        <% end %>
+        <p><%= movement.notes %></p>
+      </article>
+    <% end %>
+  </div>
+<% end %>
+<nav aria-label="Movement pages">
+  <%= link_to "Newer movements", merchant_inventory_movements_path(@level, page: @page - 1) if @page > 1 %>
+  <%= link_to "Older movements", merchant_inventory_movements_path(@level, page: @page + 1) if @movements.size > 25 %>
+</nav>

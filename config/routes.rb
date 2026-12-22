@@ -50,6 +50,7 @@ Rails.application.routes.draw do
       end
     end
     get "inventory", to: "inventory#index"
+    get "inventory/:id/movements", to: "inventory#movements", as: :inventory_movements
     post "inventory/:id/transfer", to: "inventory#transfer", as: :inventory_transfer
     patch "inventory/:id", to: "inventory#update", as: :inventory_item
     patch "inventory/products/:product_id/marketplace", to: "inventory#update_marketplace", as: :inventory_product_marketplace

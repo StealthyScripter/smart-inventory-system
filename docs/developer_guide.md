@@ -75,6 +75,10 @@ Start with `ruby bin/rails routes -g orders`, then read the matching action, inh
 - **Trust and communication** — `ReviewsController` accepts owned order items. `Review` checks delivery and uniqueness. Conversation participants can read and reply. `NotificationsController` handles the inbox. Inspect `NotificationService`, `NotificationEmailJob` and mailers independently. `Admin::ModerationActionsController` records actions with target changes. Report disposition has a separate controller.
 - **Analytics** — inspect `AnalyticsSummary` before interpreting a total. Customer purchase totals sum orders across statuses separately for each currency. `Account.currency` fixes the USD or KES base at registration. `Order.currency` stores the snapshot, and new payments must match. Existing rows default to USD. No exchange rates are applied. Run `ruby bin/rails db:migrate` before loading these fields. Merchant reports use supplier scopes. `AnalyticsCsvExport` formats portal downloads. Compare to source records before treating a total as paid revenue.
 
+### Merchant movement history
+
+GET `/merchant/inventory/:id/movements` takes a stock level ID and requires `view_inventory`. The controller checks the product, location and level against the selected shop, then matches movements for that account and product with the site as source or destination. Check these IDs first if a movement is missing. Pages show 25 rows ordered by descending movement date and ID. Never infer signed changes from a legacy unsigned quantity.
+
 ## Diagnose and repair
 
 Reproduce with a disposable record and note role, path, status, record IDs and the last successful step. Inspect `log/development.log` with `Get-Content log/development.log -Tail 80` or `tail -n 80 log/development.log`. Filter secrets and personal data. Find the first application frame. Use `ruby bin/rails console --sandbox` for local investigation. Sandbox rollback does not undo external effects. The following reads assume you substitute real local IDs.

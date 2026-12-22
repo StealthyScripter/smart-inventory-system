@@ -1,6 +1,6 @@
 module Merchant
   class InventoryController < BaseController
-    before_action -> { require_merchant_permission(:view_inventory) }, only: [:index]
+    before_action -> { require_merchant_permission(:view_inventory) }, only: [:index, :movements]
     before_action -> { require_merchant_permission(:adjust_stock) }, only: [:update, :transfer]
     before_action :require_visibility_permission, only: [:update_marketplace]
 
@@ -10,6 +10,18 @@ module Merchant
       @inventory_products = merchant_products
                             .includes(:marketplace_listing, stock_levels: :location)
                             .order(:name)
+    end
+
+    def movements
+      @level = merchant_stock_levels.find(params[:id])
+      owner = current_merchant_account&.id
+      raise ActiveRecord::RecordNotFound unless @level.product.merchant_account&.id == owner &&
+        @level.location.account_id == owner && [nil, owner].include?(@level.account_id)
+
+      rows = @level.product.stock_movements.where(account_id: owner)
+      rows = rows.where(source_location_id: @level.location_id).or(rows.where(destination_location_id: @level.location_id))
+      @page = params[:page].to_s.to_i.clamp(1, 2_147_483_647)
+      @movements = rows.order(movement_date: :desc, id: :desc).offset((@page - 1) * 25).limit(26).to_a
     end
 
     def update
