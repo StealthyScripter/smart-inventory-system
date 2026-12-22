@@ -21,9 +21,11 @@
             <span>Reserved <%= number_with_delimiter(stock_level.reserved_quantity) %></span>
             <span>Available <strong><%= number_with_delimiter(stock_level.available_quantity) %></strong></span>
           </div>
-          <%= form_with model: stock_level, url: merchant_inventory_item_path(stock_level), method: :patch, local: true, class: "inline-form" do |form| %>
+          <% if can_manage_merchant?(:adjust_stock) %>
+            <%= form_with model: stock_level, url: merchant_inventory_item_path(stock_level), method: :patch, local: true, class: "inline-form" do |form| %>
               <%= form.number_field :current_quantity, min: 0, class: "form-input", style: "max-width: 7rem;" %>
               <%= form.submit "Save", class: "btn btn-secondary" %>
+            <% end %>
           <% end %>
         </article>
       <% end %>
@@ -47,14 +49,18 @@
             <%= render "shared/status_badge", status: product.listing_scope, label: product.listing_scope == "local" ? "Private / local stock" : "Marketplace" %>
           </div>
           <div class="card-actions">
-            <%= button_to "List on marketplace", merchant_inventory_product_marketplace_path(product),
+            <% if can_manage_merchant?(:publish_listings) %>
+              <%= button_to "List on marketplace", merchant_inventory_product_marketplace_path(product),
                           method: :patch,
                           params: { visibility_choice: "marketplace" },
                           class: "btn btn-primary" %>
-            <%= button_to "Keep private/local", merchant_inventory_product_marketplace_path(product),
+            <% end %>
+            <% if can_manage_merchant?(:archive_listings) %>
+              <%= button_to "Keep private/local", merchant_inventory_product_marketplace_path(product),
                           method: :patch,
                           params: { visibility_choice: "local" },
                           class: "btn btn-secondary" %>
+            <% end %>
           </div>
         </article>
       <% end %>

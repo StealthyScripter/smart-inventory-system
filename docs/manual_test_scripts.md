@@ -26,7 +26,7 @@ Use an isolated development database, [demo accounts](demo_user_matrix.md) and s
 ## Permissions and governance
 
 1. As an individual merchant verify enterprise settings and members are denied. As the hardware owner add an existing disposable user without another merchant membership. Verify employee defaults, change role, disable and re-enable. Confirm the last active owner/admin cannot be removed.
-2. As a viewer check read access to orders and stock. Attempt a stock edit on the disposable item. Verify denial and unchanged count. Report any unexpected write separately.
+2. As a viewer check read access to orders and stock. Confirm the count field and listing action buttons are absent. Check direct request denials and unchanged records with `merchant_access_control_spec.rb`. Report any unexpected write separately.
 3. As assigned inventory staff verify stock scope. As an admin check `/admin/users` and `/admin/analytics`. A regional manager may access these but should be denied `/admin/moderation` and `/admin/reports`.
 4. On disposable records, change report status and verify it persists. Use **Hide** on a test product and verify guest discovery again. Test suspension only with an isolated shop. Record whether its direct storefront remains reachable.
 

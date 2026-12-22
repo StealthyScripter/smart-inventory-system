@@ -23,6 +23,49 @@ RSpec.describe "Merchant account access control", type: :request do
     user
   end
 
+  it "keeps a viewer's inventory read-only and rejects direct publication and withdrawal" do
+    login_as(account_backed_user(role: "viewer"))
+    get merchant_inventory_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).not_to include("stock_level[current_quantity]", "List on marketplace", "Keep private/local")
+
+    %w[marketplace local].each do |choice|
+      patch merchant_inventory_product_marketplace_path(product), params: { visibility_choice: choice }
+      expect(response).to have_http_status(:forbidden)
+      expect(product.reload.marketplace_status).to eq("draft")
+      expect(product.marketplace_listing).to be_nil
+    end
+  end
+
+  it "does not grant publication to stock operators" do
+    login_as(account_backed_user(role: "inventory_manager"))
+    patch merchant_inventory_product_marketplace_path(product), params: { visibility_choice: "marketplace" }
+    expect(response).to have_http_status(:forbidden)
+    expect(product.reload.marketplace_status).to eq("draft")
+  end
+
+  it "changes both visibility records for an owner and rejects malformed choices" do
+    login_as(account_backed_user(role: "owner"))
+    path = merchant_inventory_product_marketplace_path(product)
+    patch path, params: { visibility_choice: "marketplace" }
+    expect(product.reload).to be_publicly_listed
+    patch path, params: { visibility_choice: "typo" }
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(product.reload).to be_publicly_listed
+    patch path, params: { visibility_choice: "local" }
+    expect(product.reload.listing_scope).to eq("local")
+    expect(product.marketplace_listing).not_to be_visible
+  end
+
+  it "rolls back product visibility when its listing cannot be saved" do
+    login_as(account_backed_user(role: "owner"))
+    product.update!(listing_scope: "both", marketplace_status: "public")
+    product.marketplace_listing.update_column(:availability, "invalid")
+    patch merchant_inventory_product_marketplace_path(product), params: { visibility_choice: "local" }
+    expect(flash[:alert]).to be_present
+    expect(product.reload).to be_publicly_listed
+  end
+
   it "allows catalog managers to manage catalog but not account settings" do
     user = account_backed_user(role: "catalog_manager")
     login_as(user)
