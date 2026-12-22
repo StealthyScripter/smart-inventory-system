@@ -61,6 +61,10 @@ For single units leave **Units per pack** at **1**. To remove five from 80, issu
 
 You can only issue available units. A receipt can create the first balance for a product at an assigned site. Both actions require stock adjustment permission. Use the count form for a physical recount and the transfer form for moves between sites. Both use single units.
 
+### Monitor low stock
+
+Set **Reorder Point** when editing a product. The merchant dashboard lists up to five products with the fewest available units below their reorder points. This uses the total across sites after subtracting holds. For example, 100 on hand with 91 reserved leaves nine available and triggers a warning at a reorder point of ten. Check individual sites in **Inventory** before replenishing.
+
 ### Reserve and release stock
 
 On an assigned site's row, choose **Reserve stock**, enter the number of individual units to hold and a reason, then select **Reserve**. You need stock adjustment permission. **Available** drops while **Current** stays the same. Counts, transfers, issues and shipments protect reserved units.

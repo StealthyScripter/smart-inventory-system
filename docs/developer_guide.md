@@ -83,6 +83,10 @@ Entry requests multiply `quantity` by `units_per_pack` before posting. Omitted s
 
 Run `spec/requests/merchant_stock_entries_spec.rb` for pack conversions, the 100/20/5 scenario, retries, reserved stock and permission failures. Creating a site initializes zero balances for existing products. Create the site first to test the missing-level path.
 
+### Merchant reorder warnings
+
+`Merchant::DashboardController#low_stock_products` selects products whose combined available stock is strictly below their reorder point. The five lowest available counts appear first, with ties resolved by product ID. Check reserved quantities across all sites if the on-hand total looks healthy. The threshold test in `merchant_stock_entries_spec.rb` covers reservation and release.
+
 ### Manual reservations
 
 `Merchant::ReservationsController` requires `adjust_stock` and a merchant-owned level. `StockPosting` locks the product, location and level before evaluating availability. Creating or releasing a hold updates the reserved count and its reservation record in one transaction. Inspect the actor, token, release actor and timestamp in `stock_reservations`. Release is for the full hold. A replay of the original token after release cannot reopen it.

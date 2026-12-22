@@ -21,8 +21,8 @@ module Merchant
     private
 
     def low_stock_products
-      @products.select { |product| product.total_stock < product.reorder_point }
-               .sort_by(&:total_stock)
+      @products.select { |product| product.available_stock < product.reorder_point }
+               .sort_by { |product| [product.available_stock, product.id] }
                .first(5)
     end
   end

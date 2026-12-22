@@ -111,6 +111,21 @@ RSpec.describe "Merchant receipts and issues", type: :request do
     expect(level.reload.reserved_quantity).to eq(3)
   end
 
+  it "flags low available stock on the dashboard until a hold is released" do
+    post path, params: receipt
+    level = depot.stock_levels.sole
+    holds = "/merchant/inventory/#{level.id}/reservations"
+    post holds, params: { quantity: 90, token: SecureRandom.uuid }
+    get merchant_root_path
+    expect(response.body).to include("No low stock items.")
+    post holds, params: { quantity: 1, token: SecureRandom.uuid }
+    get merchant_root_path
+    expect(response.body).to include("9 available", "100 on hand", "Reorder 10")
+    patch "#{holds}/#{level.stock_reservations.order(:id).last.id}/release"
+    get merchant_root_path
+    expect(response.body).to include("No low stock items.")
+  end
+
   it "blocks other shops and viewers" do
     foreign = Location.create!(name: "Other", account: Account.create!(name: "Other", account_type: "enterprise_merchant"))
     post path, params: receipt.merge(location_id: foreign.id)
