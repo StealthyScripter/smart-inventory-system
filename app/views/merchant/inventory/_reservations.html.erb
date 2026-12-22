@@ -1,0 +1,21 @@
+<% if level.available_quantity.positive? %>
+  <details class="card-body">
+    <summary>Reserve stock</summary>
+    <%= form_with url: merchant_inventory_reservations_path(level), namespace: "reserve_#{level.id}" do |form| %>
+      <%= form.hidden_field :token, value: SecureRandom.uuid %>
+      <%= form.label :quantity, "Units to hold" %>
+      <%= form.number_field :quantity, min: 1, max: level.available_quantity, required: true, class: "form-input" %>
+      <%= form.label :reason, "Reason" %>
+      <%= form.text_field :reason, class: "form-input" %>
+      <%= form.submit "Reserve", class: "btn btn-primary" %>
+    <% end %>
+  </details>
+<% end %>
+<% level.active_reservations.each do |hold| %>
+  <% next unless hold.account_id == current_merchant_account.id %>
+  <div class="card-meta">
+    <span>Hold #<%= hold.id %> · <%= pluralize(hold.quantity, "unit") %> · <%= hold.reason %></span>
+    <%= button_to "Release", merchant_release_reservation_path(level, hold), method: :patch,
+                  class: "btn btn-secondary", aria: { label: "Release hold #{hold.id}" } %>
+  </div>
+<% end %>

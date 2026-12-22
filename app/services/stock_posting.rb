@@ -53,6 +53,37 @@ class StockPosting
     end
   end
 
+  def reserve!(level:, quantity:, token:, reason:)
+    units = count(quantity)
+    raise Invalid, "Reserve at least one unit." if units.zero?
+
+    validate_token!(token)
+    with_reservation_level(level) do |stock|
+      previous = stock.stock_reservations.find_by(user: actor, token: token)
+      if previous
+        unless previous.quantity == units && previous.reason == reason.to_s.strip && previous.account_id == account_id
+          raise Invalid, "This reference was already used."
+        end
+        next :duplicate
+      end
+      raise Invalid, "Insufficient available units." if units > stock.available_quantity
+
+      stock.update!(reserved_quantity: stock.reserved_quantity + units)
+      stock.stock_reservations.create!(user: actor, account_id: account_id, quantity: units, token: token, reason: reason.to_s.strip)
+    end
+  end
+
+  def release!(level:, reservation_id:)
+    with_reservation_level(level) do |stock|
+      hold = stock.stock_reservations.where(account_id: account_id).lock.find(reservation_id)
+      next :duplicate if hold.released_at
+      raise Invalid, "Check reserved stock before releasing." if stock.reserved_quantity < hold.quantity
+
+      stock.update!(reserved_quantity: stock.reserved_quantity - hold.quantity)
+      hold.update!(released_by: actor, released_at: Time.current)
+    end
+  end
+
   def transfer!(from:, to:, quantity:, token:, reason:)
     units = count(quantity)
     raise Invalid, "Choose two different locations." if from.id == to.id
@@ -108,6 +139,19 @@ class StockPosting
   private
 
   attr_reader :product, :actor
+
+  def with_reservation_level(level)
+    product.with_lock do
+      site = Location.lock.find(level.location_id)
+      stock = product.stock_levels.lock.find_by!(id: level.id, location: site)
+      unless account_id && site.account_id == account_id && stock.account_id == account_id &&
+          [nil, account_id].include?(product.supplier&.merchant_account&.id)
+        raise Invalid, "Stock ownership needs review."
+      end
+
+      yield stock
+    end
+  end
 
   def validate_token!(token)
     raise Invalid, "Refresh the page and try again." unless token.to_s.match?(/\A[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\z/)

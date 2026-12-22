@@ -47,6 +47,9 @@
             <span>Available <strong><%= number_with_delimiter(stock_level.available_quantity) %></strong></span>
           </div>
           <% if can_manage_merchant?(:adjust_stock) %>
+            <% if current_merchant_account && stock_level.account_id == current_merchant_account.id && @transfer_sites.include?(stock_level.location) %>
+              <%= render "reservations", level: stock_level %>
+            <% end %>
             <%= form_with model: stock_level, url: merchant_inventory_item_path(stock_level), method: :patch, local: true, class: "inline-form" do |form| %>
               <%= form.hidden_field :expected_quantity, value: stock_level.current_quantity %>
               <%= form.number_field :current_quantity, min: stock_level.reserved_quantity, required: true, class: "form-input", aria: { label: "New count" }, style: "max-width: 7rem;" %>

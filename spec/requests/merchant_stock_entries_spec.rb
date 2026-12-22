@@ -70,6 +70,47 @@ RSpec.describe "Merchant receipts and issues", type: :request do
     expect(product.stock_movements).to be_empty
   end
 
+  it "holds and releases available stock once while preserving existing reservations" do
+    post path, params: receipt
+    level = depot.stock_levels.sole
+    level.update!(reserved_quantity: 2)
+    holds = "/merchant/inventory/#{level.id}/reservations"
+    get merchant_inventory_path
+    expect(response.body).to include(holds)
+    params = { quantity: 98, token: SecureRandom.uuid, reason: "Collection" }
+    2.times { post holds, params: params }
+    expect(level.reload.available_quantity).to eq(0)
+    post holds, params: params.merge(token: SecureRandom.uuid)
+    expect(flash[:alert]).to be_present
+    hold = level.stock_reservations.sole
+    get merchant_inventory_path
+    expect(response.body).to include("Collection", "Release")
+    2.times { patch "#{holds}/#{hold.id}/release" }
+    expect(hold.reload.released_by).to eq(owner)
+    expect(level.reload.reserved_quantity).to eq(2)
+    expect(level.current_quantity).to eq(100)
+    post holds, params: params
+    expect(level.reload.reserved_quantity).to eq(2)
+  end
+
+  it "scopes reservations and releases to the level and adjustment permission" do
+    post path, params: receipt
+    level = depot.stock_levels.sole
+    holds = "/merchant/inventory/#{level.id}/reservations"
+    post holds, params: { quantity: 3, token: SecureRandom.uuid }
+    hold = level.stock_reservations.sole
+    patch "/merchant/inventory/#{counter.stock_levels.sole.id}/reservations/#{hold.id}/release"
+    expect(response).to have_http_status(:not_found)
+    viewer = create_authenticated_user(role: "customer")
+    account.add_member!(viewer, role: "viewer")
+    login_as(viewer)
+    post holds, params: { quantity: 1, token: SecureRandom.uuid }
+    expect(response).to have_http_status(:forbidden)
+    patch "#{holds}/#{hold.id}/release"
+    expect(response).to have_http_status(:forbidden)
+    expect(level.reload.reserved_quantity).to eq(3)
+  end
+
   it "blocks other shops and viewers" do
     foreign = Location.create!(name: "Other", account: Account.create!(name: "Other", account_type: "enterprise_merchant"))
     post path, params: receipt.merge(location_id: foreign.id)

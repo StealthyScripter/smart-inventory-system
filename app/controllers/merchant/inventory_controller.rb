@@ -6,7 +6,7 @@ module Merchant
 
     def index
       @transfer_sites = transfer_sites.order(:name, :id).to_a if can_manage_merchant?(:adjust_stock)
-      @stock_levels = merchant_stock_levels
+      @stock_levels = merchant_stock_levels.preload(:active_reservations)
       @inventory_products = merchant_products
                             .includes(:marketplace_listing, stock_levels: :location)
                             .order(:name)

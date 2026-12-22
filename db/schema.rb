@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_22_020000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_030000) do
   create_table "account_memberships", force: :cascade do |t|
     t.integer "account_id", null: false
     t.boolean "active", default: true, null: false
@@ -529,6 +529,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_020000) do
     t.index ["user_id"], name: "index_stock_movements_on_user_id"
   end
 
+  create_table "stock_reservations", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.datetime "created_at", null: false
+    t.integer "quantity", null: false
+    t.text "reason"
+    t.datetime "released_at"
+    t.integer "released_by_id"
+    t.integer "stock_level_id", null: false
+    t.string "token", null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["account_id"], name: "index_stock_reservations_on_account_id"
+    t.index ["released_by_id"], name: "index_stock_reservations_on_released_by_id"
+    t.index ["stock_level_id", "user_id", "token"], name: "idx_on_stock_level_id_user_id_token_4b0a2754ba", unique: true
+    t.index ["stock_level_id"], name: "index_stock_reservations_on_stock_level_id"
+    t.index ["user_id"], name: "index_stock_reservations_on_user_id"
+    t.check_constraint "quantity > 0", name: "positive_reserved_units"
+  end
+
   create_table "supplier_users", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.integer "supplier_id", null: false
@@ -679,6 +698,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_020000) do
   add_foreign_key "stock_movements", "locations", column: "source_location_id"
   add_foreign_key "stock_movements", "products"
   add_foreign_key "stock_movements", "users"
+  add_foreign_key "stock_reservations", "accounts"
+  add_foreign_key "stock_reservations", "stock_levels"
+  add_foreign_key "stock_reservations", "users"
+  add_foreign_key "stock_reservations", "users", column: "released_by_id"
   add_foreign_key "supplier_users", "suppliers"
   add_foreign_key "supplier_users", "users"
   add_foreign_key "taggings", "tags"

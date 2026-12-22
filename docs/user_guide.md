@@ -61,6 +61,12 @@ For single units leave **Units per pack** at **1**. To remove five from 80, issu
 
 You can only issue available units. A receipt can create the first balance for a product at an assigned site. Both actions require stock adjustment permission. Use the count form for a physical recount and the transfer form for moves between sites. Both use single units.
 
+### Reserve and release stock
+
+On an assigned site's row, choose **Reserve stock**, enter the number of individual units to hold and a reason, then select **Reserve**. You need stock adjustment permission. **Available** drops while **Current** stays the same. Counts, transfers, issues and shipments protect reserved units.
+
+Choose **Release** beside the matching hold to make all its units available again. Manual holds stay active until released. They have no automatic link to checkout or shipment. If you see reserved units without a matching hold, ask a manager to review the original records. Only holds created through this workflow have release controls.
+
 ### Transfer stock between sites
 
 In **Merchant → Inventory**, open **Transfer stock** on the sending site's row. Choose another site belonging to the selected shop, enter a positive whole number of available units, add an optional reason and select **Transfer now**. Check both balances after submission. Reserved units stay at the sending site.

@@ -83,6 +83,14 @@ Entry requests multiply `quantity` by `units_per_pack` before posting. Omitted s
 
 Run `spec/requests/merchant_stock_entries_spec.rb` for pack conversions, the 100/20/5 scenario, retries, reserved stock and permission failures. Creating a site initializes zero balances for existing products. Create the site first to test the missing-level path.
 
+### Manual reservations
+
+`Merchant::ReservationsController` requires `adjust_stock` and a merchant-owned level. `StockPosting` locks the product, location and level before evaluating availability. Creating or releasing a hold updates the reserved count and its reservation record in one transaction. Inspect the actor, token, release actor and timestamp in `stock_reservations`. Release is for the full hold. A replay of the original token after release cannot reopen it.
+
+Migration `20261222030000` leaves pre-existing reserved totals intact. Do not recompute them from new reservations alone. Reservations leave on-hand stock unchanged, so they have no movement rows. Levels with reservation records cannot be destroyed through the model. Automatic order reservation timing remains undecided.
+
+Run `bundle exec rspec spec/services/stock_reservation_concurrency_spec.rb` against isolated PostgreSQL. This example uses two independent connections, committed fixtures and scoped cleanup. It runs only on PostgreSQL. The expected outcome is one five-unit hold and one insufficient-stock error.
+
 ### Merchant movement history
 
 GET `/merchant/inventory/:id/movements` takes a stock level ID and requires `view_inventory`. The controller checks the product, location and level against the selected shop, then matches movements for that account and product with the site as source or destination. Check these IDs first if a movement is missing. Pages show 25 rows ordered by descending movement date and ID. Never infer signed changes from a legacy unsigned quantity.
