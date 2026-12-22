@@ -52,6 +52,36 @@ RSpec.describe "Inventory", type: :request do
   end
 
   describe "POST /inventory/adjust" do
+    it "rolls back the count if recording the movement fails" do
+      allow(StockMovement).to receive(:create!).and_raise(ActiveRecord::RecordInvalid)
+      post inventory_adjust_path, params: { product_id: product.id, location_id: location.id, quantity: 45 }
+      expect(flash[:alert]).to be_present
+      expect(stock_level.reload.current_quantity).to eq(50)
+      expect(StockMovement.count).to eq(0)
+    end
+
+    it "records a signed change and reason and rejects an outdated count" do
+      request_data = { product_id: product.id, location_id: location.id, expected_quantity: 50, quantity: 45, reason: "Recount" }
+      post inventory_adjust_path, params: request_data
+      movement = StockMovement.sole
+      expect([movement.balance_before, movement.balance_after, movement.signed_quantity]).to eq([50, 45, -5])
+      expect(movement.notes).to include("Recount")
+      expect(movement.source_location).to eq(location)
+      expect { post inventory_adjust_path, params: request_data.merge(quantity: 42) }.not_to change(StockMovement, :count)
+      expect(stock_level.reload.current_quantity).to eq(45)
+      expect(flash[:alert]).to include("refresh")
+    end
+
+    it "rejects missing, malformed, excessive and below-reservation counts" do
+      stock_level.update!(reserved_quantity: 5)
+      [nil, "", "not a number", "6.2", "-1", "4", "50000000000"].each do |quantity|
+        post inventory_adjust_path, params: { product_id: product.id, location_id: location.id, quantity: quantity }
+        expect(flash[:alert]).to be_present
+        expect(stock_level.reload.current_quantity).to eq(50)
+        expect(StockMovement.count).to eq(0)
+      end
+    end
+
     it "creates an adjustment movement when the quantity changes" do
       expect do
         post inventory_adjust_path, params: { product_id: product.id, location_id: location.id, quantity: 40 }

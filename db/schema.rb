@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_22_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_010000) do
   create_table "account_memberships", force: :cascade do |t|
     t.integer "account_id", null: false
     t.boolean "active", default: true, null: false
@@ -504,11 +504,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_000000) do
 
   create_table "stock_movements", force: :cascade do |t|
     t.integer "account_id"
+    t.integer "balance_after"
+    t.integer "balance_before"
     t.datetime "created_at", null: false
     t.integer "destination_location_id"
     t.datetime "movement_date", null: false
     t.string "movement_type", null: false
     t.text "notes"
+    t.string "operation_key"
     t.integer "product_id", null: false
     t.integer "quantity", null: false
     t.integer "reference_id"
@@ -518,6 +521,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_000000) do
     t.integer "user_id", null: false
     t.index ["account_id"], name: "index_stock_movements_on_account_id"
     t.index ["destination_location_id"], name: "index_stock_movements_on_destination_location_id"
+    t.index ["operation_key"], name: "index_stock_movements_on_operation_key", unique: true
     t.index ["product_id"], name: "index_stock_movements_on_product_id"
     t.index ["reference_type", "reference_id"], name: "index_stock_movements_on_reference_type_and_reference_id"
     t.index ["source_location_id"], name: "index_stock_movements_on_source_location_id"

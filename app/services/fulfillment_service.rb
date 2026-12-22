@@ -4,10 +4,13 @@ class FulfillmentService
     @actor = actor
   end
 
-  def transition_to!(status)
+  def transition_to!(status, tracking: {})
     OrderItem.transaction do
-      deduct_inventory! if status.to_s == "shipped" && order_item.fulfillment_status != "shipped"
+      order_item.order.lock!
+      order_item.lock!
+      order_item.assign_attributes(tracking)
       order_item.transition_to!(status)
+      StockPosting.new(product: order_item.product, actor: actor).ship!(order_item) if status.to_s == "shipped"
       sync_order_status!
       order_item
     end
@@ -16,24 +19,6 @@ class FulfillmentService
   private
 
   attr_reader :order_item, :actor
-
-  def deduct_inventory!
-    stock_level = order_item.product.stock_levels.order(current_quantity: :desc).first
-    raise ActiveRecord::RecordInvalid, order_item unless stock_level
-    raise ActiveRecord::RecordInvalid, stock_level if stock_level.current_quantity < order_item.quantity
-
-    stock_level.update!(current_quantity: stock_level.current_quantity - order_item.quantity)
-    StockMovement.create!(
-      product: order_item.product,
-      source_location: stock_level.location,
-      movement_type: "sale",
-      quantity: order_item.quantity,
-      reference: order_item.order,
-      user: actor,
-      movement_date: Time.current,
-      notes: "Marketplace order #{order_item.order.order_number} shipped"
-    )
-  end
 
   def sync_order_status!
     order = order_item.order

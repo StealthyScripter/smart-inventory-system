@@ -63,7 +63,9 @@ For imports, **Export CSV** first and keep an untouched copy. Preserve the exact
 
 Open `/merchant/orders`. Work on the correct item and verify payment with the operator before shipping. Select the next state, add carrier, tracking number and notes as appropriate, then **Update**. Check the saved row before moving on.
 
-**Pending → Processing → Packed → Shipped → Delivered**. Cancellation is available from pending or processing only. Shipping deducts the whole quantity from one location with the highest count. If shipping fails, check whether a single location has enough units. Do not record the sale a second time as an adjustment. Have an inventory lead reconcile actual stock before retrying.
+**Pending → Processing → Packed → Shipped → Delivered**. Cancellation is available from pending or processing only. Shipping deducts the whole quantity from one location with the most available units. Reserved units are protected. If shipping fails, check that one site can cover the entire item. Do not record the sale a second time as an adjustment.
+
+When correcting a count, enter a reason such as “Damaged on receipt”. Enter a whole number at least as large as the reserved quantity. If someone changed the count while your form was open, refresh the page and recount before saving.
 
 ### Offer services and schedule work
 

@@ -87,6 +87,13 @@ RSpec.describe "Merchant account access control", type: :request do
     patch merchant_inventory_item_path(stock_level), params: { stock_level: { current_quantity: 7 } }
     expect(response).to redirect_to(merchant_inventory_path)
     expect(stock_level.reload.current_quantity).to eq(7)
+    movement = StockMovement.sole
+    expect(movement.signed_quantity).to eq(4)
+    expect(movement.account).to eq(user.merchant_accounts.sole)
+    expect(movement.destination_location).to eq(location)
+    patch merchant_inventory_item_path(stock_level), params: { stock_level: { expected_quantity: 3, current_quantity: 9 } }
+    expect(flash[:alert]).to include("refresh")
+    expect(stock_level.reload.current_quantity).to eq(7)
 
     get merchant_products_path
     expect(response).to have_http_status(:forbidden)

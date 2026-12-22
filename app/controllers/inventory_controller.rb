@@ -16,29 +16,12 @@ class InventoryController < ApplicationController
       return
     end
 
-    stock_level = StockLevel.find_or_initialize_by(product: product, location: location)
-    old_quantity = stock_level.current_quantity.to_i
-    new_quantity = params[:quantity].to_i
-
-    if new_quantity == old_quantity
-      redirect_to inventory_path, notice: "Stock level was already up to date."
-      return
-    end
-
-    StockLevel.transaction do
-      stock_level.update!(current_quantity: new_quantity)
-      StockMovement.create!(
-        product: product,
-        destination_location: location,
-        movement_type: "adjustment",
-        quantity: (new_quantity - old_quantity).abs,
-        user: current_user,
-        movement_date: Time.current,
-        notes: "Stock adjusted from #{old_quantity} to #{new_quantity}"
-      )
-    end
-
-    redirect_to inventory_path, notice: "Stock level updated successfully."
+    movement = StockPosting.new(product: product, actor: current_user).adjust!(
+      location: location, quantity: params[:quantity], expected: params[:expected_quantity], reason: params[:reason]
+    )
+    redirect_to inventory_path, notice: movement ? "Stock level updated successfully." : "Stock level was already up to date."
+  rescue StockPosting::Invalid => error
+    redirect_to inventory_path, alert: error.message
   rescue ActiveRecord::RecordInvalid
     redirect_to inventory_path, alert: "Failed to update stock level."
   end

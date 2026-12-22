@@ -9,11 +9,10 @@ module Merchant
 
     def update
       order_item = merchant_order_items.find(params[:id])
-      order_item.assign_attributes(tracking_params)
-      FulfillmentService.new(order_item, actor: current_user).transition_to!(params[:fulfillment_status])
+      FulfillmentService.new(order_item, actor: current_user).transition_to!(params[:fulfillment_status], tracking: tracking_params)
 
       redirect_to merchant_orders_path, notice: "Order item was updated."
-    rescue ArgumentError, ActiveRecord::RecordInvalid
+    rescue StockPosting::Invalid, ArgumentError, ActiveRecord::RecordInvalid
       redirect_to merchant_orders_path, alert: "Order item could not be updated."
     end
 

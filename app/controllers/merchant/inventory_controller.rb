@@ -13,24 +13,14 @@ module Merchant
 
     def update
       stock_level = merchant_stock_levels.find(params[:id])
-      quantity = inventory_params[:current_quantity].to_i
-      previous_quantity = stock_level.current_quantity
-
-      StockLevel.transaction do
-        stock_level.update!(current_quantity: quantity)
-        StockMovement.create!(
-          product: stock_level.product,
-          account: current_merchant_account,
-          destination_location: stock_level.location,
-          movement_type: "adjustment",
-          quantity: (quantity - previous_quantity).abs,
-          user: current_user,
-          movement_date: Time.current,
-          notes: "Merchant inventory adjustment"
-        ) if quantity != previous_quantity
-      end
+      StockPosting.new(product: stock_level.product, actor: current_user).adjust!(
+        location: stock_level.location, quantity: inventory_params[:current_quantity],
+        expected: inventory_params[:expected_quantity], reason: inventory_params[:reason]
+      )
 
       redirect_to merchant_inventory_path, notice: "Inventory was updated."
+    rescue StockPosting::Invalid => error
+      redirect_to merchant_inventory_path, alert: error.message
     rescue ActiveRecord::RecordInvalid
       redirect_to merchant_inventory_path, alert: "Inventory could not be updated."
     end
@@ -77,7 +67,7 @@ module Merchant
     end
 
     def inventory_params
-      params.require(:stock_level).permit(:current_quantity)
+      params.require(:stock_level).permit(:current_quantity, :expected_quantity, :reason)
     end
   end
 end

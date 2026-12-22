@@ -23,7 +23,9 @@
           </div>
           <% if can_manage_merchant?(:adjust_stock) %>
             <%= form_with model: stock_level, url: merchant_inventory_item_path(stock_level), method: :patch, local: true, class: "inline-form" do |form| %>
-              <%= form.number_field :current_quantity, min: 0, class: "form-input", style: "max-width: 7rem;" %>
+              <%= form.hidden_field :expected_quantity, value: stock_level.current_quantity %>
+              <%= form.number_field :current_quantity, min: stock_level.reserved_quantity, required: true, class: "form-input", aria: { label: "New count" }, style: "max-width: 7rem;" %>
+              <%= form.text_field :reason, placeholder: "Stock count", aria: { label: "Reason for adjustment" }, class: "form-input" %>
               <%= form.submit "Save", class: "btn btn-secondary" %>
             <% end %>
           <% end %>

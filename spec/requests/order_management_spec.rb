@@ -69,6 +69,37 @@ RSpec.describe "Order management", type: :request do
     expect(order.reload.status).to eq("shipped")
   end
 
+  it "preserves reserved stock and retries safely after a failed shipment" do
+    login_as(merchant_user)
+    item = order.order_items.first
+    item.update!(fulfillment_status: "packed")
+    level = product.stock_levels.sole
+    level.update!(reserved_quantity: 9)
+    ship = -> { patch merchant_order_path(item), params: { fulfillment_status: "shipped" } }
+    expect { ship.call }.not_to change(StockMovement, :count)
+    expect(level.reload.current_quantity).to eq(10)
+    expect(item.reload.fulfillment_status).to eq("packed")
+    level.update!(reserved_quantity: 8)
+    expect { 2.times { ship.call } }.to change(StockMovement, :count).by(1)
+    expect(StockMovement.sole.signed_quantity).to eq(-2)
+    expect(level.reload.available_quantity).to eq(0)
+  end
+
+  it "selects by available stock instead of the largest physical balance" do
+    login_as(merchant_user)
+    item = order.order_items.first
+    item.update!(fulfillment_status: "packed")
+    original = product.stock_levels.sole
+    original.update!(reserved_quantity: 10)
+    alternative = Location.create!(name: "Overflow")
+    available = product.stock_levels.find_by!(location: alternative)
+    available.update!(current_quantity: 4)
+    patch merchant_order_path(item), params: { fulfillment_status: "shipped" }
+    expect(available.reload.current_quantity).to eq(2)
+    expect(original.reload.current_quantity).to eq(10)
+    expect(StockMovement.sole.source_location).to eq(alternative)
+  end
+
   it "rejects invalid fulfillment transitions" do
     item = order.order_items.first
     login_as(merchant_user)

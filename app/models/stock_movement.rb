@@ -9,6 +9,12 @@ class StockMovement < ApplicationRecord
   validates :movement_type, :quantity, :movement_date, presence: true
   validates :quantity, numericality: { greater_than: 0 }
 
+  def signed_quantity
+    return if balance_before.nil? || balance_after.nil?
+
+    balance_after - balance_before
+  end
+
   enum :movement_type, {
     sale: "sale",
     purchase: "purchase",
