@@ -20,7 +20,7 @@ module Merchant
       Product.transaction do
         @product.save!
         sync_marketplace_listing!
-        Location.find_each do |location|
+        Location.where(account: current_merchant_account).find_each do |location|
           @product.stock_levels.find_or_create_by!(location: location) do |stock_level|
             stock_level.account = current_merchant_account
             stock_level.current_quantity = 0

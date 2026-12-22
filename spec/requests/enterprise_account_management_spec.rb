@@ -35,8 +35,8 @@ RSpec.describe "Enterprise account management", type: :request do
 
   it "renders enterprise team, locations, and access settings with the enterprise layout" do
     owner = build_user("enterprise.layout.owner@example.com")
-    build_merchant_account(owner: owner)
-    Location.create!(name: "Enterprise Layout Location", address: "100 Commerce Way")
+    account = build_merchant_account(owner: owner)
+    Location.create!(account: account, name: "Enterprise Layout Location", address: "100 Commerce Way")
     login_as(owner)
 
     get merchant_members_path

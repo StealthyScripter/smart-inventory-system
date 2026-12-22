@@ -46,7 +46,7 @@ Open an offering, check the starting price and provider, enter the proposed date
 ### Set up and publish a product
 
 1. On `/merchant` select **Shop** beside the supplier name. Review the profile, contact information and media. Choose **Shop Status** and **Update Shop**. Treat storefront details as public. To withdraw goods or services, change each listing too.
-2. Open `/merchant/products` → **Add Product**. Choose the correct supplier and category. Enter a unique SKU, name, cost, selling price, reorder point and lead time. Start with **Inventory visibility** set to local while preparing the item. Save. New form-created products start with zero units at existing locations.
+2. Open `/merchant/products` → **Add Product**. Choose the correct supplier and category. Enter a unique SKU, name, cost, selling price, reorder point and lead time. Start with **Inventory visibility** set to local while preparing the item. Save. New form-created products start with zero units at locations belonging to the shop. If no rows appear, have the owner create the shop’s first location at `/locations`.
 3. In `/merchant/inventory` find the product and location. Enter the **new count** and **Save**. If there were 12 and you received 3, enter 15. Refresh and check the row. Never enter a change of 3 unless the final count is 3.
 4. In **Edit**, review public title, description, search tags, prices, availability, media and shipping eligibility. Keep internal costs and notes out of public fields. For validated image uploads use image files no larger than 5 MB each.
 5. When authorized to publish, choose **List on marketplace** in merchant inventory. This switches the product to both local and marketplace use and activates its public listing. Verify the result in a signed-out catalog and check the cart price with a customer account. **Keep private/local** removes the public listing from the catalog while retaining stock. If you only have catalog access, use the product editor or ask an owner to verify publication. Stock adjustment permission alone does not grant publication rights.
@@ -70,6 +70,10 @@ Open `/merchant/orders`. Work on the correct item and verify payment with the op
 At `/merchant/services` choose **Add Service**, select the provider, enter the offering name, category, description and starting price, and add gallery or before/after images if useful. Set both status and visibility to public for discovery. Save and check `/services`. Pause or make the offering private to withdraw it.
 
 At `/merchant/service_bookings` review requests, dates and the calendar. Open **Estimate PDF** for a quote. Set the date, time and duration with the next allowed status and select **Update**. A request can be accepted first or scheduled directly. Continue from scheduled to in progress to completed. Cancellation is possible until completion. Check the booking number and new state after saving.
+
+### Manage shop locations
+
+An owner or authorized manager can open `/locations`, add a site and enter its name and address. Assign a location manager only if that person has a qualifying staff role and active shop membership. You can leave the manager unassigned. Saving a site creates zero stock rows for the account’s existing products. Check `/merchant/inventory` before entering physical counts. Shared, unassigned legacy sites require a separate ownership review.
 
 ### Manage enterprise access
 

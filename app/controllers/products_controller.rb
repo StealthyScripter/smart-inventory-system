@@ -25,11 +25,13 @@ class ProductsController < ApplicationController
   def create
     @product = Product.new(product_params)
     return unless supplier_assignment_allowed?(@product, :new)
+    @product.account = @product.supplier&.merchant_account
 
     Product.transaction do
       @product.save!
-      Location.find_each do |location|
+      Location.where(account: @product.account).find_each do |location|
         @product.stock_levels.find_or_create_by!(location: location) do |stock_level|
+          stock_level.account = @product.account
           stock_level.current_quantity = 0
           stock_level.reserved_quantity = 0
         end
