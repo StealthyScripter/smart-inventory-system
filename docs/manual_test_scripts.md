@@ -16,6 +16,10 @@ Use an isolated development database, [demo accounts](demo_user_matrix.md) and s
 4. As the owner, find the matching item in `/merchant/orders`. Advance through processing, packed and shipped with test tracking. Verify the location now holds nine units and the customer sees tracking. Mark delivered and verify the count remains nine.
 5. As the buyer open **PDF Receipt**, submit one review and confirm the form disappears. Sign in as a different buyer and verify the first buyer's order is inaccessible.
 
+## Pack conversion
+
+Receive two packs of 24 at an empty site. Verify 48 on hand and **2 packs × 24** in movement history. Issue one pack of 24 and confirm 24 remain. Reopen the entry form and confirm the size defaults to one.
+
 ## Merchant transfers
 
 1. Use a test shop with two assigned locations and a product with zero stock. In **Receive or issue stock**, receive 100 units at the depot. Use a test fixture with five of those units reserved for the availability check.

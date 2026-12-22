@@ -47,6 +47,29 @@ RSpec.describe "Merchant receipts and issues", type: :request do
     expect(product.stock_movements.count).to eq(1)
   end
 
+  it "records two cartons of 24 as 48 base units and retains the pack size" do
+    cartons = receipt.merge(quantity: 2, units_per_pack: 24)
+    2.times { post path, params: cartons }
+    level = depot.stock_levels.sole
+    expect(level.current_quantity).to eq(48)
+    expect(product.stock_movements.sole.units_per_pack).to eq(24)
+    get "/merchant/inventory/#{level.id}/movements"
+    expect(response.body).to include("2 packs × 24", "+48")
+    post path, params: cartons.merge(quantity: 4, units_per_pack: 12)
+    expect(flash[:alert]).to be_present
+    post path, params: cartons.merge(kind: "issue", quantity: 1, token: SecureRandom.uuid)
+    expect(level.reload.current_quantity).to eq(24)
+  end
+
+  it "refuses invalid pack sizes and multiplication overflow before writing" do
+    ["", 0, -1, "1.5", 2_147_483_647].each do |size|
+      post path, params: receipt.merge(units_per_pack: size, token: SecureRandom.uuid)
+      expect(flash[:alert]).to be_present
+    end
+    expect(product.stock_levels).to be_empty
+    expect(product.stock_movements).to be_empty
+  end
+
   it "blocks other shops and viewers" do
     foreign = Location.create!(name: "Other", account: Account.create!(name: "Other", account_type: "enterprise_merchant"))
     post path, params: receipt.merge(location_id: foreign.id)

@@ -16,8 +16,10 @@
                                    { prompt: "Choose a product" }, required: true, class: "form-select" %>
         <%= form.label :location_id, "Location" %>
         <%= form.collection_select :location_id, @transfer_sites, :id, :name, { prompt: "Choose a location" }, required: true, class: "form-select" %>
-        <%= form.label :quantity, "Units to add or remove" %>
+        <%= form.label :quantity, "Number of packs or single units" %>
         <%= form.number_field :quantity, min: 1, required: true, class: "form-input" %>
+        <%= form.label :units_per_pack, "Units per pack (use 1 for singles)" %>
+        <%= form.number_field :units_per_pack, value: 1, min: 1, required: true, class: "form-input" %>
         <%= form.label :reason, "Reason" %>
         <%= form.text_field :reason, class: "form-input" %>
         <%= form.submit "Record stock entry", class: "btn btn-primary" %>

@@ -79,7 +79,9 @@ Start with `ruby bin/rails routes -g orders`, then read the matching action, inh
 
 POST `/merchant/inventory/entries` requires `adjust_stock`. The controller scopes the product and location to the selected shop. `StockPosting#entry!` locks the product, location and level, adds a receipt or subtracts an issue and records the movement in the same transaction. Quantities are positive integers in base units. An entry token is scoped to product and actor. Retries with changed details are rejected. A fresh form creates a new token, so check history before resubmitting a request after a timeout.
 
-Run `spec/requests/merchant_stock_entries_spec.rb` for the 100/20/5 scenario, retries, reserved stock and permission failures. Creating a site initializes zero balances for existing products. Create the site first to test the missing-level path.
+Entry requests multiply `quantity` by `units_per_pack` before posting. Omitted sizes default to one. Both inputs must be positive whole numbers and their product must fit a signed 32-bit integer. Movement quantity stores the resulting base units. Migration `20261222020000` adds a nullable size snapshot. Historical entries with no size use one for retry comparisons. Pack sizes are entered per transaction.
+
+Run `spec/requests/merchant_stock_entries_spec.rb` for pack conversions, the 100/20/5 scenario, retries, reserved stock and permission failures. Creating a site initializes zero balances for existing products. Create the site first to test the missing-level path.
 
 ### Merchant movement history
 

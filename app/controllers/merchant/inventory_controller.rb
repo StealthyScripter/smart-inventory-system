@@ -28,7 +28,8 @@ module Merchant
       product = merchant_products.find(params[:product_id])
       location = transfer_sites.find(params[:location_id])
       result = StockPosting.new(product: product, actor: current_user).entry!(
-        location: location, kind: params[:kind], quantity: params[:quantity], token: params[:token], reason: params[:reason]
+        location: location, kind: params[:kind], quantity: params[:quantity], token: params[:token],
+        reason: params[:reason], units_per_pack: params.fetch(:units_per_pack, 1)
       )
       notice = result == :duplicate ? "Entry already recorded." : "Stock entry recorded at #{location.name}."
       redirect_to merchant_inventory_path, notice: notice, status: :see_other

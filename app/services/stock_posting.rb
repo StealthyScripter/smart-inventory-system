@@ -20,9 +20,11 @@ class StockPosting
     end
   end
 
-  def entry!(location:, kind:, quantity:, token:, reason:)
-    units = count(quantity)
-    raise Invalid, "Enter at least one unit." if units.zero?
+  def entry!(location:, kind:, quantity:, token:, reason:, units_per_pack: 1)
+    size = count(units_per_pack)
+    units = count(quantity) * size
+    raise Invalid, "Quantity and pack size must both be positive." if units.zero?
+    raise Invalid, "Combined quantity exceeds the stock limit." if units > 2_147_483_647
     raise Invalid, "Choose receive or issue." unless %w[receipt issue].include?(kind)
 
     validate_token!(token)
@@ -34,6 +36,7 @@ class StockPosting
       previous = StockMovement.find_by(operation_key: key)
       if previous
         unless previous.movement_type == kind && previous.quantity == units && previous.notes == notes &&
+            (previous.units_per_pack || 1) == size &&
             (previous.source_location_id || previous.destination_location_id) == location.id
           raise Invalid, "This reference was already used. Refresh to start a new entry."
         end
@@ -45,7 +48,7 @@ class StockPosting
       raise Invalid, "Insufficient available units." if target < level.reserved_quantity
       raise Invalid, "Receipt exceeds stock limit." if target > 2_147_483_647
 
-      post!(level, target, movement_type: kind, operation_key: key, notes: notes)
+      post!(level, target, movement_type: kind, operation_key: key, notes: notes, units_per_pack: size)
       :posted
     end
   end

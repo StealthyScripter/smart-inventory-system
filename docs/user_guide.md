@@ -57,7 +57,9 @@ Use `/merchant/catalog` for **Marketplace Preview**. Compare listing status, vis
 
 In **Merchant → Inventory**, open **Receive or issue stock**. Choose **Receive stock** for incoming units or **Issue stock** for units leaving the site. Select the product by name and SKU, choose the site, enter the number of units being added or removed, and optionally enter a reason. Select **Record stock entry** and check **Movement history**.
 
-For example, to remove five from 80, issue **5**. The resulting count is 75. You can only issue available units. A receipt can create the first balance for a product at an assigned site. Both actions require stock adjustment permission. Use the count form for a physical recount and the transfer form for moves between sites.
+For single units leave **Units per pack** at **1**. To remove five from 80, issue **5**. The resulting count is 75. For two cartons of 24, enter **2** packs and **24** units per pack. This adds or removes 48 units. Check the size on every entry. Each fresh form defaults to singles.
+
+You can only issue available units. A receipt can create the first balance for a product at an assigned site. Both actions require stock adjustment permission. Use the count form for a physical recount and the transfer form for moves between sites. Both use single units.
 
 ### Transfer stock between sites
 
