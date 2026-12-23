@@ -63,6 +63,52 @@ RSpec.describe "Merchant receipts and issues", type: :request do
     expect(level.reload.current_quantity).to eq(24)
   end
 
+  describe "saved units" do
+    let(:url) { "/merchant/products/#{product.id}/unit_conversions" }
+    let(:carton) { { name: "Carton", base_unit: "Bottle", multiplier: "24", effective_on: Date.yesterday } }
+
+    it "uses the effective conversion and retains historical units after a change" do
+      post url, params: { unit_conversion: carton }
+      expect(response).to redirect_to(edit_merchant_product_path(product))
+      original = product.unit_conversions.sole
+      get merchant_inventory_path
+      expect(response.body).to include("Carton", "Bottle")
+      entry = receipt.merge(quantity: 2, conversion_id: original.id)
+      post path, params: entry
+      level = depot.stock_levels.sole
+      expect(level.current_quantity).to eq(48)
+      post url, params: { unit_conversion: carton.merge(multiplier: 12, effective_on: Date.current) }
+      post path, params: entry.merge(token: SecureRandom.uuid)
+      expect(flash[:alert]).to be_present
+      post path, params: entry.merge(token: SecureRandom.uuid, conversion_id: product.unit_conversions.order(:id).last.id)
+      expect(level.reload.current_quantity).to eq(72)
+      get merchant_inventory_movements_path(level)
+      expect(response.body).to include("2 × Carton (24 Bottle)", "2 × Carton (12 Bottle)")
+    end
+
+    it "blocks inconsistent, future and foreign pack choices and unauthorized setup" do
+      post url, params: { unit_conversion: carton.merge(multiplier: "1.5") }
+      expect(response).to redirect_to(edit_merchant_product_path(product))
+      expect(product.unit_conversions).to be_empty
+      post url, params: { unit_conversion: carton.merge(effective_on: Date.tomorrow) }
+      future = product.unit_conversions.sole
+      post path, params: receipt.merge(conversion_id: future.id)
+      expect(flash[:alert]).to be_present
+      post url, params: { unit_conversion: carton.merge(base_unit: "Box") }
+      expect(product.unit_conversions.count).to eq(1)
+      other = Product.create!(name: "Other", sku: "OTHER", category: product.category, account: account, supplier: supplier)
+      other_pack = other.unit_conversions.create!(carton)
+      post path, params: receipt.merge(conversion_id: other_pack.id)
+      expect(response).to have_http_status(:not_found)
+      expect(product.stock_levels).to be_empty
+      viewer = create_authenticated_user(role: "customer")
+      account.add_member!(viewer, role: "viewer")
+      login_as(viewer)
+      post url, params: { unit_conversion: carton }
+      expect(response).to have_http_status(:forbidden)
+    end
+  end
+
   it "refuses invalid pack sizes and multiplication overflow before writing" do
     ["", 0, -1, "1.5", 2_147_483_647].each do |size|
       post path, params: receipt.merge(units_per_pack: size, token: SecureRandom.uuid)

@@ -31,6 +31,7 @@ Rails.application.routes.draw do
     get "catalog", to: "catalog#index"
     resource :profile, only: [:show]
     resources :products, only: [:index, :new, :create, :edit, :update]
+    post "products/:id/unit_conversions", to: "products#add_conversion", as: :product_unit_conversions
     post "products/bulk_update", to: "product_operations#bulk_update", as: :product_bulk_update
     post "products/:product_id/duplicate", to: "product_operations#duplicate", as: :product_duplicate
     get "products_export", to: "product_operations#export", as: :products_export

@@ -24,6 +24,8 @@ Use an isolated development database, [demo accounts](demo_user_matrix.md) and s
 
 ## Pack conversion
 
+In product edit save a carton of 24 with base unit Bottle. Use that saved pack for a receipt of two cartons. In Edge on 23 December 2026 the balance rose from 20 to 68 and history showed +48 with the named pack. The saved unit tests in `merchant_stock_entries_spec.rb` also verify a later multiplier of 12 leaves the earlier receipt unchanged.
+
 To check movement history, set the test product's unit cost to USD 12.50 before receiving. Change it to USD 75.00 before issuing. With catalog and inventory access, verify that the receipt still shows USD 12.50, the issue shows USD 75.00 and both identify the posting user. As a viewer verify the two quantity changes are visible and both costs are hidden.
 
 Receive two packs of 24 at an empty site. Verify 48 on hand and **2 packs × 24** in movement history. Issue one pack of 24 and confirm 24 remain. Reopen the entry form and confirm the size defaults to one.

@@ -1,3 +1,24 @@
 <% content_for :page_title, "Edit Merchant Product" %>
 
 <%= render "form", product: @product, submit_label: "Update Product" %>
+
+<section class="table-container">
+  <h3>Saved packs</h3>
+  <% packs = @product.unit_conversions.order(effective_on: :desc) %>
+  <ul>
+    <% packs.each do |pack| %>
+      <li><%= pack.label %> · Effective <%= pack.effective_on %></li>
+    <% end %>
+  </ul>
+  <%= form_with url: merchant_product_unit_conversions_path(@product), scope: :unit_conversion do |form| %>
+    <%= form.label :base_unit, "Base unit" %>
+    <%= form.text_field :base_unit, value: packs.first&.base_unit, readonly: packs.any?, required: true, class: "form-input" %>
+    <%= form.label :name, "Pack name" %>
+    <%= form.text_field :name, required: true, class: "form-input" %>
+    <%= form.label :multiplier, "Base units per pack" %>
+    <%= form.number_field :multiplier, min: 1, required: true, class: "form-input" %>
+    <%= form.label :effective_on, "Effective date" %>
+    <%= form.date_field :effective_on, value: Date.current, required: true, class: "form-input" %>
+    <%= form.submit "Save pack", class: "btn btn-secondary" %>
+  <% end %>
+</section>

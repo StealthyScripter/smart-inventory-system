@@ -88,7 +88,9 @@ Both adjustment forms and manual issues require a reason for stock changes. The 
 
 POST `/merchant/inventory/entries` requires `adjust_stock`. The controller scopes the product and location to the selected shop. `StockPosting#entry!` locks the product, location and level, adds a receipt or subtracts an issue and records the movement in the same transaction. Quantities are positive integers in base units. An entry token is scoped to product and actor. Retries with changed details are rejected. A fresh form creates a new token, so check history before resubmitting a request after a timeout.
 
-Entry requests multiply `quantity` by `units_per_pack` before posting. Omitted sizes default to one. Both inputs must be positive whole numbers and their product must fit a signed 32-bit integer. Movement quantity stores the resulting base units. Migration `20261222020000` adds a nullable size snapshot. Historical entries with no size use one for retry comparisons. Pack sizes are entered per transaction.
+Entry requests multiply `quantity` by `units_per_pack` before posting. Omitted sizes default to one. Both inputs must be positive whole numbers and their product must fit a signed 32-bit integer. Movement quantity stores the resulting base units. Migration `20261222020000` adds a nullable size snapshot. Historical entries with no size use one for retry comparisons.
+
+Migration `20261223050000` adds dated, immutable `UnitConversion` records. Catalog managers create versions in product edit. When a saved pack is selected, the posting service scopes it to the product and uses its multiplier. It rejects future and superseded versions for new entries. Each movement retains the conversion reference and exact multiplier.
 
 Run `spec/requests/merchant_stock_entries_spec.rb` for pack conversions, the 100/20/5 scenario, retries, reserved stock and permission failures. Creating a site initializes zero balances for existing products. Create the site first to test the missing-level path.
 

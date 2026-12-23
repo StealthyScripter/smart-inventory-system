@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_040000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_050000) do
   create_table "account_memberships", force: :cascade do |t|
     t.integer "account_id", null: false
     t.boolean "active", default: true, null: false
@@ -550,6 +550,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_040000) do
     t.integer "reference_id"
     t.string "reference_type"
     t.integer "source_location_id"
+    t.integer "unit_conversion_id"
     t.decimal "unit_cost", precision: 10, scale: 2
     t.integer "units_per_pack"
     t.datetime "updated_at", null: false
@@ -560,6 +561,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_040000) do
     t.index ["product_id"], name: "index_stock_movements_on_product_id"
     t.index ["reference_type", "reference_id"], name: "index_stock_movements_on_reference_type_and_reference_id"
     t.index ["source_location_id"], name: "index_stock_movements_on_source_location_id"
+    t.index ["unit_conversion_id"], name: "index_stock_movements_on_unit_conversion_id"
     t.index ["user_id"], name: "index_stock_movements_on_user_id"
   end
 
@@ -636,6 +638,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_040000) do
     t.datetime "updated_at", null: false
     t.index ["context", "slug"], name: "index_tags_on_context_and_slug", unique: true
     t.index ["marketplace_section", "position"], name: "index_tags_on_marketplace_section_and_position"
+  end
+
+  create_table "unit_conversions", force: :cascade do |t|
+    t.string "base_unit", null: false
+    t.datetime "created_at", null: false
+    t.date "effective_on", null: false
+    t.integer "multiplier", null: false
+    t.string "name", null: false
+    t.integer "product_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["product_id", "name", "effective_on"], name: "index_unit_conversions_on_product_id_and_name_and_effective_on", unique: true
+    t.index ["product_id"], name: "index_unit_conversions_on_product_id"
   end
 
   create_table "users", force: :cascade do |t|
@@ -740,6 +754,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_040000) do
   add_foreign_key "stock_movements", "locations", column: "destination_location_id"
   add_foreign_key "stock_movements", "locations", column: "source_location_id"
   add_foreign_key "stock_movements", "products"
+  add_foreign_key "stock_movements", "unit_conversions"
   add_foreign_key "stock_movements", "users"
   add_foreign_key "stock_reservations", "accounts"
   add_foreign_key "stock_reservations", "stock_levels"
@@ -748,5 +763,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_040000) do
   add_foreign_key "supplier_users", "suppliers"
   add_foreign_key "supplier_users", "users"
   add_foreign_key "taggings", "tags"
+  add_foreign_key "unit_conversions", "products"
   add_foreign_key "users", "locations"
 end

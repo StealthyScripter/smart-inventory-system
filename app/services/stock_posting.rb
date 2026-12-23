@@ -21,11 +21,7 @@ class StockPosting
     end
   end
 
-  def entry!(location:, kind:, quantity:, token:, reason:, units_per_pack: 1)
-    size = count(units_per_pack)
-    units = count(quantity) * size
-    raise Invalid, "Quantity and pack size must both be positive." if units.zero?
-    raise Invalid, "Combined quantity exceeds the stock limit." if units > 2_147_483_647
+  def entry!(location:, kind:, quantity:, token:, reason:, units_per_pack: 1, conversion_id: nil)
     raise Invalid, "Choose receive or issue." unless %w[receipt issue].include?(kind)
     raise Invalid, "Enter a reason for issuing stock." if kind == "issue" && reason.blank?
 
@@ -33,24 +29,33 @@ class StockPosting
     product.with_lock do
       raise Invalid, "Check the stock location." unless account_id && location.lock!.account_id == account_id
 
+      pack = product.unit_conversions.find(conversion_id) if conversion_id.present?
+      size = pack ? pack.multiplier : count(units_per_pack)
+      units = count(quantity) * size
+      raise Invalid, "Quantity and pack size must both be positive." if units.zero?
+      raise Invalid, "Combined quantity exceeds the stock limit." if units > 2_147_483_647
+
       key = "entry:#{product.id}:#{actor.id}:#{token}"
       notes = reason.to_s.strip
       previous = StockMovement.find_by(operation_key: key)
       if previous
         unless previous.movement_type == kind && previous.quantity == units && previous.notes == notes &&
-            (previous.units_per_pack || 1) == size &&
+            (previous.units_per_pack || 1) == size && previous.unit_conversion_id == pack&.id &&
             (previous.source_location_id || previous.destination_location_id) == location.id
           raise Invalid, "This reference was already used. Refresh to start a new entry."
         end
         next :duplicate
       end
 
+      if pack && !product.unit_conversions.current.include?(pack)
+        raise Invalid, "This pack is no longer current. Refresh and choose a current pack."
+      end
       level = product.stock_levels.lock.find_or_initialize_by(location: location)
       target = level.current_quantity + (kind == "receipt" ? units : -units)
       raise Invalid, "Insufficient available units." if target < level.reserved_quantity
       raise Invalid, "Receipt exceeds stock limit." if target > 2_147_483_647
 
-      post!(level, target, movement_type: kind, operation_key: key, notes: notes, units_per_pack: size)
+      post!(level, target, movement_type: kind, operation_key: key, notes: notes, units_per_pack: size, unit_conversion: pack)
       :posted
     end
   end

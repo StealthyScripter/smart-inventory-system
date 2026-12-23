@@ -6,6 +6,7 @@ module Merchant
 
     def index
       @transfer_sites = transfer_sites.order(:name, :id).to_a if can_manage_merchant?(:adjust_stock)
+      @packs = UnitConversion.where(product: merchant_products).includes(:product).current if @transfer_sites.present?
       @stock_levels = merchant_stock_levels.preload(:active_reservations)
       @inventory_products = merchant_products
                             .includes(:marketplace_listing, stock_levels: :location)
@@ -21,7 +22,7 @@ module Merchant
       rows = @level.product.stock_movements.where(account_id: owner)
       rows = rows.where(source_location_id: @level.location_id).or(rows.where(destination_location_id: @level.location_id))
       @page = params[:page].to_s.to_i.clamp(1, 2_147_483_647)
-      @movements = rows.includes(:user).order(movement_date: :desc, id: :desc).offset((@page - 1) * 25).limit(26).to_a
+      @movements = rows.includes(:user, :unit_conversion).order(movement_date: :desc, id: :desc).offset((@page - 1) * 25).limit(26).to_a
       if owner && can_manage_merchant?(:adjust_stock)
         @released_holds = @level.stock_reservations.where(account_id: owner).where.not(released_at: nil)
                                 .includes(:released_by).order(released_at: :desc, id: :desc)
@@ -33,7 +34,7 @@ module Merchant
       location = transfer_sites.find(params[:location_id])
       result = StockPosting.new(product: product, actor: current_user).entry!(
         location: location, kind: params[:kind], quantity: params[:quantity], token: params[:token],
-        reason: params[:reason], units_per_pack: params.fetch(:units_per_pack, 1)
+        reason: params[:reason], units_per_pack: params.fetch(:units_per_pack, 1), conversion_id: params[:conversion_id]
       )
       notice = result == :duplicate ? "Entry already recorded." : "Stock entry recorded at #{location.name}."
       redirect_to merchant_inventory_path, notice: notice, status: :see_other

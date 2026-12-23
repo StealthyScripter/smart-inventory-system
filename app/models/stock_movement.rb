@@ -1,5 +1,6 @@
 class StockMovement < ApplicationRecord
   belongs_to :product
+  belongs_to :unit_conversion, optional: true
   belongs_to :source_location, class_name: "Location", optional: true
   belongs_to :destination_location, class_name: "Location", optional: true
   belongs_to :reference, polymorphic: true, optional: true

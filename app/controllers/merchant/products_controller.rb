@@ -1,7 +1,7 @@
 module Merchant
   class ProductsController < BaseController
     before_action -> { require_merchant_permission(:manage_catalog) }
-    before_action :set_product, only: [:edit, :update]
+    before_action :set_product, only: [:edit, :update, :add_conversion]
 
     def index
       @products = merchant_products.includes(:category, :supplier, :stock_levels).order(:name)
@@ -37,6 +37,14 @@ module Merchant
 
     def edit
       load_form_data
+    end
+
+    def add_conversion
+      values = params.require(:unit_conversion).permit(:name, :base_unit, :multiplier, :effective_on)
+      @product.with_lock { @product.unit_conversions.create!(values) }
+      redirect_to edit_merchant_product_path(@product), notice: "Pack saved.", status: :see_other
+    rescue ActiveRecord::RecordInvalid => error
+      redirect_to edit_merchant_product_path(@product), alert: error.record.errors.full_messages.to_sentence, status: :see_other
     end
 
     def update

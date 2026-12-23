@@ -24,7 +24,9 @@
     <% @movements.first(25).each do |movement| %>
       <article class="ui-card">
         <h3 class="card-title"><%= movement.movement_type.humanize %></h3>
-        <% if movement.units_per_pack.to_i > 1 %>
+        <% if movement.unit_conversion %>
+          <p><%= movement.quantity / movement.units_per_pack %> × <%= movement.unit_conversion.label %></p>
+        <% elsif movement.units_per_pack.to_i > 1 %>
           <p><%= pluralize(movement.quantity / movement.units_per_pack, "pack") %> × <%= movement.units_per_pack %></p>
         <% end %>
         <time datetime="<%= movement.movement_date.iso8601 %>"><%= movement.movement_date.to_fs(:long) %></time>

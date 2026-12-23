@@ -21,6 +21,11 @@
         <%= form.number_field :quantity, min: 1, required: true, class: "form-input" %>
         <%= form.label :units_per_pack, "Units per pack (use 1 for singles)" %>
         <%= form.number_field :units_per_pack, value: 1, min: 1, required: true, class: "form-input" %>
+        <% if @packs.present? %>
+          <%= form.label :conversion_id, "Saved pack (overrides units per pack)" %>
+          <%= form.collection_select :conversion_id, @packs, :id, ->(pack) { "#{pack.product.sku} · #{pack.label}" },
+                                     { include_blank: "Use the number above" }, class: "form-select" %>
+        <% end %>
         <%= form.label :reason, "Reason (required for issues)" %>
         <%= form.text_field :reason, class: "form-input" %>
         <%= form.submit "Record stock entry", class: "btn btn-primary" %>
