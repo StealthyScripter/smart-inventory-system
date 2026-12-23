@@ -101,9 +101,12 @@ For imports, **Export CSV** first and keep an untouched copy. Preserve the exact
 
 ### Fulfill orders
 
-Open `/merchant/orders`. Work on the correct item and verify payment with the operator before shipping. Select the next state, add carrier, tracking number and notes as appropriate, then **Update**. Check the saved row before moving on.
+1. Open `/merchant/orders` and check every pending item with the same order number. Choose **Confirm entire order** on one line and select **Update**. All pending lines enter processing together. Confirmation immediately deducts their quantities from available stock across the shop's locations. If any line is short, no line changes. Check manual holds and available quantities before retrying.
+2. Choose **Packed** for each prepared line. Verify payment with the operator before shipping. Choose **Shipped**, enter the **new total shipped** for that line and add tracking as appropriate. Select **Update**. For example, shipping two of five means entering 2. After sending another unit, enter 3. Shipment leaves confirmed stock balances unchanged.
+3. Choose **Cancel remaining units on this line** to cancel only the unshipped quantity. After shipping two of five, cancellation restores three to their original sites. Repeat on each remaining line to cancel the rest of an order. The shipped units remain eligible for **Delivered**. The original order amount stays visible. Stock cancellation does not refund a payment.
+4. Check shipped and cancelled quantities in the saved row. The customer can see the same quantities in order details. Orders stay **Partially fulfilled** while shipments and outstanding units coexist.
 
-**Pending → Processing → Packed → Shipped → Delivered**. Cancellation is available from pending or processing only. Shipping deducts the whole quantity from one location with the most available units. Reserved units are protected. If shipping fails, check that one site can cover the entire item. Do not record the sale a second time as an adjustment.
+Older lines already processing or packed before confirmation deductions were introduced still deduct at shipment. These must ship in full from one site. Avoid entering a second stock issue for an order.
 
 When correcting a count, enter a reason such as “Damaged on receipt”. Enter a whole number at least as large as the reserved quantity. If someone changed the count while your form was open, refresh the page and recount before saving.
 

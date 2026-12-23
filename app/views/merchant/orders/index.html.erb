@@ -18,10 +18,22 @@
             <span>📦 <%= item.quantity %> x <%= item.product.name %></span>
           </div>
           <div class="price"><%= currency(item.total_amount, item.order.currency) %></div>
+          <p>Shipped <%= item.shipped_quantity %> of <%= item.quantity %> · Cancelled <%= item.cancelled_quantity %></p>
             <% next_statuses = OrderItem::TRANSITIONS.fetch(item.fulfillment_status) %>
-            <% if next_statuses.any? %>
-              <%= form_with url: merchant_order_path(item), method: :patch, local: true, class: "stack" do |form| %>
-                <%= form.select :fulfillment_status, options_for_select(next_statuses.map { |status| [status.titleize, status] }), {}, { class: "form-select" } %>
+            <% if next_statuses.any? && can_manage_merchant?(:fulfill_orders) %>
+              <%= form_with url: merchant_order_path(item), method: :patch, namespace: "item_#{item.id}", local: true, class: "stack" do |form| %>
+                <% if item.fulfillment_status == "pending" %>
+                  <p>Confirming deducts stock for all pending items in this order.</p>
+                <% end %>
+                <% labels = { "processing" => "Confirm entire order", "cancelled" => "Cancel remaining units on this line" } %>
+                <%= form.label :fulfillment_status, "Action" %>
+                <%= form.select :fulfillment_status, next_statuses.map { |status| [labels.fetch(status, status.titleize), status] },
+                                { prompt: "Choose an action" }, required: true, class: "form-select" %>
+                <% if item.stock_confirmed_at && next_statuses.include?("shipped") %>
+                  <%= form.label :shipped_quantity, "New total shipped including previous shipments" %>
+                  <%= form.number_field :shipped_quantity, min: item.shipped_quantity + 1, max: item.quantity,
+                                        value: item.quantity, class: "form-input" %>
+                <% end %>
                 <%= form.text_field :tracking_carrier, value: item.tracking_carrier, placeholder: "Carrier", class: "form-input" %>
                 <%= form.text_field :tracking_number, value: item.tracking_number, placeholder: "Tracking #", class: "form-input" %>
                 <%= form.text_field :merchant_notes, value: item.merchant_notes, placeholder: "Notes", class: "form-input" %>

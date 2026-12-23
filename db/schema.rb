@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_020000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_030000) do
   create_table "account_memberships", force: :cascade do |t|
     t.integer "account_id", null: false
     t.boolean "active", default: true, null: false
@@ -267,6 +267,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_020000) do
 
   create_table "order_items", force: :cascade do |t|
     t.integer "account_id"
+    t.integer "cancelled_quantity", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "delivered_at"
     t.string "fulfillment_status", default: "pending", null: false
@@ -275,6 +276,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_020000) do
     t.integer "product_id", null: false
     t.integer "quantity", null: false
     t.datetime "shipped_at"
+    t.integer "shipped_quantity", default: 0, null: false
+    t.datetime "stock_confirmed_at"
     t.integer "supplier_id", null: false
     t.decimal "total_amount", precision: 10, scale: 2, default: "0.0", null: false
     t.string "tracking_carrier"

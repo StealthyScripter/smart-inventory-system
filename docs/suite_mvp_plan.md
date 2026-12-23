@@ -6,6 +6,8 @@
 
 ## Scope and estimates
 
+**D05 decision, 22 December 2026.** Merchant confirmation requires full stock for every pending order line and immediately reduces physical stock. Partial fulfillment is allowed after confirmation. Cancellation restores only the outstanding quantity. A later shipment cannot deduct the confirmed stock again. This decision supersedes the shipment timing proposed in the source package.
+
 Source package: `Smart_Business_Suite_MVP_Specifications_v1.0.zip`, documents 01–08 and CSV. The [working feature register](mvp_traceability.csv) retains the supplied IDs and statuses. All 187 IDs, titles and selections matched document 02. All 139 included rows matched the proposed phase and an acceptance scenario in document 08. The 38 module scenarios each need feature-level tests. None of these matches establishes implementation.
 
 | Area | Included | Excluded | First use |
@@ -93,7 +95,7 @@ For each retirement, first prove the replacement or retention path, test the dis
 | Due | Decision owner and questions from document 01 |
 |---|---|
 | F0 | D01 currencies are US dollars (USD) and Kenyan shillings (KES). Country, local business dates and regional review remain open. D14 covers hosting, volumes, acceptable downtime and data loss, connectivity and pilot sites. D15 expense scope is reopened. P42 remains a proposed change to the original exclusion until confirmed. Any expense ledger must belong exclusively to its application. |
-| F1–F2 | Engineering and merchant lead — D02 repository and PostgreSQL migration. D03 recovery. D04 costing, rounding and opening balances. D05 reservation, amendment and stock deduction point. D06 single-shop guest access, POS and external payment reporting. |
+| F1–F2 | Engineering and merchant lead — D02 repository and PostgreSQL migration. D03 recovery. D04 costing, rounding and opening balances. D05 amendments remain open. D06 single-shop guest access, POS and external payment reporting. |
 | F4–F5 | Property lead — D07 booking boundaries, proration, deposits and corrections. D08 public listings and restricted maintenance submissions. |
 | F6–F7 | Clinic, privacy, lab and pharmacy reviewers — D09 access, consent, retention and identity. D10 result verification and escalation. D11 dispensing scope. D12 portal release and guardians. |
 | F8 | Security and operations — D13 approved devices, stored data, expiry, conflict handling and offline boundaries. |

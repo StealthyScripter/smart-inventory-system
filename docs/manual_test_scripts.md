@@ -12,8 +12,8 @@ Use an isolated development database, [demo accounts](demo_user_matrix.md) and s
 
 1. Sign in as the contractor buyer at `/customers/sign_in`. Add the test item twice, verify quantity two, change it to three and check the total.
 2. Choose **Checkout** and **Create Draft Order** once. Confirm the new cart is empty and `/customer/orders` contains a pending order with three units. Return to the checkout result with its order ID and choose **Start Manual Payment** once. Expect a pending payment.
-3. For a confirmed order use a prepared paid test fixture or an authorized local provider simulation. Stop at pending if neither is available. Use the automated payment checks below independently.
-4. As the owner, find the matching item in `/merchant/orders`. Advance through processing, packed and shipped with test tracking. Verify the location now holds nine units and the customer sees tracking. Mark delivered and verify the count remains nine.
+3. As the owner, choose **Confirm entire order** in `/merchant/orders`. Verify that the test balance drops from 12 to nine. A payment update alone must leave inventory unchanged.
+4. Mark the line packed. Ship one, then update the total shipped to three with test tracking. Check nine remain throughout. Verify customer tracking and mark delivered. On a separate three-unit order, ship one and cancel the remainder. Confirm that two units return to the original sites and the customer sees one shipped and two cancelled.
 5. As the buyer open **PDF Receipt**, submit one review and confirm the form disappears. Sign in as a different buyer and verify the first buyer's order is inaccessible.
 
 ## Physical stocktaking and adjustment history

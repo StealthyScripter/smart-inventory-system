@@ -9,10 +9,14 @@ module Merchant
 
     def update
       order_item = merchant_order_items.find(params[:id])
-      FulfillmentService.new(order_item, actor: current_user).transition_to!(params[:fulfillment_status], tracking: tracking_params)
+      FulfillmentService.new(order_item, actor: current_user).transition_to!(
+        params[:fulfillment_status], tracking: tracking_params, shipped_quantity: params[:shipped_quantity]
+      )
 
       redirect_to merchant_orders_path, notice: "Order item was updated."
-    rescue StockPosting::Invalid, ArgumentError, ActiveRecord::RecordInvalid
+    rescue StockPosting::Invalid => error
+      redirect_to merchant_orders_path, alert: error.message.presence || "Check stock availability."
+    rescue ArgumentError, ActiveRecord::RecordInvalid
       redirect_to merchant_orders_path, alert: "Order item could not be updated."
     end
 

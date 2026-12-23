@@ -120,6 +120,48 @@ class StockPosting
     end
   end
 
+  def confirm!(item)
+    product.with_lock do
+      validate_item!(item)
+      remaining = item.quantity
+      levels = product.stock_levels.joins(:location)
+        .where(account_id: account_id, locations: { account_id: account_id })
+        .where("current_quantity > reserved_quantity")
+        .order(Arel.sql("current_quantity - reserved_quantity DESC"), :id).lock
+      levels.each do |level|
+        units = [level.available_quantity, remaining].min
+        post!(level, level.current_quantity - units, movement_type: "sale", reference: item,
+          operation_key: "confirm:#{item.id}:#{level.id}", notes: "Order #{item.order.order_number} confirmed")
+        remaining -= units
+        break if remaining.zero?
+      end
+      raise Invalid, "Insufficient available stock to confirm the entire order." unless remaining.zero?
+    end
+  end
+
+  def reverse_confirmation!(item)
+    product.with_lock do
+      validate_item!(item)
+      allocations = product.stock_movements.where(reference: item, account_id: account_id, movement_type: "sale").order(:id).to_a
+      raise Invalid, "Check the order allocations." unless allocations.sum(&:quantity) == item.quantity
+
+      shipped = item.shipped_quantity
+      allocations.each do |allocation|
+        used = [shipped, allocation.quantity].min
+        shipped -= used
+        units = allocation.quantity - used
+        next if units.zero?
+
+        level = product.stock_levels.where(account_id: account_id).lock.find_by!(location_id: allocation.source_location_id)
+        raise Invalid, "Cancellation exceeds stock limit." if level.current_quantity + units > 2_147_483_647
+
+        post!(level, level.current_quantity + units, movement_type: "return", reference: item,
+          unit_cost: allocation.unit_cost, cost_currency: allocation.cost_currency,
+          operation_key: "cancel:#{allocation.id}", notes: "Order #{item.order.order_number} cancelled")
+      end
+    end
+  end
+
   def ship!(item)
     product.with_lock do
       raise Invalid if item.product_id != product.id || item.supplier_id != product.supplier_id
@@ -141,6 +183,12 @@ class StockPosting
   private
 
   attr_reader :product, :actor
+
+  def validate_item!(item)
+    unless item.product_id == product.id && item.supplier_id == product.supplier_id && item.account_id == account_id
+      raise Invalid, "Order ownership needs review."
+    end
+  end
 
   def with_reservation_level(level)
     product.with_lock do
@@ -187,8 +235,8 @@ class StockPosting
 
     level.update!(current_quantity: target, account_id: owner)
     StockMovement.create!(
-      **attributes, product: product, account_id: owner, user: actor, movement_date: Time.current,
       unit_cost: product.unit_cost, cost_currency: (product.currency if product.unit_cost),
+      **attributes, product: product, account_id: owner, user: actor, movement_date: Time.current,
       balance_before: before, balance_after: target, quantity: delta.abs,
       source_location: (level.location if delta.negative?),
       destination_location: (level.location if delta.positive?)

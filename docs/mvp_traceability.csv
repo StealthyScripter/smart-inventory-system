@@ -36,7 +36,7 @@ I08,Product bundles and kits,Excluded,,,,Out of scope,,,,
 I09,Stock level management,Included,INV-02,AC-INV-02,F1,Complete,fe0bb80,spec/requests/inventory_spec.rb,Codex (Edge and RSpec),2026-12-22
 I10,Stock receiving and issuing,Included,INV-02,AC-INV-02,F1,Complete,fa39a05,spec/requests/merchant_stock_entries_spec.rb,Codex (Edge and RSpec),2026-12-22
 I11,Stock adjustments,Included,INV-02,AC-INV-02,F1,Complete,fa39a05,spec/requests/inventory_spec.rb,Codex (Edge and RSpec),2026-12-22
-I12,Stock movement history,Included,INV-02,AC-INV-02,F1,In progress,0a35799,spec/requests/merchant_transfers_spec.rb,,
+I12,Stock movement history,Included,INV-02,AC-INV-02,F1,Complete,2e580d9,spec/requests/merchant_transfers_spec.rb,Codex (Edge and RSpec),2026-12-22
 I13,Stock transfers,Included,INV-02,AC-INV-02,F1,Complete,43d39cb,spec/requests/merchant_transfers_spec.rb,Codex (Edge and RSpec),2026-12-22
 I14,Physical stocktaking,Included,INV-03,AC-INV-03,F1,Complete,95d5b9d,spec/requests/merchant_stock_counts_spec.rb,Codex (Edge and RSpec),2026-12-22
 I15,Low-stock and reorder monitoring,Included,INV-03,AC-INV-03,F1,Complete,2b31a18,spec/requests/merchant_stock_entries_spec.rb,Codex (Edge and RSpec),2026-12-22

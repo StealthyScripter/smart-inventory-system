@@ -13,7 +13,8 @@ class PaymentService
 
     Payment.transaction do
       payment.update!(status: "paid")
-      order.update!(status: "confirmed")
+      order.lock!
+      order.update!(status: "confirmed") if order.status == "pending"
     end
   end
 
