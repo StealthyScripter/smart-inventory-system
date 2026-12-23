@@ -55,7 +55,7 @@ class StockPosting
     end
   end
 
-  def reserve!(level:, quantity:, token:, reason:)
+  def reserve!(level:, quantity:, token:, reason:, expires_at: nil)
     units = count(quantity)
     raise Invalid, "Reserve at least one unit." if units.zero?
 
@@ -63,26 +63,31 @@ class StockPosting
     with_reservation_level(level) do |stock|
       previous = stock.stock_reservations.find_by(user: actor, token: token)
       if previous
-        unless previous.quantity == units && previous.reason == reason.to_s.strip && previous.account_id == account_id
+        unless previous.quantity == units && previous.reason == reason.to_s.strip && previous.account_id == account_id &&
+            previous.expires_at == expires_at
           raise Invalid, "This reference was already used."
         end
         next :duplicate
       end
+      raise Invalid, "Choose a future expiry time in UTC." if expires_at && expires_at <= Time.current
       raise Invalid, "Insufficient available units." if units > stock.available_quantity
 
       stock.update!(reserved_quantity: stock.reserved_quantity + units)
-      stock.stock_reservations.create!(user: actor, account_id: account_id, quantity: units, token: token, reason: reason.to_s.strip)
+      stock.stock_reservations.create!(user: actor, account_id: account_id, quantity: units,
+        token: token, reason: reason.to_s.strip, expires_at: expires_at)
     end
   end
 
-  def release!(level:, reservation_id:)
+  def release!(level:, reservation_id:, reason: nil)
     with_reservation_level(level) do |stock|
       hold = stock.stock_reservations.where(account_id: account_id).lock.find(reservation_id)
       next :duplicate if hold.released_at
+      next :early if actor.nil? && (!hold.expires_at || hold.expires_at > Time.current)
       raise Invalid, "Check reserved stock before releasing." if stock.reserved_quantity < hold.quantity
 
       stock.update!(reserved_quantity: stock.reserved_quantity - hold.quantity)
-      hold.update!(released_by: actor, released_at: Time.current)
+      release_reason = actor ? (reason.to_s.strip.presence || "Manual release") : "Expired"
+      hold.update!(released_by: actor, released_at: Time.current, release_reason: release_reason)
     end
   end
 

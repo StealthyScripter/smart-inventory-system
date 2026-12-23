@@ -2,6 +2,21 @@
 <%= link_to "Back to inventory", merchant_inventory_path %>
 <h2>Movement history</h2>
 <p><%= @level.product.name %> · <%= @level.location.name %> · <%= @level.current_quantity %> on hand</p>
+<% if @released_holds.present? %>
+  <details>
+    <summary>Released holds</summary>
+    <ul>
+      <% @released_holds.each do |hold| %>
+        <li>
+          Hold #<%= hold.id %> · <%= pluralize(hold.quantity, "unit") %> ·
+          <%= hold.released_at.utc.strftime("%Y-%m-%d %H:%M UTC") %> ·
+          <%= hold.release_reason.presence || "Reason not recorded" %>
+          <%= hold.released_by&.full_name %>
+        </li>
+      <% end %>
+    </ul>
+  </details>
+<% end %>
 <% if @movements.empty? %>
   <p>No movements on this page.</p>
 <% else %>

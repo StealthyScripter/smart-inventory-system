@@ -1,5 +1,11 @@
 # Jobs and workers
 
+## Stock reservation expiry
+
+Timed holds enqueue [ExpireStockReservationJob](../app/jobs/expire_stock_reservation_job.rb) on the default queue at the selected UTC time. Check the production Solid Queue dispatcher and worker when a deadline has passed and the hold is still active. Inspect the reservation's expiry and release fields before retrying the job with its original ID. Early and duplicate executions leave balances unchanged. The test adapter records scheduled jobs without running them. Development's in-memory scheduler loses pending jobs on restart.
+
+## Notification email
+
 [NotificationEmailJob](../app/jobs/notification_email_job.rb) uses the `mailers` queue. It receives a mailer name, action and record, then calls `deliver_now` inside the job. Standard errors retry at five-minute intervals with three attempts configured. Keep mailer names and actions under application control.
 
 1. Find the enqueue site with `git grep NotificationEmailJob app`. Inspect its conditions. A saved [notification](notifications.md) alone does not prove email was enqueued.

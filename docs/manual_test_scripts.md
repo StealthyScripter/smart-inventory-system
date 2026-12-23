@@ -28,6 +28,10 @@ To check movement history, set the test product's unit cost to USD 12.50 before 
 
 Receive two packs of 24 at an empty site. Verify 48 on hand and **2 packs × 24** in movement history. Issue one pack of 24 and confirm 24 remain. Reopen the entry form and confirm the size defaults to one.
 
+## Hold expiration
+
+Reserve five of 20 units with an expiry a few minutes ahead in UTC. Check 20 current, five reserved and 15 available. After the worker runs, check 20 current and 20 available. Under **Movement history → Released holds**, verify “Expired”. Repeat with a manual release reason before the deadline. Confirm that a late expiry job preserves that reason.
+
 ## Merchant transfers
 
 1. Use a test shop with two assigned locations and a product with zero stock. In **Receive or issue stock**, receive 100 units at the depot. Use **Reserve stock** to hold five for collection. Check 100 current, five reserved and 95 available.

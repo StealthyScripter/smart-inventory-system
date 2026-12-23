@@ -77,7 +77,9 @@ Set **Reorder Point** when editing a product. The merchant dashboard lists up to
 
 On an assigned site's row, choose **Reserve stock**, enter the number of individual units to hold and a reason, then select **Reserve**. You need stock adjustment permission. **Available** drops while **Current** stays the same. Counts, transfers, issues and shipments protect reserved units.
 
-Choose **Release** beside the matching hold to make all its units available again. Manual holds stay active until released. They have no automatic link to checkout or shipment. If you see reserved units without a matching hold, ask a manager to review the original records. Only holds created through this workflow have release controls.
+Optionally enter a future date and time in **Expires (UTC)**. The background worker releases the hold when due. Leave this field empty for a hold that lasts until manual release. Confirmed orders deduct stock separately.
+
+To release a hold early, enter a **Release reason** and choose **Release**. A blank reason is saved as “Manual release”. Open **Movement history → Released holds** to check the reason and release time. If you see reserved units without a matching hold, ask a manager to review the original records. Only holds created through this workflow have release controls.
 
 ### Transfer stock between sites
 

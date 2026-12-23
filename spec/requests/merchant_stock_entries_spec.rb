@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe "Merchant receipts and issues", type: :request do
+  include ActiveSupport::Testing::TimeHelpers
+
   let(:owner) { create_authenticated_user(role: "customer") }
   let(:account) { Account.create_with_owner!(creator: owner, name: "Parts", account_type: "enterprise_merchant") }
   let(:supplier) { Supplier.create!(name: "Parts", default_lead_time_days: 1) }
@@ -91,6 +93,57 @@ RSpec.describe "Merchant receipts and issues", type: :request do
     expect(level.current_quantity).to eq(100)
     post holds, params: params
     expect(level.reload.reserved_quantity).to eq(2)
+  end
+
+  it "schedules an expiring hold and releases it once without changing physical stock" do
+    post path, params: receipt
+    level = depot.stock_levels.sole
+    holds = "/merchant/inventory/#{level.id}/reservations"
+    deadline = 2.hours.from_now.utc.change(sec: 0)
+    data = { quantity: 25, token: SecureRandom.uuid, expires_at: deadline.strftime("%Y-%m-%dT%H:%M") }
+    post holds, params: data
+    hold = level.stock_reservations.sole
+    expect(hold.expires_at).to eq(deadline)
+    expect(ExpireStockReservationJob).to have_been_enqueued.with(hold.id).at(deadline)
+    post holds, params: data.merge(expires_at: "")
+    expect(flash[:alert]).to be_present
+    ExpireStockReservationJob.perform_now(hold.id)
+    expect(level.reload.available_quantity).to eq(75)
+    get merchant_inventory_path
+    expect(response.body).to include("Expires", "UTC")
+    travel_to(deadline) do
+      2.times { ExpireStockReservationJob.perform_now(hold.id) }
+      expect(level.reload.available_quantity).to eq(100)
+      expect(level.current_quantity).to eq(100)
+      expect(hold.reload.release_reason).to eq("Expired")
+      expect(hold.released_by).to be_nil
+    end
+  end
+
+  it "rejects invalid deadlines and preserves the manual release reason on a late job" do
+    post path, params: receipt
+    level = depot.stock_levels.sole
+    holds = "/merchant/inventory/#{level.id}/reservations"
+    data = { quantity: 10, token: SecureRandom.uuid }
+    ["yesterday", "2000-01-01T00:00", "2099-02-31T10:00"].each do |bad|
+      post holds, params: data.merge(expires_at: bad)
+      expect(flash[:alert]).to be_present
+    end
+    expect(level.reload.reserved_quantity).to eq(0)
+    post holds, params: data.merge(expires_at: "2099-01-01T10:00")
+    hold = level.stock_reservations.sole
+    patch "#{holds}/#{hold.id}/release", params: { release_reason: "Customer cancelled" }
+    ExpireStockReservationJob.perform_now(hold.id)
+    expect(hold.reload.release_reason).to eq("Customer cancelled")
+    expect(hold.released_by).to eq(owner)
+    expect(level.reload.reserved_quantity).to eq(0)
+    get merchant_inventory_movements_path(level)
+    expect(response.body).to include("Released holds", "Customer cancelled")
+    viewer = create_authenticated_user(role: "customer")
+    account.add_member!(viewer, role: "viewer")
+    login_as(viewer)
+    get merchant_inventory_movements_path(level)
+    expect(response.body).not_to include("Customer cancelled")
   end
 
   it "scopes reservations and releases to the level and adjustment permission" do

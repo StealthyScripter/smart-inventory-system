@@ -22,6 +22,10 @@ module Merchant
       rows = rows.where(source_location_id: @level.location_id).or(rows.where(destination_location_id: @level.location_id))
       @page = params[:page].to_s.to_i.clamp(1, 2_147_483_647)
       @movements = rows.includes(:user).order(movement_date: :desc, id: :desc).offset((@page - 1) * 25).limit(26).to_a
+      if owner && can_manage_merchant?(:adjust_stock)
+        @released_holds = @level.stock_reservations.where(account_id: owner).where.not(released_at: nil)
+                                .includes(:released_by).order(released_at: :desc, id: :desc)
+      end
     end
 
     def entry

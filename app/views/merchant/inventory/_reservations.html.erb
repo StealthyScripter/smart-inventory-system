@@ -7,6 +7,8 @@
       <%= form.number_field :quantity, min: 1, max: level.available_quantity, required: true, class: "form-input" %>
       <%= form.label :reason, "Reason" %>
       <%= form.text_field :reason, class: "form-input" %>
+      <%= form.label :expires_at, "Expires (UTC, optional)" %>
+      <%= form.datetime_local_field :expires_at, class: "form-input" %>
       <%= form.submit "Reserve", class: "btn btn-primary" %>
     <% end %>
   </details>
@@ -15,7 +17,13 @@
   <% next unless hold.account_id == current_merchant_account.id %>
   <div class="card-meta">
     <span>Hold #<%= hold.id %> · <%= pluralize(hold.quantity, "unit") %> · <%= hold.reason %></span>
-    <%= button_to "Release", merchant_release_reservation_path(level, hold), method: :patch,
-                  class: "btn btn-secondary", aria: { label: "Release hold #{hold.id}" } %>
+    <% if hold.expires_at %>
+      <span>Expires <%= hold.expires_at.utc.strftime("%Y-%m-%d %H:%M UTC") %></span>
+    <% end %>
+    <%= form_with url: merchant_release_reservation_path(level, hold), method: :patch, namespace: "release_#{hold.id}" do |form| %>
+      <%= form.label :release_reason, "Release reason" %>
+      <%= form.text_field :release_reason, class: "form-input", placeholder: "Manual release" %>
+      <%= form.submit "Release", class: "btn btn-secondary", aria: { label: "Release hold #{hold.id}" } %>
+    <% end %>
   </div>
 <% end %>
