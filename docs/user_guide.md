@@ -89,7 +89,9 @@ You need permission to adjust stock, two sites assigned to the shop and availabl
 
 On the Inventory page, choose **Movement history** for the product and site you want to check. Viewers can open this page. The newest 25 entries appear first. Use **Older movements** and **Newer movements** to browse.
 
-For a transfer of 20 units, look for **−20** at the sending site and **+20** at the receiving site. Compare the before and after counts and the reason. Older records without both counts show **direction unknown**. History covers movements recorded for the selected shop and site. Unassigned sites need an ownership review.
+For a transfer of 20 units, look for **−20** at the sending site and **+20** at the receiving site. Compare the before and after counts, who recorded the change and the reason. Older records without both counts show **direction unknown**. History covers movements recorded for the selected shop and site. Unassigned sites need an ownership review.
+
+If you also manage the catalog, the entry shows the product's unit cost and currency at posting when available. Older entries without a saved cost leave it out. Changing today's product cost leaves earlier entries unchanged.
 
 ### Change multiple products
 

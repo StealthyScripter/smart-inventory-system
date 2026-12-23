@@ -188,6 +188,7 @@ class StockPosting
     level.update!(current_quantity: target, account_id: owner)
     StockMovement.create!(
       **attributes, product: product, account_id: owner, user: actor, movement_date: Time.current,
+      unit_cost: product.unit_cost, cost_currency: (product.currency if product.unit_cost),
       balance_before: before, balance_after: target, quantity: delta.abs,
       source_location: (level.location if delta.negative?),
       destination_location: (level.location if delta.positive?)

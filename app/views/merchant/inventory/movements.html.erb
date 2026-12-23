@@ -13,6 +13,10 @@
           <p><%= pluralize(movement.quantity / movement.units_per_pack, "pack") %> × <%= movement.units_per_pack %></p>
         <% end %>
         <time datetime="<%= movement.movement_date.iso8601 %>"><%= movement.movement_date.to_fs(:long) %></time>
+        <p>Recorded by <%= movement.user.full_name %></p>
+        <% if can_manage_merchant?(:manage_catalog) && movement.unit_cost && movement.cost_currency.present? %>
+          <p>Unit cost <%= movement.cost_currency %> <%= number_with_precision(movement.unit_cost, precision: 2) %></p>
+        <% end %>
         <% if movement.signed_quantity %>
           <p>Change <strong><%= format("%+d", movement.signed_quantity) %></strong></p>
           <p>On hand <%= movement.balance_before %> → <%= movement.balance_after %></p>

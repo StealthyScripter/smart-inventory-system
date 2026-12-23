@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_010000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_020000) do
   create_table "account_memberships", force: :cascade do |t|
     t.integer "account_id", null: false
     t.boolean "active", default: true, null: false
@@ -535,6 +535,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_010000) do
     t.integer "account_id"
     t.integer "balance_after"
     t.integer "balance_before"
+    t.string "cost_currency"
     t.datetime "created_at", null: false
     t.integer "destination_location_id"
     t.datetime "movement_date", null: false
@@ -546,6 +547,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_010000) do
     t.integer "reference_id"
     t.string "reference_type"
     t.integer "source_location_id"
+    t.decimal "unit_cost", precision: 10, scale: 2
     t.integer "units_per_pack"
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false

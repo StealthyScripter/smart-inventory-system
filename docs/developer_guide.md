@@ -105,6 +105,8 @@ Run `bundle exec rspec spec/services/stock_reservation_concurrency_spec.rb` agai
 
 ### Merchant movement history
 
+Migration `20261223020000` adds nullable unit cost and currency to movements. `StockPosting#post!` copies the product cost at posting, including both transfer legs. Never backfill unknown historical costs from today's catalog. Cost display requires `manage_catalog` as well as inventory access. This field records the catalog value and does not calculate weighted average valuation.
+
 GET `/merchant/inventory/:id/movements` takes a stock level ID and requires `view_inventory`. The controller checks the product, location and level against the selected shop, then matches movements for that account and product with the site as source or destination. Check these IDs first if a movement is missing. Pages show 25 rows ordered by descending movement date and ID. Never infer signed changes from a legacy unsigned quantity.
 
 ## Diagnose and repair

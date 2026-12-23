@@ -21,7 +21,7 @@ module Merchant
       rows = @level.product.stock_movements.where(account_id: owner)
       rows = rows.where(source_location_id: @level.location_id).or(rows.where(destination_location_id: @level.location_id))
       @page = params[:page].to_s.to_i.clamp(1, 2_147_483_647)
-      @movements = rows.order(movement_date: :desc, id: :desc).offset((@page - 1) * 25).limit(26).to_a
+      @movements = rows.includes(:user).order(movement_date: :desc, id: :desc).offset((@page - 1) * 25).limit(26).to_a
     end
 
     def entry

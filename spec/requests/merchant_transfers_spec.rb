@@ -40,6 +40,22 @@ RSpec.describe "Merchant transfers", type: :request do
   describe "movement history" do
     let(:history) { "/merchant/inventory/#{level.id}/movements" }
 
+    it "keeps original cost and currency on both legs and limits cost access" do
+      product.update!(unit_cost: "12.50")
+      post path, params: payload
+      product.update!(unit_cost: "75.00")
+      get history
+      expect(response.body).to include("Unit cost USD 12.50", "Recorded by #{owner.full_name}")
+      get "/merchant/inventory/#{destination.stock_levels.sole.id}/movements"
+      expect(response.body).to include("Unit cost USD 12.50")
+      viewer = create_authenticated_user(role: "customer")
+      account.add_member!(viewer, role: "viewer")
+      login_as(viewer)
+      get history
+      expect(response.body).to include("Replenish")
+      expect(response.body).not_to include("Unit cost", "12.50", owner.email)
+    end
+
     it "shows each site's signed change to a viewer" do
       post path, params: payload
       viewer = create_authenticated_user(role: "customer")
