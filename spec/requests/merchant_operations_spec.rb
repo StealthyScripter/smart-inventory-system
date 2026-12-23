@@ -69,7 +69,7 @@ RSpec.describe "Merchant operations", type: :request do
     other_stock_level = other_product.stock_levels.create!(location: location, current_quantity: 10, reserved_quantity: 0)
     login_as(merchant)
 
-    patch merchant_inventory_item_path(stock_level), params: { stock_level: { current_quantity: 9 } }
+    patch merchant_inventory_item_path(stock_level), params: { stock_level: { current_quantity: 9, reason: "Recount" } }
     expect(stock_level.reload.current_quantity).to eq(9)
 
     patch merchant_inventory_item_path(other_stock_level), params: { stock_level: { current_quantity: 1 } }

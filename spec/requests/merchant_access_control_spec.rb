@@ -84,7 +84,7 @@ RSpec.describe "Merchant account access control", type: :request do
     get merchant_inventory_path
     expect(response).to have_http_status(:success)
 
-    patch merchant_inventory_item_path(stock_level), params: { stock_level: { current_quantity: 7 } }
+    patch merchant_inventory_item_path(stock_level), params: { stock_level: { current_quantity: 7, reason: "Recount" } }
     expect(response).to redirect_to(merchant_inventory_path)
     expect(stock_level.reload.current_quantity).to eq(7)
     movement = StockMovement.sole

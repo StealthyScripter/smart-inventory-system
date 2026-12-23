@@ -15,7 +15,8 @@ class StockPosting
         raise Invalid, "The count has changed. Please refresh and check the stock again."
       end
 
-      note = reason.to_s.strip.presence || "Stock count"
+      note = reason.to_s.strip
+      raise Invalid, "Enter a reason for the adjustment." if target != current && note.empty?
       post!(level, target, movement_type: "adjustment", notes: "#{note}: #{current} to #{target}")
     end
   end
@@ -26,6 +27,7 @@ class StockPosting
     raise Invalid, "Quantity and pack size must both be positive." if units.zero?
     raise Invalid, "Combined quantity exceeds the stock limit." if units > 2_147_483_647
     raise Invalid, "Choose receive or issue." unless %w[receipt issue].include?(kind)
+    raise Invalid, "Enter a reason for issuing stock." if kind == "issue" && reason.blank?
 
     validate_token!(token)
     product.with_lock do

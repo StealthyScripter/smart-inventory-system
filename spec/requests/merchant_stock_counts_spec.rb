@@ -68,7 +68,7 @@ RSpec.describe "Merchant physical counts", type: :request do
   it "rejects changed stock even when the current balance returns to the snapshot" do
     start_count
     posting = StockPosting.new(product: @levels.last.product, actor: owner)
-    [99, 100].each { |value| posting.adjust!(location: site, quantity: value) }
+    [99, 100].each { |value| posting.adjust!(location: site, quantity: value, reason: "Recount") }
     expect { submit }.not_to change(StockMovement, :count)
     expect(flash[:alert]).to include("recount")
     expect(@levels.first.reload.current_quantity).to eq(100)

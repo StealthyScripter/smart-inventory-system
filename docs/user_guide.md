@@ -47,7 +47,7 @@ Open an offering, check the starting price and provider, enter the proposed date
 
 1. On `/merchant` select **Shop** beside the supplier name. Review the profile, contact information and media. Choose **Shop Status** and **Update Shop**. Treat storefront details as public. To withdraw goods or services, change each listing too.
 2. Open `/merchant/products` → **Add Product**. Choose the correct supplier and category. Enter a unique SKU, name, cost, selling price, reorder point and lead time. Start with **Inventory visibility** set to local while preparing the item. Save. New form-created products start with zero units at locations belonging to the shop. If no rows appear, have the owner create the shop’s first location at `/locations`.
-3. In `/merchant/inventory` find the product and location. Enter the **new count** and **Save**. If there were 12 and you received 3, enter 15. Refresh and check the row. Never enter a change of 3 unless the final count is 3.
+3. In `/merchant/inventory` find the product and location. For a correction, enter the **new count**, give the reason and select **Save**. If the system shows 12 and you counted 15, enter 15. Refresh and check the row. Use **Receive or issue stock** for deliveries and issues.
 4. In **Edit**, review public title, description, search tags, prices, availability, media and shipping eligibility. Keep internal costs and notes out of public fields. For validated image uploads use image files no larger than 5 MB each.
 5. When authorized to publish, choose **List on marketplace** in merchant inventory. This switches the product to both local and marketplace use and activates its public listing. Verify the result in a signed-out catalog and check the cart price with a customer account. **Keep private/local** removes the public listing from the catalog while retaining stock. If you only have catalog access, use the product editor or ask an owner to verify publication. Stock adjustment permission alone does not grant publication rights.
 
@@ -63,7 +63,7 @@ An open sheet saves the expected balances. Entries are saved when you post. If s
 
 ### Receive or issue stock
 
-In **Merchant → Inventory**, open **Receive or issue stock**. Choose **Receive stock** for incoming units or **Issue stock** for units leaving the site. Select the product by name and SKU, choose the site, enter the number of units being added or removed, and optionally enter a reason. Select **Record stock entry** and check **Movement history**.
+In **Merchant → Inventory**, open **Receive or issue stock**. Choose **Receive stock** for incoming units or **Issue stock** for units leaving the site. Select the product by name and SKU, choose the site and enter the quantity. A reason is required for issues and optional for receipts. Select **Record stock entry** and check **Movement history**.
 
 For single units leave **Units per pack** at **1**. To remove five from 80, issue **5**. The resulting count is 75. For two cartons of 24, enter **2** packs and **24** units per pack. This adds or removes 48 units. Check the size on every entry. Each fresh form defaults to singles.
 
@@ -134,7 +134,7 @@ These are shop roles. A shop admin does not become a platform administrator.
 
 ## Internal stock and administration
 
-- At `/dashboard` review inventory indicators. In `/inventory` filter by location, locate the product, open the adjustment dialog, enter the final count and choose **Update Stock**. Verify the product and site after saving. Correct mistakes with a new adjustment so the history remains available.
+- At `/dashboard` review inventory indicators. In `/inventory` filter by location, locate the product, open the adjustment dialog, enter the reason and final count and choose **Update Stock**. Verify the product and site after saving. Correct mistakes with a new adjustment so the history remains available.
 - Platform admins and regional managers can work across locations. Location and department managers adjust their assigned location. Employees can read assigned stock. Clients can enter the back office but have no assigned stock rows under the current rules. A location appearing in a filter does not grant access.
 - Authorized staff use `/suppliers` and `/locations` to create or edit records, then `/products` to maintain catalog records, pricing and replenishment fields. Open a product for barcode and QR options. Check linked stock and open orders before removing anything. Hiding a marketplace listing is sufficient to stop advertising it.
 - At `/admin/users` edit a user's platform role and location. You cannot change your own role. Regional managers cannot manage or assign admins or regional managers. Use shop membership for shop-specific access.

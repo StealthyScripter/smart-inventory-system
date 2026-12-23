@@ -30,7 +30,7 @@ Receive two packs of 24 at an empty site. Verify 48 on hand and **2 packs × 24*
 
 1. Use a test shop with two assigned locations and a product with zero stock. In **Receive or issue stock**, receive 100 units at the depot. Use **Reserve stock** to hold five for collection. Check 100 current, five reserved and 95 available.
 2. Open **Transfer stock** at the depot and transfer 20 units to the counter. Verify 80 and 20 on hand, with 75 available at the depot.
-3. Try transferring 76 more. Check that both balances stay unchanged. Select **Issue stock** and issue five from the depot. Confirm 75 and 20 remain.
+3. Try transferring 76 more. Check that both balances stay unchanged. Select **Issue stock** and try issuing five from the depot without a reason. Check the rejection, then issue five with a reason. Confirm 75 and 20 remain.
 4. Sign in as a viewer and check that the entry and transfer controls are absent. Open **Movement history** at each site. Confirm the depot receipt shows 0 → 100, the transfer shows 100 → 80, the issue shows 80 → 75 and the counter transfer shows 0 → 20.
 
 5. Return as the owner. Release the collection hold. Confirm the depot still has 75 on hand and now has 75 available.

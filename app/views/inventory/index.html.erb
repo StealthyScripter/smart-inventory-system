@@ -113,7 +113,7 @@
           <label class="form-label">Current Quantity</label>
           <input type="number" name="expected_quantity" id="adjust_current_quantity" class="form-input" readonly style="background: #f7fafc;">
           <%= f.label :reason, "Reason for adjustment", class: "form-label" %>
-          <%= f.text_field :reason, class: "form-input", placeholder: "Stock count" %>
+          <%= f.text_field :reason, class: "form-input", required: true, placeholder: "Stock count" %>
         </div>
 
         <div class="form-group">

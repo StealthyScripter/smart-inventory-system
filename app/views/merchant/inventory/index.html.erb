@@ -21,7 +21,7 @@
         <%= form.number_field :quantity, min: 1, required: true, class: "form-input" %>
         <%= form.label :units_per_pack, "Units per pack (use 1 for singles)" %>
         <%= form.number_field :units_per_pack, value: 1, min: 1, required: true, class: "form-input" %>
-        <%= form.label :reason, "Reason" %>
+        <%= form.label :reason, "Reason (required for issues)" %>
         <%= form.text_field :reason, class: "form-input" %>
         <%= form.submit "Record stock entry", class: "btn btn-primary" %>
       <% end %>
@@ -54,7 +54,7 @@
             <%= form_with model: stock_level, url: merchant_inventory_item_path(stock_level), method: :patch, local: true, class: "inline-form" do |form| %>
               <%= form.hidden_field :expected_quantity, value: stock_level.current_quantity %>
               <%= form.number_field :current_quantity, min: stock_level.reserved_quantity, required: true, class: "form-input", aria: { label: "New count" }, style: "max-width: 7rem;" %>
-              <%= form.text_field :reason, placeholder: "Stock count", aria: { label: "Reason for adjustment" }, class: "form-input" %>
+              <%= form.text_field :reason, required: true, placeholder: "Reason for adjustment", aria: { label: "Reason for adjustment" }, class: "form-input" %>
               <%= form.submit "Save", class: "btn btn-secondary" %>
             <% end %>
             <% if stock_level.available_quantity.positive? && @transfer_sites.many? && @transfer_sites.include?(stock_level.location) %>

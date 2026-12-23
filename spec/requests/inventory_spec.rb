@@ -52,9 +52,15 @@ RSpec.describe "Inventory", type: :request do
   end
 
   describe "POST /inventory/adjust" do
+    it "requires an adjustment reason" do
+      post inventory_adjust_path, params: { product_id: product.id, location_id: location.id, quantity: 45 }
+      expect(flash[:alert]).to include("reason")
+      expect(stock_level.reload.current_quantity).to eq(50)
+    end
+
     it "rolls back the count if recording the movement fails" do
       allow(StockMovement).to receive(:create!).and_raise(ActiveRecord::RecordInvalid)
-      post inventory_adjust_path, params: { product_id: product.id, location_id: location.id, quantity: 45 }
+      post inventory_adjust_path, params: { product_id: product.id, location_id: location.id, quantity: 45, reason: "Damage" }
       expect(flash[:alert]).to be_present
       expect(stock_level.reload.current_quantity).to eq(50)
       expect(StockMovement.count).to eq(0)
@@ -75,7 +81,7 @@ RSpec.describe "Inventory", type: :request do
     it "rejects missing, malformed, excessive and below-reservation counts" do
       stock_level.update!(reserved_quantity: 5)
       [nil, "", "not a number", "6.2", "-1", "4", "50000000000"].each do |quantity|
-        post inventory_adjust_path, params: { product_id: product.id, location_id: location.id, quantity: quantity }
+        post inventory_adjust_path, params: { product_id: product.id, location_id: location.id, quantity: quantity, reason: "Count" }
         expect(flash[:alert]).to be_present
         expect(stock_level.reload.current_quantity).to eq(50)
         expect(StockMovement.count).to eq(0)
@@ -84,7 +90,7 @@ RSpec.describe "Inventory", type: :request do
 
     it "creates an adjustment movement when the quantity changes" do
       expect do
-        post inventory_adjust_path, params: { product_id: product.id, location_id: location.id, quantity: 40 }
+        post inventory_adjust_path, params: { product_id: product.id, location_id: location.id, quantity: 40, reason: "Damage" }
       end.to change(StockMovement, :count).by(1)
 
       expect(response).to redirect_to(inventory_path)

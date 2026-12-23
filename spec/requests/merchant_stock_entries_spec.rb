@@ -126,6 +126,17 @@ RSpec.describe "Merchant receipts and issues", type: :request do
     expect(response.body).to include("No low stock items.")
   end
 
+  it "rejects undocumented issues and manual adjustments without mutating stock" do
+    post path, params: receipt
+    level = depot.stock_levels.sole
+    post path, params: receipt.merge(kind: "issue", quantity: 5, token: SecureRandom.uuid, reason: " ")
+    expect(flash[:alert]).to include("reason")
+    patch merchant_inventory_item_path(level), params: { stock_level: { current_quantity: 95, reason: "" } }
+    expect(flash[:alert]).to include("reason")
+    expect(level.reload.current_quantity).to eq(100)
+    expect(product.stock_movements.count).to eq(1)
+  end
+
   it "blocks other shops and viewers" do
     foreign = Location.create!(name: "Other", account: Account.create!(name: "Other", account_type: "enterprise_merchant"))
     post path, params: receipt.merge(location_id: foreign.id)
