@@ -32,6 +32,20 @@ Receive two packs of 24 at an empty site. Verify 48 on hand and **2 packs × 24*
 
 Reserve five of 20 units with an expiry a few minutes ahead in UTC. Check 20 current, five reserved and 15 available. After the worker runs, check 20 current and 20 available. Under **Movement history → Released holds**, verify “Expired”. Repeat with a manual release reason before the deadline. Confirm that a late expiry job preserves that reason.
 
+### Verification record for I09–I16
+
+Edge checks on an isolated SQLite shop on 22 December 2026 covered the following cases. The latest local suites through `5d87be8` passed 399 SQLite examples and 400 PostgreSQL examples. The additional PostgreSQL example in `spec/services/stock_reservation_concurrency_spec.rb` confirmed that only one of two connections could reserve the last five units.
+
+| IDs | Expected and observed results |
+|---|---|
+| I09, I10, I13 | Received 100, transferred 20 and issued five. Balances were 75 and 20. A missing issue reason left both balances unchanged. |
+| I11, I14 | A count of 95 against 100 posted −5. The second line was unchanged. A later stale sheet was rejected and cancelled. A blank correction reason was rejected. |
+| I12 | Both transfer legs reconciled. A two-pack receipt retained USD 12.50 after the product cost changed to USD 75.00. The next issue recorded USD 75.00. |
+| I15 | With 99 physical units and 90 held, nine available triggered a warning at ten. Release cleared it. |
+| I16 | A five-unit timed hold reduced 20 available to 15. Running the scheduled job manually after expiry restored 20. The history showed the expiry and a separate manual cancellation. Production worker delivery remains a release check. |
+
+The D05 workflow in `4c12dfe` also passed a two-line order check. Both balances went from 99 to 94 on confirmation. Shipping two and cancelling three restored the affected line to 97. The buyer saw two shipped and three cancelled. This covers part of I44 and I46.
+
 ## Merchant transfers
 
 1. Use a test shop with two assigned locations and a product with zero stock. In **Receive or issue stock**, receive 100 units at the depot. Use **Reserve stock** to hold five for collection. Check 100 current, five reserved and 95 available.
