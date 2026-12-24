@@ -11,5 +11,7 @@ class CreateUsers < ActiveRecord::Migration[7.0]
     end
 
     add_index :users, :email, unique: true
+    # Locations and users reference one another. Add this side only after users exists.
+    add_foreign_key :locations, :users, column: :manager_id unless foreign_key_exists?(:locations, :users, column: :manager_id)
   end
 end

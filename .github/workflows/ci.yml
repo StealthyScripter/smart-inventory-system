@@ -71,8 +71,8 @@ jobs:
           ruby-version: .ruby-version
           bundler-cache: true
 
-      - name: Prepare test database
-        run: bin/rails db:prepare
+      - name: Run the complete fresh SQLite migration chain
+        run: bin/rails db:migrate
 
       - name: Run RSpec
         run: bundle exec rspec
@@ -104,8 +104,8 @@ jobs:
         with:
           ruby-version: .ruby-version
           bundler-cache: true
-      - name: Load the schema into the empty PostgreSQL service
-        run: bin/rails db:schema:load
+      - name: Run the complete fresh PostgreSQL migration chain
+        run: bin/rails db:migrate
       - name: Confirm adapter and run the full suite
         run: |
           bin/rails runner 'abort unless ActiveRecord::Base.connection.adapter_name == "PostgreSQL"'

@@ -227,3 +227,9 @@ ruby bin/rails zeitwerk:check
 ```
 
 Use a new, explicitly named test database for PostgreSQL. The [completion register](patient_mvp_register.md) records actual checks and limitations. The approved prototype currently requires sign-in through access unavailable to this task; visual fidelity against it remains unverified.
+
+## Inventory restoration: complete fresh migrations
+
+The historical users/location dependency is corrected without rebuilding existing databases. `CreateLocations` creates the nullable manager reference first; `CreateUsers` adds its foreign key after the users table exists. Already migrated installations skip both historical migrations and retain their existing foreign key. Both full fresh SQLite and PostgreSQL chains and baseline-schema upgrade rehearsals have passed. CI now exercises full fresh migrations on both adapters instead of using schema loading alone. Schema loading remains supported for empty disposable environments.
+
+For a fresh, dedicated test database use `RAILS_ENV=test` and its explicit isolated `DATABASE_URL`, then run `bundle exec rails db:migrate` and `bundle exec rspec`. Do not drop, reload, or reseed an existing application database. The Inventory restoration register records database rehearsal details and the separate application completion gate.
