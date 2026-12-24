@@ -61,8 +61,11 @@ class ProductsController < ApplicationController
   end
 
   def destroy
-    @product.destroy
-    redirect_to products_url, notice: "Product was successfully deleted."
+    if @product.destroy
+      redirect_to products_url, notice: "Product was successfully deleted."
+    else
+      redirect_to products_url, alert: @product.errors.full_messages.to_sentence
+    end
   end
 
   def barcode

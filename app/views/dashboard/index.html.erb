@@ -57,9 +57,9 @@
           <% @low_stock_products.each do |product| %>
             <% stock_quantity =
                  if current_user&.location_id && (location_manager? || department_manager? || employee?)
-                   product.stock_levels.find { |level| level.location_id == current_user.location_id }&.current_quantity.to_i
+                   product.stock_levels.find { |level| level.location_id == current_user.location_id }&.available_quantity.to_i
                  else
-                   product.total_stock
+                   product.available_stock
                  end %>
             <tr>
               <td><%= link_to product.name, product_path(product) %></td>

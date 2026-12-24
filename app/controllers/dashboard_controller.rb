@@ -31,13 +31,13 @@ class DashboardController < ApplicationController
     if current_user&.location_id && (location_manager? || department_manager? || employee?)
       products.filter_map do |product|
         stock_level = product.stock_levels.find { |level| level.location_id == current_user.location_id }
-        product if stock_level && stock_level.current_quantity < product.reorder_point
+        product if stock_level && stock_level.available_quantity < product.reorder_point
       end.sort_by do |product|
-        product.stock_levels.find { |level| level.location_id == current_user.location_id }&.current_quantity || 0
+        product.stock_levels.find { |level| level.location_id == current_user.location_id }&.available_quantity || 0
       end.first(5)
     else
-      products.select { |product| product.total_stock < product.reorder_point }
-              .sort_by(&:total_stock)
+      products.select { |product| product.available_stock < product.reorder_point }
+              .sort_by(&:available_stock)
               .first(5)
     end
   end

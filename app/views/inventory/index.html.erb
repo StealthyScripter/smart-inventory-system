@@ -59,13 +59,13 @@
         <tr data-location-id="<%= stock_level.location_id %>" class="stock-row <%= 'user-location' if current_user&.location == stock_level.location %>">
           <td>
             <%= link_to stock_level.product.name, product_path(stock_level.product) %>
-            <% if stock_level.current_quantity < stock_level.product.reorder_point %>
+            <% if stock_level.available_quantity < stock_level.product.reorder_point %>
               <span style="color: #e53e3e; font-size: 0.875rem;">⚠️</span>
             <% end %>
           </td>
           <td><%= location_with_access(stock_level.location) %></td>
           <td>
-            <span class="<%= stock_level.current_quantity < stock_level.product.reorder_point ? 'stock-low' : '' %>">
+            <span class="<%= stock_level.available_quantity < stock_level.product.reorder_point ? 'stock-low' : '' %>">
               <%= stock_level.current_quantity %>
             </span>
           </td>
@@ -106,6 +106,7 @@
       <h3 style="margin-bottom: 1rem;">Adjust Stock Level</h3>
 
       <%= form_with url: inventory_adjust_path, method: :post, id: "adjust-stock-form" do |f| %>
+        <%= f.hidden_field :token, value: SecureRandom.uuid %>
         <%= f.hidden_field :product_id, id: "adjust_product_id" %>
         <%= f.hidden_field :location_id, id: "adjust_location_id" %>
 

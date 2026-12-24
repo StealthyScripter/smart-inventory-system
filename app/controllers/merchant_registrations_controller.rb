@@ -16,6 +16,8 @@ class MerchantRegistrationsController < ApplicationController
       @user.save!
       account = Account.create_with_owner!(creator: @user, name: shop_name, account_type: account_type,
         currency: merchant_params.fetch(:currency, "USD"))
+      Location.create!(account: account, name: "Main")
+      Category.create!(name: "General") unless Category.exists?
       supplier = Supplier.create!(name: shop_name, default_lead_time_days: 7, shop_status: "draft")
       MerchantProfile.create!(account: account, supplier: supplier, display_name: shop_name)
     end

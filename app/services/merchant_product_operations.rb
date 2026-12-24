@@ -68,7 +68,7 @@ class MerchantProductOperations
     duplicate.save!
     product.stock_levels.find_each do |stock_level|
       duplicate.stock_levels.create!(
-        location: stock_level.location,
+        location: stock_level.location, account: duplicate.merchant_account,
         current_quantity: 0,
         reserved_quantity: 0
       )

@@ -1,0 +1,24 @@
+<% content_for :page_title, "Sales" %>
+<%= link_to "Back to inventory", merchant_inventory_path %>
+<div class="table-container">
+  <h2>Record a sale (<%= current_merchant_account.currency %>)</h2>
+  <%= form_with url: merchant_sales_path do |form| %>
+    <%= form.hidden_field :token, value: SecureRandom.uuid %>
+    <%= form.label :product_id, "Product and unit price" %>
+    <%= form.collection_select :product_id, @products, :id, ->(p) { "#{p.name} (#{p.sku}) - #{p.selling_price || 'price missing'}" }, { prompt: true }, required: true, class: "form-select" %>
+    <%= form.label :location_id, "Location" %>
+    <%= form.collection_select :location_id, @locations, :id, :name, {}, required: true, class: "form-select" %>
+    <%= form.label :quantity, "Units sold" %>
+    <%= form.number_field :quantity, min: 1, required: true, class: "form-input" %>
+    <%= form.label :customer_name, "Customer (optional)" %>
+    <%= form.text_field :customer_name, class: "form-input" %>
+    <%= form.submit "Record sale", class: "btn btn-primary" %>
+  <% end %>
+  <h2>Sales history</h2>
+  <% if @sales.empty? %><p>No sales recorded.</p><% end %>
+  <% @sales.each do |sale| %>
+    <p>#<%= sale.id %> · <%= sale.transaction_date %> · <%= sale.product.name %> at <%= sale.location.name %>
+      · <%= sale.customer_name %> · <%= sale.quantity %> × <%= currency(sale.unit_price, current_merchant_account.currency) %>
+      = <%= currency(sale.total_amount, current_merchant_account.currency) %></p>
+  <% end %>
+</div>

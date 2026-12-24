@@ -6,10 +6,17 @@ class StockPosting
     @actor = actor
   end
 
-  def adjust!(location:, quantity:, expected: nil, reason: nil)
+  def adjust!(location:, quantity:, expected: nil, reason: nil, token: nil)
     target = count(quantity)
     product.with_lock do
       level = product.stock_levels.lock.find_or_initialize_by(location: location)
+      if token
+        validate_token!(token)
+        key = "adjust:#{product.id}:#{actor.id}:#{token}"
+        if StockMovement.exists?(operation_key: key)
+          raise Invalid, "Adjustment already submitted. Please refresh."
+        end
+      end
       current = level.current_quantity
       if !expected.nil? && count(expected) != current
         raise Invalid, "The count has changed. Please refresh and check the stock again."
@@ -17,7 +24,7 @@ class StockPosting
 
       note = reason.to_s.strip
       raise Invalid, "Enter a reason for the adjustment." if target != current && note.empty?
-      post!(level, target, movement_type: "adjustment", notes: "#{note}: #{current} to #{target}")
+      post!(level, target, movement_type: "adjustment", operation_key: key, notes: "#{note}: #{current} to #{target}")
     end
   end
 
@@ -57,6 +64,29 @@ class StockPosting
 
       post!(level, target, movement_type: kind, operation_key: key, notes: notes, units_per_pack: size, unit_conversion: pack)
       :posted
+    end
+  end
+
+  def sell!(location:, quantity:, token:, customer:)
+    validate_token!(token)
+    units = count(quantity)
+    raise Invalid, "Enter at least one unit." if units.zero?
+
+    product.with_lock do
+      raise Invalid, "Check the stock location." unless account_id && location.lock!.account_id == account_id
+
+      key = "sale:#{product.id}:#{actor.id}:#{token}"
+      raise Invalid, "Sale already recorded. Check sales history." if StockMovement.exists?(operation_key: key)
+
+      level = product.stock_levels.lock.find_by(location: location, account_id: account_id)
+      raise Invalid, "Insufficient available units." unless level && level.available_quantity >= units
+      price = product.selling_price
+      raise Invalid, "Set a selling price on the product." unless price
+      raise Invalid, "Sale exceeds the amount limit." if price * units >= 100_000_000
+
+      product.sales_transactions.create!(location: location, user: actor, quantity: units, unit_price: price,
+        total_amount: price * units, transaction_date: Time.current, customer_name: customer.to_s.strip.presence)
+      post!(level, level.current_quantity - units, movement_type: "sale", operation_key: key, notes: "Counter sale")
     end
   end
 

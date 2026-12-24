@@ -17,7 +17,7 @@ class InventoryController < ApplicationController
     end
 
     movement = StockPosting.new(product: product, actor: current_user).adjust!(
-      location: location, quantity: params[:quantity], expected: params[:expected_quantity], reason: params[:reason]
+      location: location, quantity: params[:quantity], token: params[:token], expected: params[:expected_quantity], reason: params[:reason]
     )
     redirect_to inventory_path, notice: movement ? "Stock level updated successfully." : "Stock level was already up to date."
   rescue StockPosting::Invalid => error

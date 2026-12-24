@@ -3,6 +3,8 @@
 <div class="table-container">
   <div class="table-header">
     <h3 class="table-title">Inventory</h3>
+    <%= link_to "Sales", merchant_sales_path if current_merchant_account && can_manage_merchant?(:manage_orders) && can_manage_merchant?(:adjust_stock) %>
+    <%= link_to "Locations", locations_path if can_manage_locations? %>
     <%= link_to "Physical counts", merchant_stock_counts_path if @transfer_sites.present? %>
   </div>
   <% if @transfer_sites.present? && @inventory_products.any? %>
@@ -57,6 +59,7 @@
               <%= render "reservations", level: stock_level %>
             <% end %>
             <%= form_with model: stock_level, url: merchant_inventory_item_path(stock_level), method: :patch, local: true, class: "inline-form" do |form| %>
+              <%= form.hidden_field :token, value: SecureRandom.uuid %>
               <%= form.hidden_field :expected_quantity, value: stock_level.current_quantity %>
               <%= form.number_field :current_quantity, min: stock_level.reserved_quantity, required: true, class: "form-input", aria: { label: "New count" }, style: "max-width: 7rem;" %>
               <%= form.text_field :reason, required: true, placeholder: "Reason for adjustment", aria: { label: "Reason for adjustment" }, class: "form-input" %>

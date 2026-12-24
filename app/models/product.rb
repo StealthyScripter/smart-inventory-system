@@ -9,9 +9,9 @@ class Product < ApplicationRecord
   belongs_to :category
   belongs_to :supplier, optional: true
   belongs_to :account, optional: true
+  has_many :stock_movements, dependent: :restrict_with_error
   has_many :stock_levels, dependent: :destroy
   has_many :unit_conversions, dependent: :restrict_with_error
-  has_many :stock_movements, dependent: :destroy
   has_many :purchase_order_items, dependent: :restrict_with_error
   has_many :sales_transactions, dependent: :restrict_with_error
   has_many :demand_forecasts, dependent: :destroy

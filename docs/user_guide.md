@@ -152,3 +152,9 @@ These are shop roles. A shop admin does not become a platform administrator.
 ## When something looks wrong
 
 For a missing page or denied action, check the account, role, shop, assigned location and current item status. For a missing product, clear filters and verify publication and visibility. For a failed save, check the highlighted fields and refresh before repeating a payment, booking or stock change. Send support the path, time, account type, item or order number, expected result and exact error. Omit passwords, payment details and other customers' data.
+
+## Basic Inventory workflow
+
+Register through /merchants/sign_up, choose USD or KES and sign in at /merchants/sign_in. New shops start with a Main location. In Products, create a product with a SKU, category and selling price. In Local Inventory choose Receive or issue stock, select the product and location, and receive whole units. Existing shops without a site can use Locations to add one.
+
+Open Sales from Local Inventory. Select the product and location, enter units sold and optionally the customer's name, then record the sale. Each submission sells one product at the saved price and shows its total in sales history. Check history before retrying. Only members with both stock adjustment and order management rights can record sales. Reserved units are unavailable.
