@@ -1,5 +1,5 @@
 module PatientPortal
-  class AppointmentsController < Workspace::RecordsController
+  class AppointmentsController < RecordsController
     private
 
     def load_definition

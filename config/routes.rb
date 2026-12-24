@@ -13,7 +13,10 @@ Rails.application.routes.draw do
     resources :properties, :tenants, :rent_entries, except: [:show, :destroy]
   end
   namespace :patient_portal, path: "patient", as: :patient do
-    resources :patients, :appointments, except: [:show, :destroy]
+    root "dashboard#index"
+    resources :patients, except: [:destroy]
+    resources :appointments, except: [:show, :destroy]
+    resources :observations, only: [:index, :new, :create]
     resources :consultations, only: [:index, :new, :create]
   end
   get "up" => "rails/health#show", as: :rails_health_check

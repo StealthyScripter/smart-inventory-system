@@ -1,0 +1,45 @@
+<h1>Patient Information Tracking</h1>
+<%= form_with url: patient_observations_path, method: :get do |f| %>
+  <%= f.label :patient_id, "Select patient" %><%= f.select :patient_id, @patients.map { |p| ["#{p.name} (#{p.identifier})", p.id] }, { selected: @patient&.id, include_blank: "Select patient" }, required: true %><%= f.submit "Open patient" %>
+<% end %>
+<% if @patient %>
+  <h2><%= link_to @patient.name, patient_patient_path(@patient) %></h2><p><%= @patient.identifier %> · Dates and times use UTC.</p>
+  <%= link_to "Record observation", new_patient_observation_path(patient_id: @patient.id), class: "btn btn-primary" %>
+  <h2>Latest recorded observations and comparison</h2>
+  <p>Corrected originals are excluded from latest values, comparisons, charts and calculations.</p>
+  <% if @latest.empty? %><p>No observations recorded.</p><% end %>
+  <div class="table-container"><table><thead><tr><th>Measurement</th><th>Current</th><th>Previous</th><th>Change</th><th>Observed at</th></tr></thead><tbody>
+  <% @latest.each do |type,rows| %><% current, previous = rows.first(2) %><tr><td><%= type.humanize %></td><td><%= current.value %> <%= current.unit %></td><td><%= previous ? "#{previous.value} #{previous.unit}" : "Unavailable" %></td><td><%= current.numeric_value && previous&.numeric_value ? (current.numeric_value - previous.numeric_value).round(2).to_s("F") : "Unavailable" %></td><td><%= current.observed_at %></td></tr><% end %>
+  </tbody></table></div>
+  <h2>Calculated values</h2><p>All effective history is used, independent of the filters below. Weight and HbA1c changes compare first and latest observations. BMI uses latest weight and height, which may have different dates. Blood pressure formulas require components with identical observation times. Glucose average combines fasting and random results. These are arithmetic summaries.</p>
+  <dl><% @calculations.each do |label,value| %><dt><%= label %></dt><dd><%= value.nil? ? "Unavailable" : number_with_precision(value, precision: 2, strip_insignificant_zeros: true) %></dd><% end %></dl>
+  <h2>History filters</h2>
+  <%= form_with url: patient_observations_path, method: :get do |f| %>
+    <%= f.hidden_field :patient_id, value: @patient.id %>
+    <%= f.label :measurement_type %><%= f.select :measurement_type, PatientMeasurements.types.map { |t| [t.humanize,t] }, selected: params[:measurement_type], include_blank: "All measurements" %>
+    <%= f.label :from %><%= f.date_field :from, value: params[:from] %><%= f.label :to %><%= f.date_field :to, value: params[:to] %><%= f.submit "Filter" %>
+  <% end %>
+  <%= link_to "Export filtered history (CSV)", patient_observations_path(request.query_parameters.merge(patient_id: @patient.id, format: :csv, page: nil)) %>
+  <h2>Longitudinal trends</h2><p>Up to the latest 100 effective records in the selected period, grouped by measurement and unit. Chart axes show observation time (horizontal) and recorded value (vertical).</p>
+  <% @trend.group_by(&:measurement_type).each do |type,rows| %>
+    <% next unless PatientMeasurements::NUMERIC.key?(type) %>
+    <h3><%= type.humanize %> (<%= rows.first.unit %>)</h3>
+    <% if rows.size < 2 %><p>At least two observations are required for a trend.</p><% else %>
+      <% min,max = rows.map(&:numeric_value).minmax; span = max == min ? 1 : max-min; first_time = rows.first.observed_at.to_f; duration = [rows.last.observed_at.to_f-first_time,1].max %>
+      <% points = rows.map { |r| "#{40+520*(r.observed_at.to_f-first_time)/duration},#{150-120*(r.numeric_value-min)/span}" }.join(" ") %>
+      <svg viewBox="0 0 600 200" role="img" aria-label="<%= type.humanize %> longitudinal trend" style="max-width:650px;width:100%;background:white">
+        <line x1="40" y1="20" x2="40" y2="150" stroke="#687987"/><line x1="40" y1="150" x2="560" y2="150" stroke="#687987"/>
+        <polyline points="<%= points %>" fill="none" stroke="#087e8b" stroke-width="3"/>
+        <text x="42" y="15" font-size="12"><%= max.to_s("F") %></text><text x="42" y="168" font-size="12"><%= min.to_s("F") %></text>
+        <text x="40" y="190" font-size="12"><%= rows.first.observed_at.strftime("%Y-%m-%d %H:%M") %></text><text x="405" y="190" font-size="12"><%= rows.last.observed_at.strftime("%Y-%m-%d %H:%M") %></text>
+      </svg>
+    <% end %>
+  <% end %>
+  <h2>Historical observations and corrections</h2>
+  <% if @history.empty? %><p>No matching records.</p><% end %>
+  <div class="table-container"><table><thead><tr><th>ID / measurement</th><th>Recorded value</th><th>Observed at</th><th>Staff / source</th><th>Notes</th><th>Correction history</th></tr></thead><tbody>
+  <% @history.each do |r| %><tr><td>#<%= r.id %> · <%= r.measurement_type.humanize %></td><td><%= r.value %> <%= r.unit %></td><td><%= r.observed_at %></td><td><%= r.recorder.full_name %> · <%= r.source %><br>Entered <%= r.created_at %></td><td><%= r.notes %></td><td>
+    <% if r.previous_id %>Corrects #<%= r.previous_id %> (<%= r.previous.measurement_type.humanize %>: <%= r.previous.value %> <%= r.previous.unit %>): <%= r.correction_reason %><br><% end %>
+    <% if r.correction %>Superseded by #<%= r.correction.id %><% else %><%= link_to "Correct", new_patient_observation_path(patient_id: @patient.id, previous_id: r.id) %><% end %>
+  </td></tr><% end %></tbody></table></div><%= pagination_controls(@history) %>
+<% else %><p>Select a patient to record or review information.</p><% end %>

@@ -1,5 +1,20 @@
 module PatientPortal
-  class PatientsController < Workspace::RecordsController
+  class PatientsController < RecordsController
+    def index
+      @patients = Patient.where(account: workspace_account).order(:name)
+      if params[:q].present?
+        term = "%#{Patient.sanitize_sql_like(params[:q].strip.downcase)}%"
+        @patients = @patients.where("LOWER(name) LIKE :q OR LOWER(identifier) LIKE :q OR phone LIKE :q", q: term)
+      end
+      @patients = @patients.offset(([params[:page].to_i, 1].max - 1) * 25).limit(25)
+    end
+
+    def show
+      @patient = Patient.where(account: workspace_account).find(params[:id])
+      @appointments = @patient.appointments.order(starts_at: :desc).limit(25)
+      @consultations = @patient.consultations.includes(:author).order(occurred_at: :desc).limit(25)
+    end
+
     private
 
     def load_definition

@@ -31,6 +31,7 @@ class Patient < ApplicationRecord
     end
   end
   validate do
+    errors.add(:date_of_birth, "must be a valid date") if date_of_birth_before_type_cast.present? && date_of_birth.nil?
     errors.add(:date_of_birth, "cannot be in the future") if date_of_birth && date_of_birth > Date.current
   end
 end

@@ -1,0 +1,10 @@
+<h1><%= @patient.name %></h1><p><%= @patient.identifier %></p>
+<p>Birth date: <%= @patient.date_of_birth || "Unavailable" %> · Age: <%= @patient.age || "Unavailable" %> · Phone: <%= @patient.phone.presence || "Unavailable" %></p>
+<%= link_to "Edit patient", edit_patient_patient_path(@patient), class: "btn btn-secondary" %>
+<%= link_to "Patient Information Tracking", patient_observations_path(patient_id: @patient.id), class: "btn btn-primary" %>
+<%= link_to "Schedule appointment", new_patient_appointment_path(patient_id: @patient.id) %> · <%= link_to "Record consultation", new_patient_consultation_path(patient_id: @patient.id) %>
+<h2>Appointments</h2><p>Dates and times use UTC. Showing latest 25 entries.</p>
+<% if @appointments.empty? %><p>No appointments.</p><% end %>
+<% @appointments.each do |r| %><p><%= r.starts_at %> · <%= r.practitioner %> · <%= r.status %> · <%= link_to "Manage", edit_patient_appointment_path(r) %></p><% end %>
+<h2>Clinical encounters</h2><% if @consultations.empty? %><p>No encounters.</p><% end %>
+<% @consultations.each do |r| %><article class="clinic-card"><p><%= r.occurred_at %> · <%= r.author.full_name %></p><%= simple_format r.notes %></article><% end %>

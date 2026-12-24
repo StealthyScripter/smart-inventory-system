@@ -1,0 +1,6 @@
+<h1>Patients</h1><%= link_to "Register patient", new_patient_patient_path, class: "btn btn-primary" %>
+<%= form_with url: patient_patients_path, method: :get do |f| %><%= f.label :q, "Search by name, identifier or phone" %><%= f.search_field :q, value: params[:q] %><%= f.submit "Search" %><% end %>
+<% if @patients.empty? %><p>No matching patients.</p><% end %>
+<div class="table-container"><table><thead><tr><th>Identifier</th><th>Name</th><th>Birth date</th><th>Phone</th><th>Actions</th></tr></thead><tbody>
+<% @patients.each do |patient| %><tr><td><%= patient.identifier %></td><td><%= link_to patient.name, patient_patient_path(patient) %></td><td><%= patient.date_of_birth || "Unavailable" %></td><td><%= patient.phone.presence || "Unavailable" %></td><td><%= link_to "Edit", edit_patient_patient_path(patient) %> · <%= link_to "Track information", patient_observations_path(patient_id: patient.id) %></td></tr><% end %>
+</tbody></table></div><%= pagination_controls(@patients) %>

@@ -17,6 +17,20 @@ RSpec.describe "Patient tracking", type: :model do
     expect(Patient.new(account: account, name: "Unknown age").age).to be_nil
   end
 
+  it "rejects a supplied invalid birth date instead of silently treating it as unknown" do
+    record = Patient.new(account: account, name: "Fictional invalid birth date", date_of_birth: "not-a-date")
+    expect(record).not_to be_valid
+    expect(record.errors[:date_of_birth]).not_to be_empty
+  end
+
+  it "can correct an erroneous measurement type while retaining the original" do
+    original = record("weight", "80")
+    correction = record("height", "180", previous: original, correction_reason: "Wrong measurement selected")
+    expect(patient.patient_observations.current).to contain_exactly(correction)
+    expect(original.reload.measurement_type).to eq("weight")
+    expect(PatientSummary.new(patient).calculations["BMI (kg/m²)"]).to be_nil
+  end
+
   it "rejects malformed, missing, nonfinite and out-of-range observations" do
     %w[abc NaN Infinity -1 101].each do |value|
       expect { record("oxygen_saturation", value) }.to raise_error(ActiveRecord::RecordInvalid)

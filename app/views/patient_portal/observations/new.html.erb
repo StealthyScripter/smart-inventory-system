@@ -1,0 +1,18 @@
+<h1><%= @observation.previous_id ? "Correct observation" : "Record observation" %></h1>
+<p><%= @patient.name %> · <%= @patient.identifier %></p><p>Dates and times use UTC. Enter the stated storage unit; units are not converted.</p>
+<% @observation.errors.full_messages.each do |message| %><p role="alert"><%= message %></p><% end %>
+<% if @observation.previous %><p>Original #<%= @observation.previous_id %>: <%= @observation.previous.value %> <%= @observation.previous.unit %>. The original and correction history will be preserved.</p><% end %>
+<%= form_with model: @observation, url: patient_observations_path(patient_id: @patient.id) do |f| %>
+  <%= f.hidden_field :previous_id %>
+  <%= f.label :measurement_type %>
+  <%= f.select :measurement_type, PatientMeasurements.types.map { |t| ["#{t.humanize} (#{PatientMeasurements.unit(t)})", t] }, {}, required: true %>
+  <%= f.label :value %><%= f.text_field :value, required: true, maxlength: 2000 %>
+  <%= f.label :unit %><%= f.select :unit, PatientMeasurements.types.map { |t| PatientMeasurements.unit(t) }.uniq, { include_blank: "Select matching unit" }, required: true %>
+  <%= f.label :observed_at, "Observation date and time (UTC)" %><%= f.datetime_local_field :observed_at, required: true %>
+  <%= f.label :source, "Source (clinic, laboratory, patient report, etc.)" %><%= f.text_field :source, required: true, maxlength: 200 %>
+  <%= f.label :notes %><%= f.text_area :notes %>
+  <% if @observation.previous_id %><%= f.label :correction_reason %><%= f.text_area :correction_reason, required: true %><% end %>
+  <p>Recorded by: <%= current_user.full_name %></p>
+  <%= f.submit "Save observation", class: "btn btn-primary" %>
+  <%= link_to "Cancel", patient_observations_path(patient_id: @patient.id) %>
+<% end %>

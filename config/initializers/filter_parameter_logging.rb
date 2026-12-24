@@ -9,3 +9,5 @@ Rails.application.config.filter_parameters += [
 
 # Keep clinical and tenancy form contents out of request parameter logs.
 Rails.application.config.filter_parameters += [:patient, :appointment, :consultation, :tenant]
+
+Rails.application.config.filter_parameters += [:patient_observation, :patient_id, :q]

@@ -96,3 +96,19 @@ Use independent local installations from the developer manual and synthetic data
 5. Try a second account and a viewer. Verify private patient, consultation, tenancy and rent records are inaccessible, including direct edit URLs. Confirm denied writes leave records unchanged. Check labels, keyboard traversal, validation messages and navigation at a narrow viewport.
 
 Verification on 24 December 2026: headless Chrome at 390px completed independent signup, Inventory product creation with generated SKU, five received/two sold, Property property/tenant creation with 500 due/200 paid and 300 balance, and Patient registration/appointment/consultation. Screenshots were inspected locally. Full keyboard traversal, two-tab browser conflicts, live DNS/TLS and production deployment were not exercised; request specs separately cover stale forms and denied access.
+
+
+## Smart Patient initial MVP walkthrough
+
+Use an isolated clinic database and entirely fictional people. Browser checks are separate from request specs.
+
+1. Open `/apps/patient`, then `/patient/sign_in`. Sign in as an active clinic owner/admin/manager. Open the clinic dashboard and confirm organization identity and sidebar links.
+2. Register a fictional patient with a birth date. Copy the generated identifier, search for it and open the profile. Try the same name/birth date again and confirm the duplicate error. Open two edit forms, save one and verify the stale second form cannot overwrite it.
+3. From the profile schedule an appointment and record a consultation. Confirm patient preselection, practitioner, time and authored notes. Reschedule/cancel the appointment. Check that the profile retrieves both histories.
+4. Record height 200 cm, weight 100 kg on an earlier date and weight 90 kg later. Confirm BMI 22.5, weight change −10 kg and percentage −10%. Record systolic 120 and diastolic 75 mmHg with exactly matching observation times; expect mean arterial pressure 90 and pulse pressure 45 mmHg. Missing components must display Unavailable. Use past times in UTC.
+5. Record HbA1c 7% then 6.5%, fasting glucose 100 mg/dL and random glucose 140 mg/dL. Expect HbA1c change −0.5 percentage points and mean glucose 120 mg/dL. Record a lifestyle report. Try `NaN`, an incompatible unit, blank source and a future observation; verify errors and no saved row.
+6. Correct the later weight with a reason. Check the previous value remains in history with staff/time/reason and is excluded from latest values/calculations. Correct the correction and confirm a complete linked chain. Verify date/type filters, trend axis labels, comparisons and CSV history (including originals and correction references).
+7. At desktop and 390px mobile widths, navigate using the keyboard, inspect labels/errors/empty states and scroll wide history tables. Sign out and back in. Restart the Rails server with the same database; retrieve the patient, appointment, encounter and observations again.
+8. Test a viewer, an inactive membership and a second organization. Direct profile/history/export requests and submitted foreign patient/correction identifiers must not disclose or change records. Signed-out requests must lead to patient sign-in.
+
+Actual browser and automated outcomes are maintained in [the patient completion register](patient_mvp_register.md). A successful walkthrough does not establish clinical validation or prototype visual fidelity.

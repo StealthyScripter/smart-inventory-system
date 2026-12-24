@@ -101,7 +101,7 @@ RSpec.describe "Basic Property and Patient workspaces", type: :request do
     expect(Property.count).to eq(0)
     delete logout_path
     get patient_consultations_path
-    expect(response).to redirect_to(login_path)
+    expect(response).to redirect_to("/patient/sign_in")
   end
 
   it "renders all new and edit forms with scoped selectors and validates required fields" do

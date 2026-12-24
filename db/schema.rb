@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_010000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_020000) do
   create_table "account_memberships", force: :cascade do |t|
     t.integer "account_id", null: false
     t.boolean "active", default: true, null: false
@@ -334,15 +334,38 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_010000) do
     t.index ["user_id"], name: "index_orders_on_user_id"
   end
 
+  create_table "patient_observations", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.text "correction_reason"
+    t.datetime "created_at", null: false
+    t.string "measurement_type", null: false
+    t.text "notes"
+    t.datetime "observed_at", null: false
+    t.integer "patient_id", null: false
+    t.integer "previous_id"
+    t.integer "recorder_id", null: false
+    t.string "source", null: false
+    t.string "unit", null: false
+    t.datetime "updated_at", null: false
+    t.string "value", null: false
+    t.index ["account_id"], name: "index_patient_observations_on_account_id"
+    t.index ["patient_id", "measurement_type", "observed_at"], name: "index_patient_measurement_history"
+    t.index ["patient_id"], name: "index_patient_observations_on_patient_id"
+    t.index ["previous_id"], name: "index_patient_observations_on_previous_id", unique: true
+    t.index ["recorder_id"], name: "index_patient_observations_on_recorder_id"
+  end
+
   create_table "patients", force: :cascade do |t|
     t.integer "account_id", null: false
     t.datetime "created_at", null: false
     t.date "date_of_birth"
+    t.string "identifier", null: false
     t.integer "lock_version", default: 0, null: false
     t.string "name", null: false
     t.string "phone"
     t.datetime "updated_at", null: false
     t.index ["account_id"], name: "index_patients_on_account_id"
+    t.index ["identifier"], name: "index_patients_on_identifier", unique: true
   end
 
   create_table "payments", force: :cascade do |t|
@@ -795,6 +818,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_010000) do
   add_foreign_key "order_items", "suppliers"
   add_foreign_key "orders", "accounts", column: "customer_account_id"
   add_foreign_key "orders", "users"
+  add_foreign_key "patient_observations", "accounts"
+  add_foreign_key "patient_observations", "patient_observations", column: "previous_id"
+  add_foreign_key "patient_observations", "patients"
+  add_foreign_key "patient_observations", "users", column: "recorder_id"
   add_foreign_key "patients", "accounts"
   add_foreign_key "payments", "orders"
   add_foreign_key "products", "accounts"

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Smart Patient</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <%= csrf_meta_tags %><%= csp_meta_tag %>
+  <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+  <%= javascript_importmap_tags %>
+  <%= render "layouts/styles" %>
+  <style>
+    .clinic-shell {display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh;background:#f5f8fb;color:#183047}
+    .clinic-sidebar {padding:24px 16px;background:#fff;border-right:1px solid #dde5ed}
+    .clinic-sidebar a {display:block;padding:10px 8px;border-radius:6px;margin:6px 0;color:#176b77}
+    .clinic-content {padding:24px;min-width:0}.clinic-content table {width:100%}.clinic-content th,.clinic-content td {padding:10px;text-align:left;border-bottom:1px solid #dde5ed}
+    .clinic-content label {display:block;margin-top:12px}.clinic-content input,.clinic-content select,.clinic-content textarea {max-width:100%}
+    .clinic-content .table-container {overflow-x:auto}.clinic-card {background:white;padding:16px;border:1px solid #dde5ed;border-radius:8px;margin:16px 0}
+    @media(max-width:700px){.clinic-shell{grid-template-columns:1fr}.clinic-sidebar{border-right:0;border-bottom:1px solid #dde5ed}.clinic-sidebar nav{display:flex;flex-wrap:wrap;gap:6px}.clinic-content{padding:14px}}
+  </style>
+</head>
+<body><div class="clinic-shell">
+  <aside class="clinic-sidebar"><h2>Smart Patient</h2><p><%= workspace_account.name %></p>
+    <nav aria-label="Clinic navigation">
+      <%= link_to "Clinic dashboard", patient_root_path %>
+      <%= link_to "Patients", patient_patients_path %>
+      <%= link_to "Appointments", patient_appointments_path %>
+      <%= link_to "Clinical encounters", patient_consultations_path %>
+      <%= link_to "Patient Information Tracking", patient_observations_path %>
+      <%= link_to "Choose organization", merchant_accounts_path %>
+      <%= button_to "Sign out", logout_path, method: :delete %>
+    </nav>
+  </aside>
+  <main class="clinic-content" id="main-content">
+    <% flash.each do |kind,message| %><p role="status" class="alert"><%= message %></p><% end %>
+    <%= yield %>
+  </main>
+</div></body></html>

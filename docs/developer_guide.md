@@ -192,3 +192,38 @@ The new tables are additive and reference accounts. Tenant property changes are 
 Verification: `RAILS_ENV=test bundle exec rspec spec/requests/basic_suite_spec.rb spec/requests/basic_sales_spec.rb`; use the full suite and Zeitwerk check as usual. Use a separate empty PostgreSQL test database for adapter and concurrency checks as described above. Do not run test schema loading against a development database.
 
 Baseline verification on 24 December 2026: full SQLite suite 413 examples passed; full isolated PostgreSQL 17 suite 414 examples passed (including the PostgreSQL-only concurrency case). Zeitwerk, 304-file RuboCop, importmap audit and Brakeman passed with zero active warnings and one pre-existing suppression. Independent processes on local ports 3100/3101/3102 returned HTTP 200 at their product roots; headless Chrome completed the core workflows at 390px. Browser checks exposed a required SKU field despite server-side generation and overlapping navigation/sale controls; the form now permits generated SKUs and uses existing form grouping. Production DNS/TLS, deployment and complete keyboard testing were not performed.
+
+
+## Smart Patient initial MVP implementation
+
+The patient domain consists of `Patient`, `Appointment`, immutable `Consultation`, `PatientObservation`, the `PatientMeasurements` catalog and `PatientSummary`. `PatientPortal::BaseController` and `PatientPortal::RecordsController` reuse workspace organization membership checks and session authentication. Clinical access requires an active owner/admin/manager membership on the selected active merchant-backed account; platform roles alone do not grant access. Every controller record lookup is scoped to the selected organization. Submitted staff and account identifiers are not accepted. Patient pages return `Cache-Control: no-store`; clinical request parameters and patient search input are filtered from request logs. Do not enable SQL debug logging on a live clinic installation.
+
+Routes: `/apps/patient` (landing), `/patient/sign_in`, `/patient` (dashboard), `/patient/patients`, `/patient/appointments`, `/patient/consultations`, `/patient/observations`. Profiles use `/patient/patients/:id`; tracking accepts an organization-scoped `patient_id`. CSV exports use the tracking path with `.csv` and retain the same authorization and date/type filters. Patient/appointment changes write `AuditLog` records inside the save transaction. Consultation records and observation correction chains retain authorship and timestamps.
+
+Migration `20261224020000` backfills existing patient identifiers as `PAT-<database id>` and creates a unique index; new identifiers use UUIDs. It adds the append-only observations table, foreign keys and a unique nullable `previous_id` index that prevents competing corrections. Updates/deletes of persisted observations are rejected by the model. Direct SQL or callback-bypassing methods can bypass application immutability and must not be used to edit clinical history. Patient demographic and appointment forms retain optimistic locking. Likely patient duplicates are checked by normalized name plus known birth date, or phone when birth date is absent; this is not a complete patient identity matching system.
+
+`PatientMeasurements` owns storage units and broad numeric input bounds; there is no implicit unit conversion. Text reports use the unit `reported`. `PatientSummary` uses effective observations ordered by observation time and ID, excludes superseded rows and never substitutes zero for absent inputs. Blood pressure component pairing uses identical observation timestamps. Chart filtering affects history/charts/export only. CSV uses Ruby's bundled `csv` gem, explicitly declared for Ruby 3.4. Add any master-prompt measurements only after the missing attachment is supplied; do not invent clinical scoring rules.
+
+Run locally without touching Inventory or Property databases:
+
+```sh
+bundle check
+ruby bin/suite patient db:migrate
+ruby bin/suite patient
+# http://127.0.0.1:3002/apps/patient and /patient/sign_in
+```
+
+For a future patient subdomain, deploy this Rails source with `APP_PRODUCT=patient`, its own `DATABASE_URL`, `SECRET_KEY_BASE`, persistent storage and configured HTTPS hostname. The existing product configuration sets a separate host-only patient session cookie and a patient landing root; no wildcard shared cookie or cross-product patient data access is required. Run migrations on that installation before starting the server. Do not seed over an existing clinic database. Restarting the application retains database-backed records; the database/storage must persist across container replacement as well.
+
+Verification commands (dedicated test shell, no development/production `DATABASE_URL` overrides):
+
+```sh
+export RAILS_ENV=test
+unset DATABASE_URL
+bundle exec rails db:migrate
+bundle exec rspec spec/models/patient_tracking_spec.rb spec/requests/patient_tracking_spec.rb spec/requests/basic_suite_spec.rb
+bundle exec rspec
+ruby bin/rails zeitwerk:check
+```
+
+Use a new, explicitly named test database for PostgreSQL. The [completion register](patient_mvp_register.md) records actual checks and limitations. The approved prototype currently requires sign-in through access unavailable to this task; visual fidelity against it remains unverified.

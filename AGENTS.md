@@ -27,3 +27,12 @@ This Rails repository serves public marketplace pages, customers, merchants, bac
 - Run related specs and `bundle exec rspec`. Check `ruby bin/rails zeitwerk:check` for loading changes. See [.github/workflows/ci.yml](.github/workflows/ci.yml) for lint, security and importmap checks. For UI changes use the [walkthroughs](docs/manual_test_scripts.md). Distinguish browser observations from request tests.
 - Update the matching manual when changing routes, permissions, setup, labels or transitions. For documentation edits check links and commands against source. Run `git diff --check` and review untracked files too.
 - Summarize changed behavior, files, commands, actual results, skipped checks and remaining risks. Flag a newly observed defect separately when fixing it would exceed the request.
+
+
+## Smart Patient domain
+
+Keep clinical changes within patient models, `PatientPortal`, `PatientMeasurements` and `PatientSummary`. Reuse organization authentication without widening clinical access beyond active owner/admin/manager memberships. Scope all patient/profile/observation/export and correction lookups to the active organization. Preserve the separate patient landing/login paths and patient deployment configuration.
+
+Observations and consultations are historical records: never replace or delete saved values. Corrections append a linked observation, require a reason, preserve staff/source/time and cannot branch from an already superseded row. Use the measurement catalog's standardized units; do not add diagnoses, recommendations or risk scores. Missing calculations remain unavailable. Blood pressure formulas require timestamp-matched components. Demographic and appointment changes must preserve audit history and optimistic locking.
+
+Run `spec/models/patient_tracking_spec.rb`, `spec/requests/patient_tracking_spec.rb` and `spec/requests/basic_suite_spec.rb` plus the full suite. Follow the Smart Patient section of [manual walkthroughs](docs/manual_test_scripts.md) and update [the completion register](docs/patient_mvp_register.md). Use fictional data and a dedicated test database; never commit patient exports or database files.

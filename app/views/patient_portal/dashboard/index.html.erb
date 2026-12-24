@@ -1,0 +1,7 @@
+<h1>Clinic dashboard</h1>
+<div class="clinic-card"><p><%= @patient_count %> registered patients · <%= @consultation_count %> clinical encounters</p>
+<%= link_to "Register patient", new_patient_patient_path, class: "btn btn-primary" %>
+<%= link_to "Schedule appointment", new_patient_appointment_path, class: "btn btn-secondary" %></div>
+<h2>Upcoming appointments</h2><p>Dates and times use UTC.</p>
+<% if @appointments.empty? %><p>No scheduled appointments.</p><% end %>
+<% @appointments.each do |appointment| %><p><%= appointment.starts_at %> · <%= link_to appointment.patient.name, patient_patient_path(appointment.patient) %> · <%= appointment.practitioner %> · <%= link_to "Manage", edit_patient_appointment_path(appointment) %></p><% end %>

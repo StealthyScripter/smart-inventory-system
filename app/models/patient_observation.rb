@@ -39,8 +39,8 @@ class PatientObservation < ApplicationRecord
     return unless previous
 
     errors.add(:correction_reason, "is required") if correction_reason.blank?
-    unless previous.patient_id == patient_id && previous.account_id == account_id && previous.measurement_type == measurement_type
-      errors.add(:previous, "must be the same patient's measurement type")
+    unless previous.patient_id == patient_id && previous.account_id == account_id
+      errors.add(:previous, "must belong to the same patient and organization")
     end
     errors.add(:previous, "already has a correction") if previous.correction
   end
