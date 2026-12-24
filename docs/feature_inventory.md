@@ -33,3 +33,10 @@ Use these references for current work. The [documentation archive](archive/) con
 ## Maintain this audit
 
 When changing a capability, check both its route and reachable form, action guards, affected database records and regression spec. Update the applicable user steps, developer explanation and walkthrough together. Record verification limits separately from product limitations.
+
+
+## Smart Patient initial MVP — 24 December 2026
+
+The [patient completion register](patient_mvp_register.md) records the patient-specific release beyond the earlier ten-module baseline: clinic dashboard and sidebar, searchable patient profiles with stable identifiers and duplicate checks, appointments, authored encounters, historical vital/laboratory/lifestyle observations, correction chains, date/type filters, simple trends, comparisons, CSV exports and labelled arithmetic calculations. Active organization owner/admin/manager memberships are required; patient lookups and exports are organization scoped. Demographic and appointment edits retain audit records.
+
+Verification passed 428 SQLite examples, 429 PostgreSQL examples, Rails eager loading, full lint and security checks. Local browser checks used fictional records at mobile and desktop widths and confirmed persistence across server restart. A clean committed-source checkout passed all 428 SQLite examples. Prototype visual comparison and the unattached master prompt's additional lab list remain unverified. The register separately documents the pre-existing PostgreSQL migration-order defect and the successful baseline-schema/new-migration verification path. Advanced clinical features remain deferred.

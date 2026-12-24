@@ -9,7 +9,7 @@ Scope: dashboard, patients, appointments, encounters and longitudinal informatio
 | Inspect architecture and reuse authentication/organization access | Complete; active owner/admin/manager membership required, organization-scoped lookups |
 | Historical measurements and calculations (`c82aefb`) | Complete; stable patient identifiers, duplicate detection, catalog units, attributed observations, immutable correction chains and arithmetic summaries |
 | Preserve existing suite prerequisites (`21dcac0`) | Complete; existing baseline committed unchanged with explicit user approval |
-| Patient workflows | Complete; clinic dashboard/sidebar, searchable patients/profiles, scheduling, authored encounters, tracking entry/latest/history/filters/charts/comparison/CSV, demographic and appointment audit history |
+| Patient workflows (`8546126`) | Complete; clinic dashboard/sidebar, searchable patients/profiles, scheduling, authored encounters, tracking entry/latest/history/filters/charts/comparison/CSV, demographic and appointment audit history |
 | Documentation and checks | Manuals, coding instructions and browser walkthrough updated; results below |
 
 ## Actual verification — 24 December 2026
@@ -29,7 +29,7 @@ Scope: dashboard, patients, appointments, encounters and longitudinal informatio
 | Restart persistence browser check | Same database retained patient, appointment, consultation, observations, correction history and chart after server restart |
 | Access and integrity requests | Foreign organization/profile/history/export/correction denied; viewer/inactive membership/inactive organization denied; denied writes leave saved state intact; staff attribution ignores forged IDs |
 | Documentation links / `git diff --check` | Passed |
-| Clean committed-source checkout | Pending final release check |
+| Clean committed-source checkout (`8546126`) | Fresh SQLite schema loaded, **428 examples, 0 failures**, eager loading passed; no untracked source dependencies |
 
 All demonstration/test records are fictional. Browser databases, screenshots, logs and generated dependencies are excluded from commits.
 

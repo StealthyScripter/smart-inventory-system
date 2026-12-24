@@ -20,3 +20,8 @@ The [existing traceability matrix](mvp_traceability.csv) retains all 187 source 
 The current baseline deliberately uses whole inventory units, one product per manual sale, directly entered monthly rent totals, a free-text practitioner and simple consultation notes. Automated billing, leases and units, appointment conflict policies, clinical coding, prescriptions, advanced reports and offline synchronization remain backlog work. The original AC scenarios continue to describe that later work rather than blocking the ten-module baseline.
 
 The company SaaS page, three product landing pages, separate login paths and independent subdomain deployments remain part of delivery. Deploy the same source independently with separate databases, secrets and storage; do not link transactions across applications. See [developer setup](developer_guide.md#run-the-three-basic-applications) and [user workflows](user_guide.md#basic-property-and-patient-workflows). No new audit or multi-phase approval process is required for routine implementation.
+
+
+## Patient-specific initial MVP extension
+
+The subsequent Smart Patient instruction expands the patient baseline to include a clinic dashboard, individual patient profiles and historical patient information tracking with corrections, simple trends, CSV history and basic arithmetic calculations. It does not expand Inventory or Property scope or activate the broader clinical feature matrix. See the [patient completion register](patient_mvp_register.md), [patient user workflows](user_guide.md#smart-patient-initial-mvp) and [implementation notes](developer_guide.md#smart-patient-initial-mvp-implementation) for delivered behavior, tests and remaining verification limits.
