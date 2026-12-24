@@ -1,0 +1,9 @@
+<h1>Business settings</h1>
+<% @account.errors.full_messages.each do |message| %><p role="alert"><%= message %></p><% end %>
+<%= form_with model: @account, url: business_path, local: true do |form| %>
+  <%= form.label :name, "Business name" %>
+  <%= form.text_field :name, required: true, class: "form-input" %>
+  <p>Currency: <%= @account.currency %></p>
+  <%= form.submit "Save", class: "btn btn-primary" %>
+<% end %>
+<%= link_to "Workspace", suite_product == "property" ? property_properties_path : suite_product == "patient" ? patient_patients_path : merchant_root_path %>

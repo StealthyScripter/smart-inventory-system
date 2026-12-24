@@ -1,0 +1,13 @@
+#!/usr/bin/env ruby
+# Run independent local installations from the same working source.
+require "fileutils"
+product = ARGV.shift
+abort "Usage: bin/suite inventory|property|patient|company [rails arguments]" unless %w[inventory property patient company].include?(product)
+ENV["APP_PRODUCT"] = product
+ENV["RAILS_ENV"] ||= "development"
+if ENV["RAILS_ENV"] == "development"
+  FileUtils.mkdir_p(File.expand_path("../storage", __dir__))
+  ENV["DATABASE_URL"] ||= "sqlite3:#{File.expand_path("../storage/#{product}_development.sqlite3", __dir__)}"
+end
+args = ARGV.empty? ? ["server", "-b", "127.0.0.1", "-p", { "inventory" => "3000", "property" => "3001", "patient" => "3002", "company" => "3003" }.fetch(product), "--pid", "tmp/pids/#{product}.pid"] : ARGV
+exec Gem.ruby, File.expand_path("rails", __dir__), *args

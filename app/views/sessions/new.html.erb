@@ -2,7 +2,7 @@
 
 <div class="table-container" style="max-width: 500px; margin: 2rem auto;">
   <div class="table-header">
-    <h1 class="table-title">Sign in to your account</h1>
+    <h1 class="table-title">Sign in to <%= suite_product ? "Smart #{suite_product.titleize}" : "your account" %></h1>
 
   </div>
 
@@ -26,7 +26,7 @@
 
       <div style="margin-top: 1rem; text-align: center;">
         <p style="color: var(--muted-text);">Don't have an account?
-          <%= link_to "Sign up", @login_context == "merchant" ? merchants_sign_up_path : (@login_context == "customer" ? customers_sign_up_path : signup_path) %>
+          <%= link_to "Sign up", suite_product ? "/#{suite_product}/sign_up" : @login_context == "merchant" ? merchants_sign_up_path : (@login_context == "customer" ? customers_sign_up_path : signup_path) %>
         </p>
       </div>
     <% end %>

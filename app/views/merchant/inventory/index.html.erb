@@ -3,6 +3,7 @@
 <div class="table-container">
   <div class="table-header">
     <h3 class="table-title">Inventory</h3>
+    <%= link_to "Business settings", edit_business_path if current_merchant_account && can_manage_merchant?(:manage_account_settings) %>
     <%= link_to "Sales", merchant_sales_path if current_merchant_account && can_manage_merchant?(:manage_orders) && can_manage_merchant?(:adjust_stock) %>
     <%= link_to "Locations", locations_path if can_manage_locations? %>
     <%= link_to "Physical counts", merchant_stock_counts_path if @transfer_sites.present? %>

@@ -1,0 +1,9 @@
+<nav style="display: flex; flex-wrap: wrap; gap: 0.5rem" aria-label="Application modules">
+  <% workspace_modules.each do |label, path| %>
+    <%= link_to label, path, class: "btn btn-secondary" %>
+  <% end %>
+  <%= link_to "Choose business", merchant_accounts_path, class: "btn btn-secondary" %>
+  <%= link_to "Business settings", edit_business_path, class: "btn btn-secondary" %>
+  <%= button_to "Log out", logout_path, method: :delete, class: "btn btn-secondary" %>
+</nav>
+<p><%= workspace_account.name %> · <%= workspace_account.currency %></p>

@@ -11,7 +11,7 @@ module Merchant
       return head :forbidden unless membership
 
       session[:merchant_account_id] = membership.account_id
-      redirect_to merchant_root_path, status: :see_other
+      redirect_to(suite_product ? suite_workspace_path(suite_product) : merchant_root_path, status: :see_other)
     end
   end
 end

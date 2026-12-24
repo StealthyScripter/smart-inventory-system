@@ -84,3 +84,15 @@ bundle exec rspec spec/requests/payments_spec.rb spec/requests/cart_and_checkout
 bundle exec rspec spec/requests/merchant_access_control_spec.rb spec/requests/admin_moderation_spec.rb
 bundle exec rspec spec/requests/service_bookings_spec.rb spec/requests/notifications_spec.rb
 ```
+
+## Ten-module baseline walkthrough
+
+Use independent local installations from the developer manual and synthetic data. These steps are browser checks, distinct from the request regression suite in `basic_suite_spec.rb` and `basic_sales_spec.rb`.
+
+1. Open each app's root and product-specific sign-in page. Register an owner, log out, log back in and check the correct workspace. Check the company page links. Confirm accounts do not carry across independent apps.
+2. Inventory: create a product, receive five units, sell two and verify three remain. Retry the original sale submission and confirm no extra deduction. Attempt to sell four and verify rejection. Recheck existing count, transfer and movement screens.
+3. Property: create a property and tenant, then enter 500 due/200 paid for a month. Check 300 remaining, edit paid to 500 and check zero. Try the same month again and reject 501 paid. Open the same rent form in two tabs; after saving one, submitting the older form must show a conflict and preserve the newer value.
+4. Patient: create a synthetic patient, schedule an appointment, reschedule, then cancel it. Save a consultation and confirm patient, author, timestamp and notes. Verify there are no consultation edit/delete controls.
+5. Try a second account and a viewer. Verify private patient, consultation, tenancy and rent records are inaccessible, including direct edit URLs. Confirm denied writes leave records unchanged. Check labels, keyboard traversal, validation messages and navigation at a narrow viewport.
+
+Verification on 24 December 2026: headless Chrome at 390px completed independent signup, Inventory product creation with generated SKU, five received/two sold, Property property/tenant creation with 500 due/200 paid and 300 balance, and Patient registration/appointment/consultation. Screenshots were inspected locally. Full keyboard traversal, two-tab browser conflicts, live DNS/TLS and production deployment were not exercised; request specs separately cover stale forms and denied access.

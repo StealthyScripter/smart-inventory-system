@@ -12,9 +12,9 @@ A Rails marketplace with inventory management. Customers discover goods and serv
 | [Feature and documentation audit](docs/feature_inventory.md) | What works, known gaps and older documents |
 | [Demo logins](docs/demo_user_matrix.md) and [walkthroughs](docs/manual_test_scripts.md) | Local practice and regression checks |
 
-## Proposed Smart Business Suite MVP
+## Smart Business Suite baseline
 
-The [delivery plan](docs/suite_mvp_plan.md) and [feature register](docs/mvp_traceability.csv) describe future work, starting with the Inventory pilot. See the manuals above for features available today.
+The immediate release is [ten basic functional modules](docs/suite_mvp_plan.md) across Smart Inventory, Smart Property and Smart Patient. The [traceability matrix](docs/mvp_traceability.csv) retains the original requirements and defers advanced work to the post-MVP backlog. See [running the three applications](docs/developer_guide.md#run-the-three-basic-applications) and the user manual for the working baseline.
 
 ## Run locally
 

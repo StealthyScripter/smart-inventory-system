@@ -6,3 +6,6 @@
 Rails.application.config.filter_parameters += [
   :passw, :email, :secret, :token, :_key, :crypt, :salt, :certificate, :otp, :ssn, :cvv, :cvc
 ]
+
+# Keep clinical and tenancy form contents out of request parameter logs.
+Rails.application.config.filter_parameters += [:patient, :appointment, :consultation, :tenant]

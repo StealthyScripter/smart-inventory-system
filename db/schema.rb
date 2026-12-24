@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_050000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_010000) do
   create_table "account_memberships", force: :cascade do |t|
     t.integer "account_id", null: false
     t.boolean "active", default: true, null: false
@@ -67,6 +67,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_050000) do
     t.index ["blob_id"], name: "index_active_storage_variant_records_on_blob_id"
   end
 
+  create_table "appointments", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.datetime "created_at", null: false
+    t.integer "lock_version", default: 0, null: false
+    t.integer "patient_id", null: false
+    t.string "practitioner", null: false
+    t.datetime "starts_at", null: false
+    t.string "status", default: "scheduled", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_appointments_on_account_id"
+    t.index ["patient_id"], name: "index_appointments_on_patient_id"
+  end
+
   create_table "audit_logs", force: :cascade do |t|
     t.string "action", null: false
     t.integer "actor_id"
@@ -120,6 +133,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_050000) do
     t.text "description"
     t.string "name", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "consultations", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.integer "author_id", null: false
+    t.datetime "created_at", null: false
+    t.text "notes", null: false
+    t.datetime "occurred_at", null: false
+    t.integer "patient_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_consultations_on_account_id"
+    t.index ["author_id"], name: "index_consultations_on_author_id"
+    t.index ["patient_id"], name: "index_consultations_on_patient_id"
   end
 
   create_table "conversations", force: :cascade do |t|
@@ -308,6 +334,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_050000) do
     t.index ["user_id"], name: "index_orders_on_user_id"
   end
 
+  create_table "patients", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.datetime "created_at", null: false
+    t.date "date_of_birth"
+    t.integer "lock_version", default: 0, null: false
+    t.string "name", null: false
+    t.string "phone"
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_patients_on_account_id"
+  end
+
   create_table "payments", force: :cascade do |t|
     t.decimal "amount", precision: 10, scale: 2, null: false
     t.datetime "created_at", null: false
@@ -352,6 +389,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_050000) do
     t.index ["supplier_id"], name: "index_products_on_supplier_id"
   end
 
+  create_table "properties", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.string "address"
+    t.datetime "created_at", null: false
+    t.integer "lock_version", default: 0, null: false
+    t.string "name", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_properties_on_account_id"
+  end
+
   create_table "purchase_order_items", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.integer "product_id", null: false
@@ -377,6 +424,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_050000) do
     t.index ["order_number"], name: "index_purchase_orders_on_order_number", unique: true
     t.index ["supplier_id"], name: "index_purchase_orders_on_supplier_id"
     t.index ["user_id"], name: "index_purchase_orders_on_user_id"
+  end
+
+  create_table "rent_entries", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.decimal "amount_due", precision: 12, scale: 2, null: false
+    t.decimal "amount_paid", precision: 12, scale: 2, default: "0.0", null: false
+    t.datetime "created_at", null: false
+    t.integer "lock_version", default: 0, null: false
+    t.date "period", null: false
+    t.integer "tenant_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_rent_entries_on_account_id"
+    t.index ["tenant_id", "period"], name: "index_rent_entries_on_tenant_id_and_period", unique: true
+    t.index ["tenant_id"], name: "index_rent_entries_on_tenant_id"
+    t.check_constraint "amount_due >= 0 AND amount_paid >= 0 AND amount_paid <= amount_due", name: "rent_valid_amounts"
   end
 
   create_table "reports", force: :cascade do |t|
@@ -640,6 +702,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_050000) do
     t.index ["marketplace_section", "position"], name: "index_tags_on_marketplace_section_and_position"
   end
 
+  create_table "tenants", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.string "email"
+    t.integer "lock_version", default: 0, null: false
+    t.string "name", null: false
+    t.string "phone"
+    t.integer "property_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_tenants_on_account_id"
+    t.index ["property_id"], name: "index_tenants_on_property_id"
+  end
+
   create_table "unit_conversions", force: :cascade do |t|
     t.string "base_unit", null: false
     t.datetime "created_at", null: false
@@ -681,12 +757,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_050000) do
   add_foreign_key "accounts", "users", column: "created_by_id"
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "appointments", "accounts"
+  add_foreign_key "appointments", "patients"
   add_foreign_key "audit_logs", "users", column: "actor_id"
   add_foreign_key "availability_slots", "suppliers"
   add_foreign_key "cart_items", "carts"
   add_foreign_key "cart_items", "products"
   add_foreign_key "carts", "accounts", column: "customer_account_id"
   add_foreign_key "carts", "users"
+  add_foreign_key "consultations", "accounts"
+  add_foreign_key "consultations", "patients"
+  add_foreign_key "consultations", "users", column: "author_id"
   add_foreign_key "conversations", "accounts"
   add_foreign_key "conversations", "orders"
   add_foreign_key "conversations", "service_bookings"
@@ -714,14 +795,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_050000) do
   add_foreign_key "order_items", "suppliers"
   add_foreign_key "orders", "accounts", column: "customer_account_id"
   add_foreign_key "orders", "users"
+  add_foreign_key "patients", "accounts"
   add_foreign_key "payments", "orders"
   add_foreign_key "products", "accounts"
   add_foreign_key "products", "categories"
   add_foreign_key "products", "suppliers"
+  add_foreign_key "properties", "accounts"
   add_foreign_key "purchase_order_items", "products"
   add_foreign_key "purchase_order_items", "purchase_orders"
   add_foreign_key "purchase_orders", "suppliers"
   add_foreign_key "purchase_orders", "users"
+  add_foreign_key "rent_entries", "accounts"
+  add_foreign_key "rent_entries", "tenants"
   add_foreign_key "reports", "accounts"
   add_foreign_key "reports", "users", column: "reporter_id"
   add_foreign_key "reviews", "accounts"
@@ -763,6 +848,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_050000) do
   add_foreign_key "supplier_users", "suppliers"
   add_foreign_key "supplier_users", "users"
   add_foreign_key "taggings", "tags"
+  add_foreign_key "tenants", "accounts"
+  add_foreign_key "tenants", "properties"
   add_foreign_key "unit_conversions", "products"
   add_foreign_key "users", "locations"
 end

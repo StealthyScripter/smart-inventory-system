@@ -1,0 +1,5 @@
+<h1>Smart <%= @product.titleize %></h1>
+<p><%= { "inventory" => "Manage products, stock and sales.", "property" => "Manage properties, tenants and rent.", "patient" => "Manage patients, appointments and consultations." }.fetch(@product) %></p>
+<%= link_to "Sign in", "/#{@product}/sign_in", class: "btn btn-primary" %>
+<%= link_to "Create business account", "/#{@product}/sign_up", class: "btn btn-secondary" %>
+<%= link_to "Smart Business Suite", ENV["COMPANY_APP_URL"].presence || company_path %>

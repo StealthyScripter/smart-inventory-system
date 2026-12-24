@@ -165,3 +165,30 @@ bundle exec brakeman
 - **Runtime** — production config separates primary, cache, queue and cable databases. Check `config/environments/production.rb`, `config/database.yml` and `config/queue.yml`. Solid Queue needs a worker (`ruby bin/jobs` or the configured Puma plugin). Match `ACTIVE_STORAGE_SERVICE` to `config/storage.yml`. Include local uploads or the configured object store in recovery plans.
 - **Recovery** — stop writers or use a database-consistent snapshot. Keep databases, uploads and required configuration recoverable. Restore to an isolated environment, check migration status, counts, sample attachments, access boundaries and a test order before switching traffic. Never use reseeding as recovery. Keep demo accounts and test callbacks out of production.
 - **Release** — review diffs and passing tests, repeat [role walkthroughs](manual_test_scripts.md), and check HTTP health, catalog, queue and logs after deployment. Keep the previous build and a schema-compatible rollback plan. Update the affected manual when behavior changes.
+
+## Run the three basic applications
+
+The [immediate release scope](suite_mvp_plan.md) is ten basic modules. The same Rails source runs as independent installations. `bin/suite` chooses an application, separate local SQLite database, product landing page, session cookie, port and PID file. Existing `bin/rails` behavior and `storage/development.sqlite3` remain available. Do not set `DATABASE_URL` to an existing business database when initializing a new installation.
+
+```sh
+bundle check
+ruby bin/suite inventory db:migrate
+ruby bin/suite property db:migrate
+ruby bin/suite patient db:migrate
+# Run each command below in a separate terminal:
+ruby bin/suite inventory  # http://127.0.0.1:3000
+ruby bin/suite property   # http://127.0.0.1:3001
+ruby bin/suite patient    # http://127.0.0.1:3002
+```
+
+These migrations do not seed or overwrite the original database. Register through each application's landing page; accounts and passwords are independent. The launcher accepts Rails arguments, for example `ruby bin/suite property server -p 3101 --pid tmp/pids/property.pid`. Run `ruby bin/suite company db:migrate` and `ruby bin/suite company` for the company homepage on port 3003. The company page also exists at `/company`; product pages exist at `/apps/inventory`, `/apps/property` and `/apps/patient`. The existing marketplace remains at `/home` and the unconfigured root.
+
+For subdomain deployment, use separate releases of the same image. Set `APP_PRODUCT=inventory`, `property`, `patient` or `company` and `APP_HOST` to the matching subdomain before rendering `config/deploy.yml`. The config chooses distinct service names and storage volumes. Provision independent database URLs, secret keys, attachment storage, queues and backups per release. Keep cookies host-only; the application also uses a separate cookie name per product. Configure `INVENTORY_APP_URL`, `PROPERTY_APP_URL`, `PATIENT_APP_URL` and `COMPANY_APP_URL` in each deployed process for cross-subdomain marketing links (otherwise links use local paths). No live deployment or DNS change is performed by local setup.
+
+Property and Patient controllers require an active selected business membership with owner, admin or manager role. Inventory-only roles and viewers cannot access these records. Lookups and relationship selectors use the selected account, including submitted foreign IDs. A configured product process rejects another product's Property/Patient workspace. Business settings apply to the selected account; existing enterprise team management and account switching are reused.
+
+The new tables are additive and reference accounts. Tenant property changes are blocked after rent exists; rent identity (tenant/month) is fixed after creation. Rent has a unique tenant/month key, amount constraints and stale-form protection. Editable domain forms carry an optimistic lock version. Consultations retain immutable patient, author, date and notes, with no update/delete routes. Clinical/tenancy form parameter contents are filtered from logs. All new date/time inputs use UTC.
+
+Verification: `RAILS_ENV=test bundle exec rspec spec/requests/basic_suite_spec.rb spec/requests/basic_sales_spec.rb`; use the full suite and Zeitwerk check as usual. Use a separate empty PostgreSQL test database for adapter and concurrency checks as described above. Do not run test schema loading against a development database.
+
+Baseline verification on 24 December 2026: full SQLite suite 413 examples passed; full isolated PostgreSQL 17 suite 414 examples passed (including the PostgreSQL-only concurrency case). Zeitwerk, 304-file RuboCop, importmap audit and Brakeman passed with zero active warnings and one pre-existing suppression. Independent processes on local ports 3100/3101/3102 returned HTTP 200 at their product roots; headless Chrome completed the core workflows at 390px. Browser checks exposed a required SKU field despite server-side generation and overlapping navigation/sale controls; the form now permits generated SKUs and uses existing form grouping. Production DNS/TLS, deployment and complete keyboard testing were not performed.

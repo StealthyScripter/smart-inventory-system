@@ -1,0 +1,29 @@
+<%= render "workspace/records/navigation" %>
+<h1><%= @record.persisted? ? "Edit" : "Add" %> <%= @record_class.model_name.human.downcase %></h1>
+<% @record.errors.full_messages.each do |message| %><p role="alert"><%= message %></p><% end %>
+<% if @record_class == RentEntry %><p>One record per tenant per calendar month. Amount paid is the cumulative total received in <%= workspace_account.currency %>.</p><% end %>
+<% if @record_class == Consultation %><p>Notes are saved with your name and cannot be edited. Record corrections as a new consultation.</p><% end %>
+<p>Dates and times use UTC.</p>
+<%= form_with model: @record, url: @record.persisted? ? "#{@collection_path}/#{@record.id}" : @collection_path, local: true do |form| %>
+  <%= form.hidden_field :lock_version if @record.respond_to?(:lock_version) %>
+  <% @fields.each do |field, type| %>
+    <div class="form-group">
+      <%= form.label field, class: "form-label" %>
+      <% if type.is_a?(Class) %>
+        <%= form.select field, type.where(account: workspace_account).order(:name).map { |entry| ["#{entry.name} (##{entry.id})", entry.id] }, { prompt: "Select" }, { class: "form-input", required: true } %>
+      <% else %>
+        <% if type == :textarea %><%= form.text_area field, class: "form-input", required: true, rows: 8 %>
+        <% elsif type == :date %><%= form.date_field field, class: "form-input" %>
+        <% elsif type == :datetime %><%= form.datetime_local_field field, class: "form-input", required: true %>
+        <% elsif type == :money %><%= form.number_field field, class: "form-input", step: "0.01", min: 0, required: true %>
+        <% elsif type == :checkbox %><%= form.check_box field %>
+        <% elsif type == :status %><%= form.select field, Appointment::STATUSES, {}, class: "form-input" %>
+        <% elsif type == :email %><%= form.email_field field, class: "form-input" %>
+        <% else %><%= form.text_field field, class: "form-input" %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+  <%= form.submit "Save", class: "btn btn-primary" %>
+  <%= link_to "Cancel", @collection_path, class: "btn btn-secondary" %>
+<% end %>

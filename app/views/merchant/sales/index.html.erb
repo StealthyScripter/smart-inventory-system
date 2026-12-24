@@ -4,14 +4,22 @@
   <h2>Record a sale (<%= current_merchant_account.currency %>)</h2>
   <%= form_with url: merchant_sales_path do |form| %>
     <%= form.hidden_field :token, value: SecureRandom.uuid %>
-    <%= form.label :product_id, "Product and unit price" %>
+    <div class="form-group">
+      <%= form.label :product_id, "Product and unit price", class: "form-label" %>
     <%= form.collection_select :product_id, @products, :id, ->(p) { "#{p.name} (#{p.sku}) - #{p.selling_price || 'price missing'}" }, { prompt: true }, required: true, class: "form-select" %>
-    <%= form.label :location_id, "Location" %>
+    </div>
+    <div class="form-group">
+      <%= form.label :location_id, "Location", class: "form-label" %>
     <%= form.collection_select :location_id, @locations, :id, :name, {}, required: true, class: "form-select" %>
-    <%= form.label :quantity, "Units sold" %>
+    </div>
+    <div class="form-group">
+      <%= form.label :quantity, "Units sold", class: "form-label" %>
     <%= form.number_field :quantity, min: 1, required: true, class: "form-input" %>
-    <%= form.label :customer_name, "Customer (optional)" %>
+    </div>
+    <div class="form-group">
+      <%= form.label :customer_name, "Customer (optional)", class: "form-label" %>
     <%= form.text_field :customer_name, class: "form-input" %>
+    </div>
     <%= form.submit "Record sale", class: "btn btn-primary" %>
   <% end %>
   <h2>Sales history</h2>

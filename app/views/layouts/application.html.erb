@@ -17,7 +17,12 @@
   </head>
 
   <body class="<%= content_for?(:body_class) ? yield(:body_class) : account_theme_class %>">
-    <% if logged_in? %>
+    <% if controller.is_a?(Workspace::BaseController) %>
+      <main class="content-area">
+        <% flash.each do |type, message| %><div class="alert flash-<%= type %>"><%= message %></div><% end %>
+        <%= yield %>
+      </main>
+    <% elsif logged_in? %>
       <% if account_navigation? %>
         <div class="app-shell app-shell--account">
           <% unless content_for?(:hide_account_topbar) %>

@@ -1,12 +1,13 @@
-<% content_for :page_title, "Merchant Sign Up" %>
+<% content_for :page_title, "Business Sign Up" %>
 
 <div class="table-container" style="max-width: 640px; margin: 2rem auto;">
   <div class="table-header">
-    <h3 class="table-title">Create Merchant Account</h3>
+    <h3 class="table-title"><%= suite_product ? "Create Business Account" : "Create Merchant Account" %></h3>
   </div>
 
   <div style="padding: 2rem;">
-    <%= form_with model: @user, url: merchants_sign_up_path, local: true do |form| %>
+    <%= form_with model: @user, url: request.path, local: true do |form| %>
+      <%= hidden_field_tag :login_context, suite_product %>
       <% if @user.errors.any? %>
         <div class="alert alert-danger">
           <strong><%= pluralize(@user.errors.count, "error") %> prohibited this account from being created:</strong>
@@ -19,7 +20,7 @@
       <% end %>
 
       <div class="form-group">
-        <%= label_tag "merchant_shop_name", "Shop name", class: "form-label" %>
+        <%= label_tag "merchant_shop_name", "Business name", class: "form-label" %>
         <%= text_field_tag "merchant[shop_name]", nil, class: "form-input", required: true, autofocus: true %>
       </div>
 
@@ -64,7 +65,7 @@
       </div>
 
       <div style="margin-top: 2rem;">
-        <%= form.submit "Create Merchant Account", class: "btn btn-primary", style: "width: 100%;" %>
+        <%= form.submit(suite_product ? "Create Business Account" : "Create Merchant Account", class: "btn btn-primary", style: "width: 100%;") %>
       </div>
     <% end %>
   </div>

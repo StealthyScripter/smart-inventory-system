@@ -4,10 +4,19 @@ class ApplicationController < ActionController::Base
   include Authorization
 
   before_action :require_login
-  helper_method :current_user, :logged_in?, :current_account_membership,
+  helper_method :suite_product, :current_user, :logged_in?, :current_account_membership,
                 :current_customer_account, :current_merchant_account
 
   private
+
+  def suite_product
+    context = params[:login_context].presence || session[:suite_product] || ENV["APP_PRODUCT"]
+    context if %w[inventory property patient].include?(context)
+  end
+
+  def suite_workspace_path(product)
+    { "inventory" => "/merchant", "property" => "/property/properties", "patient" => "/patient/patients" }.fetch(product)
+  end
 
   def current_user
     @current_user ||= User.find_by(id: session[:user_id]) if session[:user_id]

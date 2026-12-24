@@ -10,7 +10,9 @@ class SessionsController < ApplicationController
     user = User.find_by(email: params[:email])
 
     if user && user.authenticate(params[:password])
+      product = suite_product
       reset_session
+      session[:suite_product] = product
       session[:user_id] = user.id
       redirect_to post_login_path(@login_context), notice: "Logged in successfully!"
     else
@@ -27,6 +29,7 @@ class SessionsController < ApplicationController
   private
 
   def post_login_path(login_context)
+    return suite_workspace_path(login_context) if %w[inventory property patient].include?(login_context)
     return catalog_path if login_context == "customer"
     if login_context == "merchant"
       return merchant_root_path if current_merchant_account || legacy_supplier_merchant?

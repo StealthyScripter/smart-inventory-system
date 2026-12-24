@@ -158,3 +158,17 @@ For a missing page or denied action, check the account, role, shop, assigned loc
 Register through /merchants/sign_up, choose USD or KES and sign in at /merchants/sign_in. New shops start with a Main location. In Products, create a product with a SKU, category and selling price. In Local Inventory choose Receive or issue stock, select the product and location, and receive whole units. Existing shops without a site can use Locations to add one.
 
 Open Sales from Local Inventory. Select the product and location, enter units sold and optionally the customer's name, then record the sale. Each submission sells one product at the saved price and shows its total in sales history. Check history before retrying. Only members with both stock adjustment and order management rights can record sales. Reserved units are unavailable.
+
+## Basic Property and Patient workflows
+
+Open the relevant product landing page and choose **Create business account**. Each independently installed application has its own accounts and login. Register the business name, owner details and USD or KES currency. Currency stays fixed after registration. Owners, administrators and managers can use the basic Property and Patient modules; other roles cannot read or change those records. Use **Choose business** to select another active membership. **Business settings** changes the selected business name.
+
+In Smart Property, open **Properties → Add property**, enter a name and optional address, and save. Treat each directly rentable premises as a property for this baseline. Open **Tenants → Add tenant**, select the property, enter the tenant's name and optional phone/email, and save. Uncheck **Active** when the tenancy ends. Once rent is recorded, create a new tenancy record for a different property to preserve the original history.
+
+Open **Rent → Add rent entry**, choose the tenant, enter any date in the rent month, the amount due and the cumulative amount paid, then save. For 500 due and 200 received, the balance is 300. Edit that same month's row and enter 500 when another 300 is received. Amount paid is a total, not an additional payment. Duplicate tenant/month entries and overpayments are rejected. Tenant and month remain fixed after saving. This baseline uses manual monthly totals; automated recurring billing and separate receipt ledgers remain in the backlog.
+
+In Smart Patient, open **Patients → Add patient**, enter a name and optional birth date/phone, and save. Check the record ID when names are alike. Open **Appointments → Add appointment**, select that patient, enter the UTC date/time and practitioner name, and save as scheduled. Use **Edit** to reschedule or mark completed or cancelled.
+
+Open **Consultations → Add consultation**, confirm the patient ID, enter the UTC consultation date/time and notes, then save. The list shows your name as author. Saved consultation notes cannot be edited or deleted; add a new consultation referencing the earlier record ID to correct it. Practitioner directories, appointment conflict checking, prescriptions and advanced clinical workflows remain post-MVP work.
+
+Forms show validation errors without saving invalid records. If another person changed a record while your form was open, return to the list and reopen it before editing. Lists show 25 records per page with older pages available. No delete action is provided for these basic domain records.

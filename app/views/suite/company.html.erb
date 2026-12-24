@@ -1,0 +1,6 @@
+<h1>Smart Business Suite</h1>
+<p>Simple tools for your business, property and clinic.</p>
+<% %w[inventory property patient].each do |product| %>
+  <h2><%= link_to "Smart #{product.titleize}", ENV["#{product.upcase}_APP_URL"].presence || product_landing_path(product: product) %></h2>
+<% end %>
+<%= link_to "Marketplace", home_path %>

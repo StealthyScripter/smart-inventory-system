@@ -1,0 +1,20 @@
+<% content_for :page_title, @record_class.model_name.human.pluralize %>
+<%= render "workspace/records/navigation" %>
+<h1><%= @record_class.model_name.human.pluralize %></h1>
+<%= link_to "Add #{@record_class.model_name.human.downcase}", "#{@collection_path}/new", class: "btn btn-primary" %>
+<% if @records.empty? %><p>No records yet.</p><% end %>
+<p>Dates and times use UTC.</p>
+<div class="table-container" style="overflow-x: auto">
+<table class="table">
+  <thead><tr><th>ID</th><% @fields.each_key do |field| %><th><%= field.to_s.humanize %></th><% end %>
+  <% if @record_class == RentEntry %><th>Balance (<%= workspace_account.currency %>)</th><% end %>
+  <% if @record_class == Consultation %><th>Recorded by</th><% end %><th>Actions</th></tr></thead>
+  <tbody><% @records.each do |record| %><tr>
+    <td><%= record.id %></td>
+    <% @fields.each do |field, type| %><td><%= type.is_a?(Class) ? record.public_send(field.to_s.delete_suffix("_id")).name : record.public_send(field) %></td><% end %>
+    <% if record.is_a?(RentEntry) %><td><%= currency(record.balance, workspace_account.currency) %></td><% end %>
+    <% if record.is_a?(Consultation) %><td><%= record.author.full_name %></td><% end %>
+    <td><% unless record.is_a?(Consultation) %><%= link_to "Edit", "#{@collection_path}/#{record.id}/edit" %><% end %></td>
+  </tr><% end %></tbody>
+</table></div>
+<%= pagination_controls(@records) %>

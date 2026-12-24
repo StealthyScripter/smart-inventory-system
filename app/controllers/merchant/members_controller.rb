@@ -19,18 +19,24 @@ module Merchant
     end
 
     def update
-      return redirect_last_admin_alert if removing_last_owner_or_admin?(requested_role)
+      current_merchant_account.with_lock do
+        @membership.reload
+        return redirect_last_admin_alert if removing_last_owner_or_admin?(requested_role)
 
-      @membership.update!(role: requested_role)
+        @membership.update!(role: requested_role)
+      end
       redirect_to merchant_members_path, notice: "Member role was updated."
     rescue ActiveRecord::RecordInvalid
       redirect_to merchant_members_path, alert: "Member role could not be updated."
     end
 
     def destroy
-      return redirect_last_admin_alert if removing_last_owner_or_admin?(nil)
+      current_merchant_account.with_lock do
+        @membership.reload
+        return redirect_last_admin_alert if removing_last_owner_or_admin?(nil)
 
-      @membership.update!(active: false)
+        @membership.update!(active: false)
+      end
       redirect_to merchant_members_path, notice: "Member access was disabled."
     end
 
@@ -65,6 +71,9 @@ module Merchant
     end
 
     def removing_last_owner_or_admin?(new_role)
+      if @membership.active? && @membership.owner? && new_role != "owner"
+        return true if current_merchant_account.account_memberships.active.where(role: "owner").count <= 1
+      end
       return false unless @membership.active? && @membership.owner_or_admin?
       return false if AccountMembership.new(role: new_role).owner_or_admin?
 

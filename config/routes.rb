@@ -1,4 +1,21 @@
 Rails.application.routes.draw do
+  get "company", to: "suite#company"
+  get "apps/:product", to: "suite#landing", as: :product_landing, constraints: { product: /inventory|property|patient/ }
+  resource :business, only: [:edit, :update]
+
+  %w[inventory property patient].each do |product|
+    get "#{product}/sign_in", to: "sessions#new", defaults: { login_context: product }
+    post "#{product}/sign_in", to: "sessions#create", defaults: { login_context: product }
+    get "#{product}/sign_up", to: "merchant_registrations#new", defaults: { login_context: product }
+    post "#{product}/sign_up", to: "merchant_registrations#create", defaults: { login_context: product }
+  end
+  namespace :property_portal, path: "property", as: :property do
+    resources :properties, :tenants, :rent_entries, except: [:show, :destroy]
+  end
+  namespace :patient_portal, path: "patient", as: :patient do
+    resources :patients, :appointments, except: [:show, :destroy]
+    resources :consultations, only: [:index, :new, :create]
+  end
   get "up" => "rails/health#show", as: :rails_health_check
 
   get "signup", to: "users#new"
@@ -104,7 +121,11 @@ Rails.application.routes.draw do
 
   get "dashboard", to: "dashboard#index"
   get "home", to: "home#index"
-  root "home#index"
+  case ENV["APP_PRODUCT"]
+  when "company" then root "suite#company"
+  when "inventory", "property", "patient" then root "suite#landing", defaults: { product: ENV.fetch("APP_PRODUCT") }
+  else root "home#index"
+  end
 
   get "inventory", to: "inventory#index"
   post "inventory/adjust", to: "inventory#adjust_stock"
