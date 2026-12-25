@@ -1,0 +1,1 @@
+<h2>Documents and photographs</h2><% record.property_documents.order(:id).each do |document| %><p><%= document.file.filename %> · <%= document.created_at %> · <%= link_to "View", property_document_path(document, view: 1) %> · <%= link_to "Download", property_document_path(document) %></p><% end %>

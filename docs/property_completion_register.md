@@ -31,3 +31,10 @@ Baseline SQLite: 473 examples passed. PostgreSQL baseline pending verification. 
 - Existing mixed baseline specs now explicitly sign into each application and grant Property membership. Patient signup still has no Property access; the expected result is the dedicated Property sign-in redirect rather than the old generic role denial.
 - Property metadata/archive, contacts/move dates, own tenant contact updates, stale forms and audit history are retained. Lease/maintenance/payment-history/condition modules follow in the next increment.
 - P1 full verification: 477 SQLite / 480 PostgreSQL examples passed; both adapters migrated successfully. Explicit grant denial, own contact projection, activation/password integrity, cross-workspace lookups and preserved core rent/stale-form workflows are covered. Full lint and eager loading passed. Module-specific browser/attachment/lease/payment/condition verification follows in subsequent increments.
+
+## Increment P2
+
+- Basic multi-tenant leases, retained PDF/text/image documents, released tenant lease views and linked renewals implemented. Finalized dates/tenant links are retained; existing lease terms remain in history.
+- Maintenance supports staff-recorded contact channels, tenant-owned requests, manager status/resolution, append-only messages and manager-only notes/messages. All uploads pass format/size checks and use fresh multipart files, not arbitrary signed blob IDs.
+- Authorized document delivery is scoped to the active workspace/tenancy. Public blob redirects, proxy representations and direct signed disk URLs are blocked for Property files; public Inventory images retain their existing behavior.
+- Full SQLite **481** and PostgreSQL **484** examples passed; both adapters migrated successfully. Focused tests cover roommate leases, renewal history, private downloads, direct signed-URL bypass, mismatched property/tenant associations, rejected disguised files, atomic rollback and private maintenance messages. Lint corrected one formatting offense. Conditions, manual receipt history and final browser/persistence checks follow.

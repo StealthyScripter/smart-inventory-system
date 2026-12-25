@@ -45,6 +45,16 @@ Rails.application.routes.draw do
     get "tenant", to: "tenancy#show"
     patch "tenant", to: "tenancy#update"
     resource :workspace, only: [:show, :update], controller: "workspaces"
+    resources :leases, except: [:destroy]
+    resources :maintenance_requests, except: [:destroy]
+    resources :maintenance_messages, only: [:create]
+    resources :documents, only: [:show]
+    get "tenant/leases", to: "tenant_leases#index"
+    get "tenant/leases/:id", to: "tenant_leases#show"
+    get "tenant/maintenance_requests", to: "maintenance_requests#index"
+    get "tenant/maintenance_requests/new", to: "maintenance_requests#new"
+    post "tenant/maintenance_requests", to: "maintenance_requests#create"
+    get "tenant/maintenance_requests/:id", to: "maintenance_requests#show"
     resources :invitations, only: [:create, :destroy]
     resources :properties, :tenants, except: [:destroy]
     resources :rent_entries, except: [:destroy]

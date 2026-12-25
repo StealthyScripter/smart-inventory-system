@@ -1,0 +1,1 @@
+<h1>My lease agreements</h1><% @leases.each do |lease| %><p><%= link_to "#{lease.property.name} · #{lease.start_date}–#{lease.end_date}", "/property/tenant/leases/#{lease.id}" %></p><% end %><% if @leases.empty? %><p>No lease has been released to this tenancy.</p><% end %>

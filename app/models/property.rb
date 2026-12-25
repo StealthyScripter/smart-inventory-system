@@ -1,5 +1,7 @@
 class Property < ApplicationRecord
   belongs_to :account
+  has_many :property_leases, dependent: :restrict_with_error
+  has_many :maintenance_requests, dependent: :restrict_with_error
   has_many :tenants, dependent: :restrict_with_error
   before_validation(on: :create) { self.identifier ||= "PROP-#{SecureRandom.uuid}" }
   attr_readonly :account_id, :identifier

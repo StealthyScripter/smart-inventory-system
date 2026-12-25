@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_100000) do
   create_table "account_memberships", force: :cascade do |t|
     t.integer "account_id", null: false
     t.boolean "active", default: true, null: false
@@ -290,6 +290,45 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_090000) do
     t.datetime "updated_at", null: false
     t.index ["account_id"], name: "index_locations_on_account_id"
     t.index ["manager_id"], name: "index_locations_on_manager_id"
+  end
+
+  create_table "maintenance_messages", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.integer "maintenance_request_id", null: false
+    t.integer "author_id", null: false
+    t.text "body", null: false
+    t.boolean "internal", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_maintenance_messages_on_account_id"
+    t.index ["author_id"], name: "index_maintenance_messages_on_author_id"
+    t.index ["maintenance_request_id"], name: "index_maintenance_messages_on_maintenance_request_id"
+  end
+
+  create_table "maintenance_requests", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.integer "property_id", null: false
+    t.integer "tenant_id"
+    t.integer "reporter_id", null: false
+    t.integer "responsible_user_id"
+    t.string "title", null: false
+    t.text "description", null: false
+    t.string "category", default: "general", null: false
+    t.date "reported_on", null: false
+    t.string "contact_channel", null: false
+    t.string "status", default: "submitted", null: false
+    t.date "resolved_on"
+    t.text "resolution_notes"
+    t.text "internal_notes"
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_maintenance_requests_on_account_id"
+    t.index ["id", "property_id", "account_id"], name: "index_maintenance_property_owner", unique: true
+    t.index ["property_id"], name: "index_maintenance_requests_on_property_id"
+    t.index ["reporter_id"], name: "index_maintenance_requests_on_reporter_id"
+    t.index ["responsible_user_id"], name: "index_maintenance_requests_on_responsible_user_id"
+    t.index ["tenant_id"], name: "index_maintenance_requests_on_tenant_id"
   end
 
   create_table "marketplace_listings", force: :cascade do |t|
@@ -705,6 +744,55 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_090000) do
     t.index ["account_id"], name: "index_properties_on_account_id"
     t.index ["id", "account_id"], name: "index_properties_on_id_and_account_id", unique: true
     t.index ["identifier"], name: "index_properties_on_identifier", unique: true
+  end
+
+  create_table "property_documents", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.string "record_type", null: false
+    t.integer "record_id", null: false
+    t.integer "uploader_id", null: false
+    t.string "label"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_property_documents_on_account_id"
+    t.index ["record_type", "record_id"], name: "index_property_documents_on_record"
+    t.index ["uploader_id"], name: "index_property_documents_on_uploader_id"
+  end
+
+  create_table "property_lease_tenants", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.integer "property_lease_id", null: false
+    t.integer "tenant_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_property_lease_tenants_on_account_id"
+    t.index ["property_lease_id", "tenant_id"], name: "index_lease_tenancy_unique", unique: true
+    t.index ["property_lease_id"], name: "index_property_lease_tenants_on_property_lease_id"
+    t.index ["tenant_id"], name: "index_property_lease_tenants_on_tenant_id"
+  end
+
+  create_table "property_leases", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.integer "property_id", null: false
+    t.integer "previous_id"
+    t.string "identifier", null: false
+    t.date "start_date", null: false
+    t.date "end_date", null: false
+    t.decimal "monthly_rent", precision: 12, scale: 2, null: false
+    t.decimal "security_deposit", precision: 12, scale: 2, default: "0.0", null: false
+    t.string "currency", null: false
+    t.integer "rent_due_day", default: 1, null: false
+    t.string "status", default: "draft", null: false
+    t.boolean "released_to_tenants", default: false, null: false
+    t.text "notes"
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_property_leases_on_account_id"
+    t.index ["id", "property_id", "account_id"], name: "index_lease_property_owner", unique: true
+    t.index ["identifier"], name: "index_property_leases_on_identifier", unique: true
+    t.index ["previous_id"], name: "index_property_leases_on_previous_id"
+    t.index ["property_id"], name: "index_property_leases_on_property_id"
   end
 
   create_table "property_memberships", force: :cascade do |t|
@@ -1244,6 +1332,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_090000) do
   add_foreign_key "demand_forecasts", "products"
   add_foreign_key "locations", "accounts"
   add_foreign_key "locations", "users", column: "manager_id"
+  add_foreign_key "maintenance_messages", "accounts"
+  add_foreign_key "maintenance_messages", "maintenance_requests"
+  add_foreign_key "maintenance_messages", "users", column: "author_id"
+  add_foreign_key "maintenance_requests", "accounts"
+  add_foreign_key "maintenance_requests", "properties"
+  add_foreign_key "maintenance_requests", "properties", column: ["property_id", "account_id"], primary_key: ["id", "account_id"]
+  add_foreign_key "maintenance_requests", "tenants"
+  add_foreign_key "maintenance_requests", "tenants", column: ["tenant_id", "account_id"], primary_key: ["id", "account_id"]
+  add_foreign_key "maintenance_requests", "users", column: "reporter_id"
+  add_foreign_key "maintenance_requests", "users", column: "responsible_user_id"
   add_foreign_key "marketplace_listings", "accounts"
   add_foreign_key "marketplace_listings", "products"
   add_foreign_key "marketplace_listings", "service_listings"
@@ -1314,6 +1412,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_090000) do
   add_foreign_key "products", "categories"
   add_foreign_key "products", "suppliers"
   add_foreign_key "properties", "accounts"
+  add_foreign_key "property_documents", "accounts"
+  add_foreign_key "property_documents", "users", column: "uploader_id"
+  add_foreign_key "property_lease_tenants", "accounts"
+  add_foreign_key "property_lease_tenants", "property_leases"
+  add_foreign_key "property_lease_tenants", "tenants"
+  add_foreign_key "property_lease_tenants", "tenants", column: ["tenant_id", "account_id"], primary_key: ["id", "account_id"]
+  add_foreign_key "property_leases", "accounts"
+  add_foreign_key "property_leases", "properties"
+  add_foreign_key "property_leases", "properties", column: ["property_id", "account_id"], primary_key: ["id", "account_id"]
+  add_foreign_key "property_leases", "property_leases", column: "previous_id"
   add_foreign_key "property_memberships", "accounts"
   add_foreign_key "property_memberships", "users"
   add_foreign_key "purchase_order_items", "products"
@@ -1404,3 +1512,6 @@ end
 
 require Rails.root.join("lib/clinic_history_protection").to_s
 ClinicHistoryProtection.install(ActiveRecord::Base.connection)
+
+require Rails.root.join("lib/property_history_protection").to_s
+PropertyHistoryProtection.install(ActiveRecord::Base.connection)
