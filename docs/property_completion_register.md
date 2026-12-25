@@ -21,7 +21,7 @@ Starting revision: `711b368`; working tree clean. The user explicitly approved W
 | Conditions/damage | Missing | Historical records, released tenant visibility and photos; no liability decisions |
 | Tenant self-service | Missing | Own property/contact/lease/maintenance/payment/released condition access only |
 
-Baseline SQLite: 473 examples passed. PostgreSQL baseline pending verification. No payment gateways, enterprise analytics, legal decisions, screening, external messaging integration or extra Property operational roles are authorized.
+Baseline reproduced: 473 SQLite and 476 PostgreSQL examples passed. No payment gateways, enterprise analytics, legal decisions, screening, external messaging integration or extra Property operational roles are authorized.
 
 ## Increment P1
 
@@ -57,3 +57,40 @@ Baseline SQLite: 473 examples passed. PostgreSQL baseline pending verification. 
 - Current dependency audit at ruby-advisory-db `644ef0fc535e1a3ea7f863e7c2faf649212645f7` reports no vulnerabilities. Default Brakeman remains zero warnings with one unchanged ignore; its `-A` baseline environment-variable-name warnings are reported separately. No new runtime dependency, collection gateway or external integration was added.
 - Final module regressions after browser fixes: **488 SQLite / 492 PostgreSQL examples passed**; **434 Ruby files linted cleanly**. The final committed-source, security/schema and documentation checks are recorded at the completion gate below.
 - Integrated verification found and separately corrected the matching pre-existing Patient pending-invitation resend defect; no clinical feature expansion was made. Two failing reproducers now pass; final combined full suites are **490 SQLite / 494 PostgreSQL**, with Property and clinical access/credential preservation retained.
+
+## Property completion gate
+
+Starting revision: `711b368` (clean tree, explicit user approval after Patient). Property implementation milestones: `0156d9b`, `4b02029`, `55ffeae`, `1991085`; ending integrated implementation revision: `03e99cf`, which also contains the separately tested Patient resend correction. Gate documentation is committed afterward. The deployed production revision was not accessed or changed.
+
+| Required area | Implemented and verified | Boundary / remaining limit |
+|---|---|---|
+| Roles/isolation | Property Manager and Tenant only; explicit grants/workspace switching, activation/recovery/revocation, organization and own-tenancy scoping | No operational owner/admin/employee/clinical role; new registration adds no generic membership |
+| Property records | Stable identifiers, type/address/unit/responsible contact/occupancy/description/notes, add/edit/detail/search/archive and related history | Occupancy is a documented manual status, not inferred or forecast |
+| Tenant records | First/last/full legacy name, contacts/emergency contact, property/move dates/status/notes and own permitted contact updates | Moving a tenancy with recorded rent/lease/maintenance/condition history is blocked; use a new tenancy |
+| Leases | Basic dates/rent/deposit/due day/status, multiple tenants, retained documents, linked renewals/expiration/termination/history | No e-signature or automatic legal document/late-fee generation; finalized dates/tenant links retained |
+| Maintenance | Staff contact-channel recording, tenant requests/photos, assignment/status/resolution and append-only messages | Internal notes/messages hidden from tenants; no contractor/external communication integration |
+| Manual payments | Rent/deposit charges, dates/method/reference, exact cumulative balances and immutable receipts/signed corrections, reason/audit/stale protection and retry locks | No collection/gateway/bank connection, advanced accounting or automatic late fees; legacy unknown receipt dates/staff remain unavailable |
+| Conditions/damage | Move-in/periodic/move-out/damage/maintenance history, areas/fixtures/descriptions, photos, repair follow-ups/status/cost and explicit release | Corrections append history; no liability finding or deposit-deduction calculation |
+| Tenant workspace | Own property/contact, released lease/document downloads, own maintenance/messages/photos, payment balances/history, released condition records and own damage reports | Other tenants, unrelated properties, internal notes and management actions are denied on the backend |
+| Files | Authenticated ownership/release checks, retained uploads and direct public/signed URL denial for Property files | PDF/plain text/PNG/JPEG/WebP, maximum ten files per upload and 10MB each; no conversion or malware scanning service added |
+| Simple experience | Seven Manager navigation areas, searchable/status-filtered tables, basic counts and native forms | No enterprise analytics, forecasting, complex tenant portal, new frontend framework or speculative infrastructure |
+
+### Actual verification
+
+- Final full suites: **490 SQLite / 494 PostgreSQL examples, zero failures**, including Inventory, Patient and Property authorization/workflow coverage and four PostgreSQL-only concurrency examples. Original tests were retained; mixed baseline fixtures explicitly grant/sign into their application contexts.
+- Final committed-source `03e99cf`: complete fresh SQLite migrations and all **490** tests passed in an independent source directory with its own standard test database. A new PostgreSQL database completed the full migration chain through `20261224110000` and all **494** tests.
+- Latest Ruby-schema loading passed on both adapters with **30 focused examples each**, covering Property/clinical access, immutable SQL history, private documents and financial consistency. Fresh migration chains were exercised independently of schema loading.
+- Upgrade from committed `711b368`: fictional legacy Property/Tenant/rent records retained **500 due / 200 received / 300 outstanding KES**, with unchanged identities and explicit unknown-date/staff opening history. Inventory product and Patient observations, treatment plan, invoice/payment/balance and both history protections were preserved on SQLite and PostgreSQL. Inventory-only membership was not copied into a Property grant.
+- Browser: complete Manager/Tenant workflow plus **81 role/page/viewport checks at 390/768/1440px**. Screenshots and actual PDF viewing were inspected; PNG decoding, keyboard tab order, expanded audit wrapping and real Stimulus print actions passed. Existing/private/mismatched-product route checks and tenant private-note absence passed. This is not a claim of certified accessibility testing.
+- Actual server restart: reauthentication and retrieval of tenant contacts, lease PDF bytes, maintenance resolution/messages/photo, receipt history/300 KES balance and historical condition photos passed.
+- Cross-application browser regressions: Inventory anonymous search/storefront/customer history/public image and Patient physician/profile/tracking/CSV passed. The separately reproduced Patient portal/staff resend correction was also exercised through real activation/sign-in in the browser.
+- Security: dependency audit against advisory database `644ef0fc535e1a3ea7f863e7c2faf649212645f7` reported **no vulnerabilities**; importmap audit reported no vulnerable packages. Default Brakeman: **0 warnings / 1 unchanged existing ignore**. `-A` continues to report the **2 pre-existing Stripe environment-variable-name false positives**; no suppression or payment-provider modification was added.
+- Rails eager loading passed, **434 Ruby files linted cleanly**, and diff/documentation checks passed. New test databases, logs, generated audit dependencies, PDFs, photos and browser artifacts were kept out of commits; all demonstrations were fictional.
+
+### Operator limitations
+
+Production DNS/TLS, SMTP delivery, S3/object-storage deployment, production migration/backup/restore and the deployed version were not accessed or certified. Disk-backed files were verified locally and persisted across restart. Expired/inactive access must be explicitly reviewed; known empty legacy installations need the documented operator bootstrap rather than automatic cross-app role inference. These limits do not add payment collection, legal advice or enterprise Property features.
+
+The authorized Property workstream is complete and independently verified. All three sequential application gates have now been delivered; the consolidated register records scope preservation and final evidence.
+
+Final cross-suite verification: committed `03e99cf` passed complete fresh-source **490 SQLite** and fresh-chain **494 PostgreSQL** examples; latest schema loading passed **30** focused examples on each adapter. Actual Patient portal/staff resend browser activation/sign-in and old-link rejection were verified after the narrow correction, in addition to the Property/Inventory/Patient browser evidence above. See [the consolidated suite register](suite_completion_register.md) for final counts and operator limits.
