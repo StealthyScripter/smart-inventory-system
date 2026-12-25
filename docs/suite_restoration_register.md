@@ -39,3 +39,6 @@ Baseline reproduced: SQLite 428 examples and PostgreSQL 429 examples, zero failu
 ## Sequential clarification and current gate
 
 Only Smart Inventory is active. Its [completion register](inventory_completion_register.md) records restoration, verification and limitations. Patient feature development has not begun; authorized prototype source inspection was read-only. Stop for user approval after Inventory. Stop again after Patient before Property; Property has only Property Manager and Tenant operational roles. Shared infrastructure does not imply cross-application business permissions.
+
+
+Inventory implementation `2835e2d` is independently verified: 447 SQLite examples, 449 PostgreSQL examples, complete fresh migrations and baseline upgrades on both adapters, five primary-role browser walkthroughs at 390/768/1440px, real restart persistence, and clean-source SQLite/schema/loading checks. The [Inventory gate](inventory_completion_register.md) records security limits and the supported isolated-product deployment topology. **Awaiting explicit approval before Patient feature development.**

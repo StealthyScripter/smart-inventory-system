@@ -1,6 +1,6 @@
 # Smart Inventory restoration — completion gate
 
-Starting revision: `e51d8af`. Audit milestone: `f173fac`. Fresh migration prerequisite: `ffbd935`. Final restoration and verification revisions are recorded in the delivery history below. No deployed production SHA is available in this checkout; all browser/database evidence below is local, using fictional data. No deployment was performed.
+Starting revision: `e51d8af`. Audit milestone: `f173fac`. Fresh migration prerequisite: `ffbd935`. Ending implementation revision: `2835e2d`. The subsequent verification-only documentation commit is identified in the final delivery message. No deployed production SHA is available in this checkout; all browser/database evidence below is local, using fictional data. No deployment was performed.
 
 ## Preservation and restoration inventory
 
@@ -41,7 +41,7 @@ Starting revision: `e51d8af`. Audit milestone: `f173fac`. Fresh migration prereq
 | Rails eager loading | Passed |
 | RuboCop / Brakeman / importmap audit | 323 Ruby files, no offenses; default Brakeman 0 errors/0 warnings (1 existing ignored); all-checks Brakeman has 2 unchanged baseline findings for environment-variable-name constants; importmap: no vulnerable packages |
 | Documentation / diff checks | Passed; final staged check and clean-source result recorded below |
-| Clean committed-source regression | Pending final release check |
+| Clean committed-source regression | `2835e2d` archive loaded a fresh SQLite schema, passed **447 examples, 0 failures**, and passed eager loading; no untracked source dependency |
 
 Request coverage includes forged role fields, password-protected email changes, foreign purchase suppliers/products/locations, immutable final receipts, rollback on one failing receipt line, duplicate receipt retries, employee write/report denial, manager team denial, authorized owner access and Inventory-deployment rejection of Patient/Property private routes. Existing customer-order ownership and merchant-account isolation tests remain intact.
 
@@ -60,6 +60,27 @@ Request coverage includes forged role fields, password-protected email changes, 
 
 1. `f173fac` — historical audit and both baseline suites.
 2. `ffbd935` — backward-compatible fresh migration dependency and fresh-chain CI checks.
-3. Inventory restoration milestone — pending final verification and commit.
+3. `2835e2d` — public marketplace, role workspaces, scoped procurement, historical reads, regression tests and documentation; pushed to `origin/main`.
+4. Verification-only completion register — clean-source run passed; final delivery commit records this gate. Working tree checked clean after delivery.
 
 **Stop after this Inventory gate. Patient completion requires explicit user approval. Property follows a separate approved Patient gate and must have only Property Manager and Tenant operational roles.**
+
+
+## Verification command record
+
+Commands ran with Ruby 3.4.4. Database overrides were inspected first; every migration/upgrade command targeted a dedicated fictional/disposable database, never a live application database.
+
+```sh
+RAILS_ENV=test bundle exec rspec
+RAILS_ENV=test DATABASE_URL=postgresql:///suite_inventory_release_20261224_test bundle exec rspec
+RAILS_ENV=test ruby bin/rails zeitwerk:check
+bundle exec rubocop --cache false
+bundle exec brakeman -q --no-pager
+bundle exec brakeman -A -q --no-pager
+bundle exec ruby bin/importmap audit
+git diff --check
+```
+
+Fresh-chain rehearsals ran `bundle exec rails db:migrate` on `/tmp/suite-inventory-fresh.sqlite3` and `suite_inventory_fresh_20261224_test` with test environment and schema dumps redirected to `/tmp`. Upgrade rehearsals loaded `e51d8af`'s committed schema into `/tmp/inventory-upgrade.sqlite3` and `suite_inventory_upgrade_20261224_test`, inserted only fictional cross-application fixtures, migrated, and verified preservation. The final release PostgreSQL database also completed a full fresh migration chain before its 449-example suite. Schema-loading and clean committed-source checks used new empty temporary SQLite databases. No existing application database was dropped, reloaded or reseeded.
+
+Browser evidence is separate from request specs: local Chrome exercised the documented workflows with all five primary roles, all three viewport sizes, inspected screenshots, explicit 403/404 checks, historical printing and no JavaScript runtime exceptions. A real server stop/start using the same database verified persistence, and opening balance plus signed movements reconciled to stock on hand. Additional historical platform/specialist roles retain existing request coverage; not every specialist membership combination received a separate browser walkthrough.
