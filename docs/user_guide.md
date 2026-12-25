@@ -210,7 +210,7 @@ Use `/patient/sign_in` for staff and choose the practice and explicitly assigned
 
 Reception schedules appointments, assigns an authorized physician, checks arrivals in and records the patient's reported complaint. Triage staff can document intake and vital signs without acquiring physician documentation permissions. The physician opens the same patient's encounter, reviews history and saves a draft or completed consultation. Completing or correcting a draft/note appends a linked historical record; terminal appointments cannot be silently reopened. There is no automated clinical prioritization or triage score.
 
-To enable patient access, verify identity/email and create a patient invitation from the authorized profile action. Share its expiring link privately; activation lets the patient choose a password. The patient signs in at `/patient/portal/sign_in`, without any staff membership. Revoking an invitation or active access takes effect on subsequent requests. Forgot password sends recovery instructions through the configured mail channel; recovery links expire and cannot be reused.
+To enable patient access, verify identity/email and create a patient invitation from the authorized profile action. Share its expiring link privately; activation lets a new patient account choose a password. Existing accounts confirm their current password; use recovery first if it is forgotten. The patient signs in at `/patient/portal/sign_in`, without any staff membership. Revoking an invitation or active access takes effect on subsequent requests. Forgot password sends recovery instructions through the configured mail channel; recovery links expire and cannot be reused.
 
 ## Patient measurement review and release
 
