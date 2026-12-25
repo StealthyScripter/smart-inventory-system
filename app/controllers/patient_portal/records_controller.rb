@@ -26,6 +26,21 @@ module PatientPortal
 
     private
 
+    def record_params
+      super.tap do |data|
+        next unless action_name == "update"
+
+        @record.class.readonly_attributes.each do |attribute|
+          next unless data.key?(attribute)
+
+          submitted = @record.class.type_for_attribute(attribute).cast(data[attribute])
+          raise ActionController::BadRequest, "Recorded identity cannot be changed" unless submitted == @record.public_send(attribute)
+
+          data.delete(attribute)
+        end
+      end
+    end
+
     def save_record
       @record.class.transaction do
         if @record.save
