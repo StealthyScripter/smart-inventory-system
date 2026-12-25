@@ -15,3 +15,5 @@ Rails.application.config.filter_parameters += [:patient_observation, :patient_id
 Rails.application.config.filter_parameters += [:patient_intake, :clinic_membership, :treatment_plan, :treatment_goal, :treatment_activity, :medication_record, :patient_invoice, :financial_entry, :clinical_release, :observation_review, :reason]
 
 Rails.application.config.filter_parameters += [:notes, :reference_interval, :collection_context, :specimen_type, :device_method]
+
+Rails.application.config.filter_parameters += [:property, :tenant_id, :property_id, :property_lease, :maintenance_request, :property_condition, :property_payment_event, :rent_entry, :body]

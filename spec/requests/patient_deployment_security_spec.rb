@@ -21,7 +21,8 @@ RSpec.describe "Patient deployment security", type: :request do
     expect(user.suppliers).to be_empty
     expect(user.account_memberships).to be_empty
     get "/property/properties"
-    expect(response).to have_http_status(:forbidden)
+    expect(response).to redirect_to("/property/sign_in")
+    expect(user.property_memberships).to be_empty
     get patient_consultations_path
     expect(response).to have_http_status(:forbidden)
   end

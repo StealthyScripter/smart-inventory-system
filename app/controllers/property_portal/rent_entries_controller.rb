@@ -1,5 +1,5 @@
 module PropertyPortal
-  class RentEntriesController < Workspace::RecordsController
+  class RentEntriesController < RecordsController
     private
 
     def load_definition

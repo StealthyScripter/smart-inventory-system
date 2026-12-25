@@ -1,11 +1,12 @@
 Rails.application.routes.draw do
   get "company", to: "suite#company"
   get "apps/patient", to: "patient_portal/landing#index"
+  get "apps/property", to: "property_portal/landing#index"
   get "apps/:product", to: "suite#landing", as: :product_landing, constraints: { product: /inventory|property|patient/ }
   resource :workspace, only: [:show, :update]
   resource :business, only: [:edit, :update]
 
-  %w[inventory property].each do |product|
+  %w[inventory].each do |product|
     get "#{product}/sign_in", to: "sessions#new", defaults: { login_context: product }
     post "#{product}/sign_in", to: "sessions#create", defaults: { login_context: product }
     get "#{product}/sign_up", to: "merchant_registrations#new", defaults: { login_context: product }
@@ -25,8 +26,28 @@ Rails.application.routes.draw do
   post "patient/password", to: "patient_portal/passwords#create"
   get "patient/password/edit", to: "patient_portal/passwords#edit"
   patch "patient/password", to: "patient_portal/passwords#update"
+  get "property/sign_in", to: "property_portal/sessions#new"
+  post "property/sign_in", to: "property_portal/sessions#create"
+  delete "property/sign_out", to: "property_portal/sessions#destroy"
+  get "property/tenant/sign_in", to: "property_portal/sessions#new"
+  post "property/tenant/sign_in", to: "property_portal/sessions#create"
+  delete "property/tenant/sign_out", to: "property_portal/sessions#destroy"
+  get "property/sign_up", to: "property_portal/registrations#new"
+  post "property/sign_up", to: "property_portal/registrations#create"
+  get "property/activate", to: "property_portal/activations#show"
+  post "property/activate", to: "property_portal/activations#create"
+  get "property/password/new", to: "property_portal/passwords#new"
+  post "property/password", to: "property_portal/passwords#create"
+  get "property/password/edit", to: "property_portal/passwords#edit"
+  patch "property/password", to: "property_portal/passwords#update"
   namespace :property_portal, path: "property", as: :property do
-    resources :properties, :tenants, :rent_entries, except: [:show, :destroy]
+    root "overview#index"
+    get "tenant", to: "tenancy#show"
+    patch "tenant", to: "tenancy#update"
+    resource :workspace, only: [:show, :update], controller: "workspaces"
+    resources :invitations, only: [:create, :destroy]
+    resources :properties, :tenants, except: [:destroy]
+    resources :rent_entries, except: [:destroy]
   end
   namespace :patient_portal, path: "patient", as: :patient do
     namespace :care, path: "portal" do
@@ -179,7 +200,7 @@ Rails.application.routes.draw do
   when "company" then root "suite#company"
   when "inventory" then root "home#index"
   when "patient" then root "patient_portal/landing#index"
-  when "property" then root "suite#landing", defaults: { product: ENV.fetch("APP_PRODUCT") }
+  when "property" then root "property_portal/landing#index"
   else root "home#index"
   end
 

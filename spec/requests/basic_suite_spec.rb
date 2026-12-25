@@ -6,8 +6,9 @@ RSpec.describe "Basic Property and Patient workspaces", type: :request do
   let!(:profile) { MerchantProfile.create!(account: account, supplier: Supplier.create!(name: "Business"), display_name: "Business") }
 
   before do
+    PropertyMembership.create!(account: account, user: owner)
     ClinicMembership.create!(account: account, user: owner, roles: ["physician"])
-    post "/patient/sign_in", params: { email: owner.email, password: "password123" }
+    post "/property/sign_in", params: { email: owner.email, password: "password123" }
   end
 
   it "creates and edits property, tenant and monthly rent with a remaining balance" do
@@ -54,6 +55,7 @@ RSpec.describe "Basic Property and Patient workspaces", type: :request do
   end
 
   it "registers patients, reschedules and cancels appointments and retains authored notes" do
+    post "/patient/sign_in", params: { email: owner.email, password: "password123" }
     post patient_patients_path, params: { patient: { name: "Example Patient", date_of_birth: "2000-01-01" } }
     patient = Patient.sole
     post patient_appointments_path, params: { appointment: { patient_id: patient.id, starts_at: "2026-12-25T09:00", practitioner: "Dr Example" } }
@@ -80,15 +82,19 @@ RSpec.describe "Basic Property and Patient workspaces", type: :request do
     expect(response).to have_http_status(:not_found)
     post property_tenants_path, params: { tenant: { property_id: property.id, name: "Invalid" } }
     expect(response).to have_http_status(:not_found)
+    post "/patient/sign_in", params: { email: owner.email, password: "password123" }
     post patient_appointments_path, params: { appointment: { patient_id: patient.id, practitioner: "Other", starts_at: Time.current } }
     expect(response).to have_http_status(:not_found)
     post patient_consultations_path, params: { consultation: { patient_id: patient.id, notes: "Invalid", occurred_at: Time.current } }
     expect(response).to have_http_status(:not_found)
     expect([Tenant.count, Appointment.count, Consultation.count]).to eq([0, 0, 0])
+    post "/property/sign_in", params: { email: owner.email, password: "password123" }
     post property_properties_path, params: { property: { name: "My house", account_id: outsider.id } }
     expect(Property.find_by!(name: "My house").account).to eq(account)
+    post "/patient/sign_in", params: { email: owner.email, password: "password123" }
     get patient_patients_path
     expect(response.body).not_to include("Private patient")
+    post "/property/sign_in", params: { email: owner.email, password: "password123" }
     get property_properties_path
     expect(response.body).not_to include("Private house")
   end
@@ -99,6 +105,7 @@ RSpec.describe "Basic Property and Patient workspaces", type: :request do
     post "/patient/sign_in", params: { email: viewer.email, password: "password123" }
     get patient_patients_path
     expect(response).to have_http_status(:forbidden)
+    post "/property/sign_in", params: { email: viewer.email, password: "password123" }
     post property_properties_path, params: { property: { name: "Denied" } }
     expect(response).to have_http_status(:forbidden)
     expect(Property.count).to eq(0)
@@ -108,8 +115,12 @@ RSpec.describe "Basic Property and Patient workspaces", type: :request do
   end
 
   it "renders all new and edit forms with scoped selectors and validates required fields" do
-    [new_property_property_path, new_property_tenant_path, new_property_rent_entry_path,
-      new_patient_patient_path, new_patient_appointment_path, new_patient_consultation_path, edit_business_path].each do |path|
+    [new_property_property_path, new_property_tenant_path, new_property_rent_entry_path, edit_business_path].each do |path|
+      get path
+      expect(response).to have_http_status(:ok)
+    end
+    post "/patient/sign_in", params: { email: owner.email, password: "password123" }
+    [new_patient_patient_path, new_patient_appointment_path, new_patient_consultation_path].each do |path|
       get path
       expect(response).to have_http_status(:ok)
     end

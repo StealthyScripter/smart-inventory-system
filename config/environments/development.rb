@@ -1,9 +1,9 @@
 require "active_support/core_ext/integer/time"
 
 Rails.application.configure do
-  if ENV["APP_PRODUCT"] == "patient"
-    config.action_mailer.delivery_method = ENV.fetch("PATIENT_MAIL_DELIVERY", "file").to_sym
-    config.action_mailer.file_settings = { location: Rails.root.join("tmp/patient_mail") }
+  if %w[patient property].include?(ENV["APP_PRODUCT"])
+    config.action_mailer.delivery_method = ENV.fetch(ENV["APP_PRODUCT"] == "property" ? "PROPERTY_MAIL_DELIVERY" : "PATIENT_MAIL_DELIVERY", "file").to_sym
+    config.action_mailer.file_settings = { location: Rails.root.join("tmp", "#{ENV.fetch("APP_PRODUCT")}_mail") }
   end
   # Settings specified here will take precedence over those in config/application.rb.
 

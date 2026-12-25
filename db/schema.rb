@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_080000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_090000) do
   create_table "account_memberships", force: :cascade do |t|
     t.integer "account_id", null: false
     t.boolean "active", default: true, null: false
@@ -694,7 +694,31 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_080000) do
     t.integer "lock_version", default: 0, null: false
     t.string "name", null: false
     t.datetime "updated_at", null: false
+    t.string "identifier", null: false
+    t.string "property_type", default: "other", null: false
+    t.string "unit_number"
+    t.string "responsible_person"
+    t.string "occupancy_status", default: "unknown", null: false
+    t.text "description"
+    t.text "notes"
+    t.boolean "archived", default: false, null: false
     t.index ["account_id"], name: "index_properties_on_account_id"
+    t.index ["id", "account_id"], name: "index_properties_on_id_and_account_id", unique: true
+    t.index ["identifier"], name: "index_properties_on_identifier", unique: true
+  end
+
+  create_table "property_memberships", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.integer "user_id", null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "invited_at"
+    t.datetime "activated_at"
+    t.boolean "requires_existing_password", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "user_id"], name: "index_property_memberships_on_account_id_and_user_id", unique: true
+    t.index ["account_id"], name: "index_property_memberships_on_account_id"
+    t.index ["user_id"], name: "index_property_memberships_on_user_id"
   end
 
   create_table "purchase_order_items", force: :cascade do |t|
@@ -1007,6 +1031,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_080000) do
     t.index ["marketplace_section", "position"], name: "index_tags_on_marketplace_section_and_position"
   end
 
+  create_table "tenant_accesses", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.integer "tenant_id", null: false
+    t.integer "user_id", null: false
+    t.boolean "active", default: false, null: false
+    t.datetime "invited_at"
+    t.datetime "activated_at"
+    t.boolean "requires_existing_password", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_tenant_accesses_on_account_id"
+    t.index ["tenant_id", "user_id"], name: "index_active_tenant_identity", unique: true, where: "active = TRUE"
+    t.index ["tenant_id"], name: "index_tenant_accesses_on_tenant_id"
+    t.index ["user_id"], name: "index_tenant_accesses_on_user_id"
+  end
+
   create_table "tenants", force: :cascade do |t|
     t.integer "account_id", null: false
     t.boolean "active", default: true, null: false
@@ -1017,7 +1057,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_080000) do
     t.string "phone"
     t.integer "property_id", null: false
     t.datetime "updated_at", null: false
+    t.string "first_name"
+    t.string "last_name"
+    t.string "emergency_contact"
+    t.date "move_in_date"
+    t.date "move_out_date"
+    t.string "status", default: "active", null: false
+    t.text "notes"
     t.index ["account_id"], name: "index_tenants_on_account_id"
+    t.index ["id", "account_id"], name: "index_tenants_on_id_and_account_id", unique: true
     t.index ["property_id"], name: "index_tenants_on_property_id"
   end
 
@@ -1133,6 +1181,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_080000) do
     t.integer "patient_session_version", default: 0, null: false
     t.string "role", null: false
     t.datetime "updated_at", null: false
+    t.integer "property_session_version", default: 0, null: false
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["location_id"], name: "index_users_on_location_id"
   end
@@ -1265,6 +1314,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_080000) do
   add_foreign_key "products", "categories"
   add_foreign_key "products", "suppliers"
   add_foreign_key "properties", "accounts"
+  add_foreign_key "property_memberships", "accounts"
+  add_foreign_key "property_memberships", "users"
   add_foreign_key "purchase_order_items", "products"
   add_foreign_key "purchase_order_items", "purchase_orders"
   add_foreign_key "purchase_orders", "accounts"
@@ -1314,8 +1365,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_080000) do
   add_foreign_key "supplier_users", "suppliers"
   add_foreign_key "supplier_users", "users"
   add_foreign_key "taggings", "tags"
+  add_foreign_key "tenant_accesses", "accounts"
+  add_foreign_key "tenant_accesses", "tenants"
+  add_foreign_key "tenant_accesses", "tenants", column: ["tenant_id", "account_id"], primary_key: ["id", "account_id"]
+  add_foreign_key "tenant_accesses", "users"
   add_foreign_key "tenants", "accounts"
   add_foreign_key "tenants", "properties"
+  add_foreign_key "tenants", "properties", column: ["property_id", "account_id"], primary_key: ["id", "account_id"]
   add_foreign_key "treatment_activities", "accounts"
   add_foreign_key "treatment_activities", "appointments"
   add_foreign_key "treatment_activities", "medication_records"

@@ -1,0 +1,1 @@
+<h1>Password recovery</h1><p>Recovery instructions are sent to the email associated with active property access.</p><%= form_with url: "/property/password" do |f| %><%= f.label :email %><%= f.email_field :email, required: true %><%= f.submit "Send recovery instructions", class: "btn btn-primary" %><% end %>

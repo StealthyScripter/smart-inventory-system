@@ -19,6 +19,11 @@ class User < ApplicationRecord
 
   LOCATION_SCOPED_ROLES = %w[location_manager department_manager employee].freeze
 
+  has_many :property_memberships, dependent: :restrict_with_error
+  has_many :tenant_accesses, dependent: :restrict_with_error
+  generates_token_for :property_password_reset, expires_in: 30.minutes do
+    password_digest&.last(10)
+  end
   has_many :clinic_memberships, dependent: :restrict_with_error
   has_many :patient_accesses, dependent: :restrict_with_error
   generates_token_for :clinic_password_reset, expires_in: 30.minutes do
