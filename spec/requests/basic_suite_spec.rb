@@ -16,11 +16,11 @@ RSpec.describe "Basic Property and Patient workspaces", type: :request do
     property = Property.sole
     post property_tenants_path, params: { tenant: { property_id: property.id, name: "Resident", phone: "123" } }
     tenant = Tenant.sole
-    post property_rent_entries_path, params: { rent_entry: { tenant_id: tenant.id, period: "2026-12-24", amount_due: "500", amount_paid: "200" } }
+    post property_rent_entries_path, params: { rent_entry: { tenant_id: tenant.id, period: "2026-12-24", amount_due: "500", amount_paid: "200", received_on: Date.current, receipt_reason: "Fictional manual receipt" } }
     rent = RentEntry.sole
     expect(rent.period).to eq(Date.new(2026, 12, 1))
     expect(rent.balance).to eq(300)
-    patch property_rent_entry_path(rent), params: { rent_entry: { amount_paid: "500" } }
+    patch property_rent_entry_path(rent), params: { rent_entry: { amount_paid: "500", received_on: Date.current, receipt_reason: "Corrected cumulative receipt" } }
     expect(rent.reload.balance).to eq(0)
     post property_rent_entries_path, params: { rent_entry: { tenant_id: tenant.id, period: "2026-12-01", amount_due: "500", amount_paid: "0" } }
     expect(response).to have_http_status(:unprocessable_content)

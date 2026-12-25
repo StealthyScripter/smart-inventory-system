@@ -4,6 +4,7 @@ class Tenant < ApplicationRecord
   belongs_to :property
   has_many :rent_entries, dependent: :restrict_with_error
   account_owned_link :property
+  has_many :property_conditions, dependent: :restrict_with_error
   has_many :property_lease_tenants, dependent: :restrict_with_error
   has_many :property_leases, through: :property_lease_tenants
   has_many :maintenance_requests, dependent: :restrict_with_error
@@ -28,6 +29,6 @@ class Tenant < ApplicationRecord
   private
 
   def preserve_property_history
-    errors.add(:property, "cannot change after rent is recorded; create a new tenancy") if persisted? && will_save_change_to_property_id? && (rent_entries.exists? || property_lease_tenants.exists? || maintenance_requests.exists?)
+    errors.add(:property, "cannot change after rent is recorded; create a new tenancy") if persisted? && will_save_change_to_property_id? && (rent_entries.exists? || property_lease_tenants.exists? || maintenance_requests.exists? || property_conditions.exists?)
   end
 end

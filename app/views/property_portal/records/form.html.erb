@@ -1,7 +1,10 @@
+<% if @record.is_a?(RentEntry) %><p>Manual records only. Amount paid is the cumulative received total; corrections retain a signed historical event. Enter receipt date for a new receipt or correction date for an adjustment, and explain changes. No money is collected.</p><% end %>
 <h1><%= @record.persisted? ? "Edit" : "Add" %> <%= @record_class.model_name.human %></h1><% @record.errors.full_messages.each do |message| %><p role="alert"><%= message %></p><% end %>
 <%= form_with model: @record, url: @record.persisted? ? "#{@collection_path}/#{@record.id}" : @collection_path do |f| %><%= f.hidden_field :lock_version if @record.respond_to?(:lock_version) %>
 <% @fields.each do |field,type| %><div class="field"><%= f.label field %>
 <% if type.is_a?(Class) %><%= f.collection_select field, type.where(account: property_account).order(:id), :id, :name, include_blank: "Select" %>
 <% elsif type == :textarea %><%= f.text_area field %><% elsif type == :date %><%= f.date_field field %><% elsif type == :checkbox %><%= f.check_box field %><% elsif type == :money %><%= f.number_field field, step: "0.01", min: 0 %>
 <% elsif type == :property_type %><%= f.select field, %w[house apartment unit commercial land other] %><% elsif type == :occupancy_status %><%= f.select field, %w[occupied vacant unknown] %><% elsif type == :tenant_status %><%= f.select field, %w[active pending moved_out inactive] %>
+<% elsif type == :lease %><%= f.collection_select field, PropertyLease.where(account: property_account), :id, :identifier, include_blank: "None / historical" %>
+<% elsif type == :charge_type %><%= f.select field, %w[rent security_deposit] %>
 <% elsif type == :email %><%= f.email_field field %><% else %><%= f.text_field field %><% end %></div><% end %><%= f.submit "Save" %><%= link_to "Cancel", @collection_path %><% end %>

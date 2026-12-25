@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
   create_table "account_memberships", force: :cascade do |t|
     t.integer "account_id", null: false
     t.boolean "active", default: true, null: false
@@ -746,6 +746,39 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_100000) do
     t.index ["identifier"], name: "index_properties_on_identifier", unique: true
   end
 
+  create_table "property_conditions", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.integer "property_id", null: false
+    t.integer "tenant_id"
+    t.integer "property_lease_id"
+    t.integer "previous_id"
+    t.integer "reporter_id", null: false
+    t.date "inspection_date", null: false
+    t.string "record_type", null: false
+    t.string "area", null: false
+    t.string "item"
+    t.string "condition", null: false
+    t.text "description", null: false
+    t.text "damage_description"
+    t.text "notes"
+    t.text "internal_notes"
+    t.string "repair_status", default: "not_applicable", null: false
+    t.decimal "repair_cost", precision: 12, scale: 2
+    t.boolean "tenant_reported", default: false, null: false
+    t.boolean "released_to_tenants", default: false, null: false
+    t.text "follow_up_reason"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_property_conditions_on_account_id"
+    t.index ["id", "property_id", "account_id"], name: "index_property_condition_owner", unique: true
+    t.index ["previous_id"], name: "index_property_conditions_on_previous_id"
+    t.index ["property_id"], name: "index_property_conditions_on_property_id"
+    t.index ["property_lease_id"], name: "index_property_conditions_on_property_lease_id"
+    t.index ["reporter_id"], name: "index_property_conditions_on_reporter_id"
+    t.index ["tenant_id"], name: "index_property_conditions_on_tenant_id"
+    t.check_constraint "previous_id IS NULL OR previous_id < id", name: "property_condition_acyclic"
+  end
+
   create_table "property_documents", force: :cascade do |t|
     t.integer "account_id", null: false
     t.string "record_type", null: false
@@ -809,6 +842,30 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_100000) do
     t.index ["user_id"], name: "index_property_memberships_on_user_id"
   end
 
+  create_table "property_payment_events", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.integer "tenant_id", null: false
+    t.integer "property_id", null: false
+    t.integer "rent_entry_id", null: false
+    t.integer "recorder_id"
+    t.string "event_type", null: false
+    t.decimal "amount", precision: 12, scale: 2, null: false
+    t.string "currency", null: false
+    t.date "received_on"
+    t.string "payment_method"
+    t.string "reference"
+    t.string "submission_token"
+    t.text "reason"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "submission_token"], name: "index_property_receipt_token", unique: true, where: "submission_token IS NOT NULL"
+    t.index ["account_id"], name: "index_property_payment_events_on_account_id"
+    t.index ["property_id"], name: "index_property_payment_events_on_property_id"
+    t.index ["recorder_id"], name: "index_property_payment_events_on_recorder_id"
+    t.index ["rent_entry_id"], name: "index_property_payment_events_on_rent_entry_id"
+    t.index ["tenant_id"], name: "index_property_payment_events_on_tenant_id"
+  end
+
   create_table "purchase_order_items", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.integer "product_id", null: false
@@ -852,8 +909,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_100000) do
     t.date "period", null: false
     t.integer "tenant_id", null: false
     t.datetime "updated_at", null: false
+    t.integer "property_id", null: false
+    t.integer "property_lease_id"
+    t.string "charge_type", default: "rent", null: false
+    t.string "currency", null: false
+    t.date "due_on"
+    t.text "notes"
     t.index ["account_id"], name: "index_rent_entries_on_account_id"
-    t.index ["tenant_id", "period"], name: "index_rent_entries_on_tenant_id_and_period", unique: true
+    t.index ["id", "tenant_id", "account_id", "property_id"], name: "index_rent_entry_owner", unique: true
+    t.index ["property_id"], name: "index_rent_entries_on_property_id"
+    t.index ["property_lease_id"], name: "index_rent_entries_on_property_lease_id"
+    t.index ["tenant_id", "period", "charge_type"], name: "index_property_charge_period", unique: true
     t.index ["tenant_id"], name: "index_rent_entries_on_tenant_id"
     t.check_constraint "amount_due >= 0 AND amount_paid >= 0 AND amount_paid <= amount_due", name: "rent_valid_amounts"
   end
@@ -1412,6 +1478,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_100000) do
   add_foreign_key "products", "categories"
   add_foreign_key "products", "suppliers"
   add_foreign_key "properties", "accounts"
+  add_foreign_key "property_conditions", "accounts"
+  add_foreign_key "property_conditions", "properties"
+  add_foreign_key "property_conditions", "properties", column: ["property_id", "account_id"], primary_key: ["id", "account_id"]
+  add_foreign_key "property_conditions", "property_conditions", column: "previous_id"
+  add_foreign_key "property_conditions", "property_conditions", column: ["previous_id", "property_id", "account_id"], primary_key: ["id", "property_id", "account_id"]
+  add_foreign_key "property_conditions", "property_leases"
+  add_foreign_key "property_conditions", "property_leases", column: ["property_lease_id", "property_id", "account_id"], primary_key: ["id", "property_id", "account_id"]
+  add_foreign_key "property_conditions", "tenants"
+  add_foreign_key "property_conditions", "tenants", column: ["tenant_id", "account_id"], primary_key: ["id", "account_id"]
+  add_foreign_key "property_conditions", "users", column: "reporter_id"
   add_foreign_key "property_documents", "accounts"
   add_foreign_key "property_documents", "users", column: "uploader_id"
   add_foreign_key "property_lease_tenants", "accounts"
@@ -1424,6 +1500,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_100000) do
   add_foreign_key "property_leases", "property_leases", column: "previous_id"
   add_foreign_key "property_memberships", "accounts"
   add_foreign_key "property_memberships", "users"
+  add_foreign_key "property_payment_events", "accounts"
+  add_foreign_key "property_payment_events", "properties"
+  add_foreign_key "property_payment_events", "rent_entries"
+  add_foreign_key "property_payment_events", "rent_entries", column: ["rent_entry_id", "tenant_id", "account_id", "property_id"], primary_key: ["id", "tenant_id", "account_id", "property_id"]
+  add_foreign_key "property_payment_events", "tenants"
+  add_foreign_key "property_payment_events", "users", column: "recorder_id"
   add_foreign_key "purchase_order_items", "products"
   add_foreign_key "purchase_order_items", "purchase_orders"
   add_foreign_key "purchase_orders", "accounts"
@@ -1431,7 +1513,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_100000) do
   add_foreign_key "purchase_orders", "suppliers"
   add_foreign_key "purchase_orders", "users"
   add_foreign_key "rent_entries", "accounts"
+  add_foreign_key "rent_entries", "properties"
+  add_foreign_key "rent_entries", "properties", column: ["property_id", "account_id"], primary_key: ["id", "account_id"]
+  add_foreign_key "rent_entries", "property_leases"
+  add_foreign_key "rent_entries", "property_leases", column: ["property_lease_id", "property_id", "account_id"], primary_key: ["id", "property_id", "account_id"]
   add_foreign_key "rent_entries", "tenants"
+  add_foreign_key "rent_entries", "tenants", column: ["tenant_id", "account_id"], primary_key: ["id", "account_id"]
   add_foreign_key "reports", "accounts"
   add_foreign_key "reports", "users", column: "reporter_id"
   add_foreign_key "reviews", "accounts"

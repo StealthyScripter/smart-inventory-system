@@ -38,7 +38,7 @@ module PropertyPortal
       reset_session
       redirect_to @invitation.is_a?(TenantAccess) ? "/property/tenant/sign_in" : "/property/sign_in", status: :see_other, notice: "Access activated. Sign in with your password."
     rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotUnique => error
-      flash.now[:alert] = "This invitation cannot be activated. Ask the practice to review your access."
+      flash.now[:alert] = "This invitation cannot be activated. Ask the Property Manager to review your access."
       render :show, status: :unprocessable_content
     end
 
