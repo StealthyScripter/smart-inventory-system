@@ -7,7 +7,7 @@ class CheckoutsController < ApplicationController
 
   def create
     @order = CheckoutService.new(current_cart).create_order!
-    redirect_to checkout_path(order_id: @order.id), notice: "Draft order was created."
+    redirect_to customer_order_path(@order), notice: "Order submitted for merchant confirmation."
   rescue ActiveRecord::RecordInvalid
     redirect_to cart_path, alert: "Your cart could not be checked out."
   end

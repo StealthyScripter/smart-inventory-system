@@ -33,6 +33,7 @@
       <span class="meta-item">🏬 <%= product.supplier ? link_to(product.supplier.name, merchant_storefront_path(product.supplier)) : "Marketplace" %></span>
     </div>
 
+    <p class="card-meta"><%= product.customer_availability %></p>
     <% unless variant == :compact %>
       <div class="card-actions">
         <%= link_to "View product", catalog_product_path(product), class: "btn btn-secondary btn-compact" %>

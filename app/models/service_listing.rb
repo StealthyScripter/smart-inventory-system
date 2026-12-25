@@ -36,7 +36,7 @@ class ServiceListing < ApplicationRecord
   validates :starting_price, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
   validates_image_attachments :gallery_images, :before_images, :after_images
 
-  scope :publicly_listed, -> { where(status: "public", visibility: "public") }
+  scope :publicly_listed, -> { active_records.where(status: "public", visibility: "public", supplier_id: Supplier.open_for_public_sales.select(:id)) }
   scope :for_supplier, ->(supplier_ids) { where(supplier_id: supplier_ids) }
   scope :search, lambda { |query|
     return all if query.blank?

@@ -20,6 +20,7 @@ class CustomerRegistrationsController < ApplicationController
 
     reset_session
     session[:user_id] = @user.id
+    session[:inventory_workspace] = "shopping"
     redirect_to catalog_path, notice: "Welcome! Your customer account has been created."
   rescue ActiveRecord::RecordInvalid
     render :new, status: :unprocessable_content

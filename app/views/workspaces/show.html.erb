@@ -1,0 +1,9 @@
+<h1>Choose your Inventory workspace</h1>
+<p>Shopping and business operations use separate navigation. Switching does not change your permissions or selected organization.</p>
+<% if current_user.customer? || current_customer_account %>
+  <%= button_to "Shop as a customer", workspace_path, method: :patch, params: { workspace: "shopping" }, class: "btn btn-primary" %>
+<% end %>
+<% if @can_operate %>
+  <%= button_to "Business operations", workspace_path, method: :patch, params: { workspace: "operations" }, class: "btn btn-secondary" %>
+<% end %>
+<%= link_to "Public marketplace", root_path %>

@@ -1,0 +1,9 @@
+<h1>Edit customer account</h1>
+<% @user.errors.full_messages.each do |message| %><p role="alert"><%= message %></p><% end %>
+<%= form_with model: @user, url: customer_profile_path, method: :patch do |f| %>
+<div class="form-group"><%= f.label :first_name %><%= f.text_field :first_name, required: true, class: "form-input" %></div>
+<div class="form-group"><%= f.label :last_name %><%= f.text_field :last_name, required: true, class: "form-input" %></div>
+<div class="form-group"><%= f.label :email %><%= f.email_field :email, required: true, class: "form-input" %></div>
+<div class="form-group"><%= label_tag :current_password, "Current password (required to change email)" %><%= password_field_tag :current_password, nil, autocomplete: "current-password", class: "form-input" %></div>
+<%= f.submit "Save account details", class: "btn btn-primary" %><%= link_to "Cancel", customer_profile_path %>
+<% end %>

@@ -28,6 +28,31 @@ class StockPosting
     end
   end
 
+  def purchase_receipt!(location:, quantity:, order:, token:)
+    units = count(quantity)
+    raise Invalid, "Enter a positive receipt quantity." unless units.positive?
+    validate_token!(token)
+    product.with_lock do
+      location.lock!
+      unless order.supplier_id == product.supplier_id && order.account_id == account_id
+        raise Invalid, "Purchase ownership needs review."
+      end
+      key = "purchase:#{order.id}:#{product.id}:#{token}"
+      previous = StockMovement.find_by(operation_key: key)
+      if previous
+        unless previous.quantity == units && previous.destination_location_id == location.id && previous.reference == order
+          raise Invalid, "This purchase receipt was already used with different details."
+        end
+        next :duplicate
+      end
+      level = product.stock_levels.lock.find_or_initialize_by(location: location)
+      target = level.current_quantity + units
+      raise Invalid, "Receipt exceeds stock limit." if target > 2_147_483_647
+      post!(level, target, movement_type: "purchase", reference: order, operation_key: key, notes: "Received #{order.order_number}")
+      :posted
+    end
+  end
+
   def entry!(location:, kind:, quantity:, token:, reason:, units_per_pack: 1, conversion_id: nil)
     raise Invalid, "Choose receive or issue." unless %w[receipt issue].include?(kind)
     raise Invalid, "Enter a reason for issuing stock." if kind == "issue" && reason.blank?

@@ -1,0 +1,5 @@
+<h1>Sale #<%= @sale.id %></h1><p><%= @sale.transaction_date %> · Recorded by <%= @sale.user.full_name %></p>
+<div class="ui-card"><p><%= @sale.product.name %> at <%= @sale.location.name %></p>
+<p><%= @sale.quantity %> × <%= currency(@sale.unit_price, @sale.product.currency) %> = <%= currency(@sale.total_amount, @sale.product.currency) %></p>
+<p>Customer: <%= @sale.customer_name.presence || "Not recorded" %></p></div>
+<%= link_to "Sales history", sales_path %><button class="btn btn-secondary" data-controller="print" data-action="print#print">Print record</button>

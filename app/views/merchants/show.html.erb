@@ -6,6 +6,8 @@
     <%= link_to "Back to Catalog", catalog_path, class: "btn btn-secondary" %>
   </div>
 
+  <p>★ <%= number_with_precision(@merchant.average_rating, precision: 2) %></p>
+  <% if @merchant.public_shop? %>
   <div class="merchant-hero">
     <div class="hero-media">
       <% if @merchant.banner.attached? %>
@@ -31,6 +33,12 @@
     </aside>
   </div>
 
+  <% end %>
+  <%= form_with url: merchant_storefront_path(@merchant), method: :get, class: "filter-bar" do |f| %>
+    <%= f.label :q, "Search this store" %><%= f.search_field :q, value: params[:q] %>
+    <%= f.label :sort %><%= f.select :sort, [["Name", ""], ["Price: low to high", "price_asc"], ["Price: high to low", "price_desc"], ["Newest", "newest"]], selected: params[:sort] %>
+    <%= f.submit "Search store", class: "btn btn-primary" %>
+  <% end %>
   <div class="section-header">
     <h3 class="section-title">Products</h3>
   </div>

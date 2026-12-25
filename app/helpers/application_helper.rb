@@ -131,7 +131,7 @@ module ApplicationHelper
         {
           label: "Sign in",
           subtitle: "Account",
-          path: login_path,
+          path: customers_sign_in_path,
           aria_label: "Account"
         }
       end
@@ -139,7 +139,7 @@ module ApplicationHelper
       {
         label: "Sign in",
         subtitle: "Account",
-        path: login_path,
+        path: customers_sign_in_path,
         aria_label: "Sign in / Account"
       }
     end
@@ -171,10 +171,12 @@ module ApplicationHelper
   end
 
   def customer_navigation?
-    customer? && current_merchant_account.blank?
+    customer? && (current_merchant_account.blank? ||
+      (session[:inventory_workspace] == "shopping" && !request.path.start_with?("/merchant")))
   end
 
   def merchant_navigation?
+    return false if session[:inventory_workspace] == "shopping" && !request.path.start_with?("/merchant")
     current_merchant_account.present? || legacy_supplier_merchant?
   end
 
@@ -213,14 +215,25 @@ module ApplicationHelper
   end
 
   def admin_navigation_items
-    [
-      { label: "Dashboard", path: dashboard_path, icon: :dashboard },
-      { label: "Products", path: products_path, icon: :products },
-      { label: "Inventory", path: inventory_path, icon: :inventory },
-      { label: "Suppliers", path: suppliers_path, icon: :store },
-      { label: "Locations", path: locations_path, icon: :locations },
-      { label: "Users", path: admin_users_path, icon: :team }
-    ]
+    items = [{ label: "Marketplace", path: root_path, icon: :store }]
+    if can_access_back_office?
+      items += [
+        { label: "Dashboard", path: dashboard_path, icon: :dashboard },
+        { label: "Products", path: products_path, icon: :products },
+        { label: "Inventory", path: inventory_path, icon: :inventory },
+        { label: "Suppliers", path: suppliers_path, icon: :store },
+        { label: "Locations", path: locations_path, icon: :locations }
+      ]
+    end
+    items << { label: "Users", path: admin_users_path, icon: :team } if can_manage_users?
+    if can_adjust_inventory?
+      items << { label: "Sales history", path: sales_path, icon: :orders }
+      items << { label: "Saved forecasts", path: forecasting_path, icon: :analytics }
+    end
+    if can_manage_suppliers? && can_adjust_inventory?
+      items << { label: "Purchase orders", path: purchase_orders_path, icon: :orders }
+    end
+    items
   end
 
   def nav_icon(name)
@@ -254,6 +267,9 @@ module ApplicationHelper
   end
 
   def merchant_account_label
+    if current_merchant_account && (membership = current_account_membership(current_merchant_account))
+      return { "owner" => "Business owner", "admin" => "Business admin", "manager" => "Manager" }.fetch(membership.role, membership.role.humanize)
+    end
     return "Business admin" if enterprise_merchant_navigation?
 
     "Seller workspace"

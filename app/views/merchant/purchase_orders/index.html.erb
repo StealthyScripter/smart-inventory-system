@@ -1,0 +1,7 @@
+<h1>Purchase orders</h1>
+<p>Supplier procurement and receiving. Stock changes only when an ordered purchase is received.</p>
+<%= link_to "New purchase order", "#{@purchase_path}/new", class: "btn btn-primary" %>
+<div class="table-container"><table class="table"><thead><tr><th>Reference</th><th>Supplier</th><th>Date</th><th>Total</th><th>Status</th></tr></thead><tbody>
+<% @orders.each do |order| %><tr><td><%= link_to order.order_number, "#{@purchase_path}/#{order.id}" %></td><td><%= order.supplier.name %></td><td><%= order.order_date %></td><td><%= currency(order.total_amount, order.currency) %></td><td><%= order.status.humanize %></td></tr><% end %>
+</tbody></table><% if @orders.empty? %><p>No purchase orders.</p><% end %></div>
+<p>Showing the latest 100 purchase orders. Historical purchases remain stored.</p>

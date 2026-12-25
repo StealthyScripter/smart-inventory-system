@@ -21,6 +21,7 @@
 
   <% account = marketplace_home_account %>
   <div class="marketplace-home-actions">
+    <%= link_to "Switch workspace", workspace_path, class: "btn btn-secondary" if logged_in? %>
     <%= link_to account[:path], class: "marketplace-home-account", aria: { label: account[:aria_label] } do %>
       <span class="marketplace-home-account__label"><%= account[:label] %></span>
       <span class="marketplace-home-account__eyebrow"><%= account[:subtitle] %></span>

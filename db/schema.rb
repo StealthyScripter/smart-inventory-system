@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_020000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_030000) do
   create_table "account_memberships", force: :cascade do |t|
     t.integer "account_id", null: false
     t.boolean "active", default: true, null: false
@@ -435,16 +435,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_020000) do
   end
 
   create_table "purchase_orders", force: :cascade do |t|
+    t.integer "account_id"
     t.datetime "created_at", null: false
+    t.string "currency", null: false
     t.date "expected_delivery_date"
     t.date "order_date", null: false
     t.string "order_number", null: false
+    t.string "receipt_token"
+    t.datetime "received_at"
+    t.integer "received_location_id"
     t.string "status", default: "pending"
     t.integer "supplier_id", null: false
     t.decimal "total_amount", precision: 10, scale: 2, default: "0.0"
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
+    t.index ["account_id"], name: "index_purchase_orders_on_account_id"
     t.index ["order_number"], name: "index_purchase_orders_on_order_number", unique: true
+    t.index ["received_location_id"], name: "index_purchase_orders_on_received_location_id"
     t.index ["supplier_id"], name: "index_purchase_orders_on_supplier_id"
     t.index ["user_id"], name: "index_purchase_orders_on_user_id"
   end
@@ -830,6 +837,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_020000) do
   add_foreign_key "properties", "accounts"
   add_foreign_key "purchase_order_items", "products"
   add_foreign_key "purchase_order_items", "purchase_orders"
+  add_foreign_key "purchase_orders", "accounts"
+  add_foreign_key "purchase_orders", "locations", column: "received_location_id"
   add_foreign_key "purchase_orders", "suppliers"
   add_foreign_key "purchase_orders", "users"
   add_foreign_key "rent_entries", "accounts"

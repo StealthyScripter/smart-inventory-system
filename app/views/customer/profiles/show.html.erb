@@ -22,6 +22,8 @@
     <% end %>
   </nav>
 
+  <%= link_to "Edit account details", edit_customer_profile_path, class: "btn btn-secondary" %>
+  <%= link_to "Switch workspace", workspace_path, class: "btn btn-secondary" %>
   <div class="customer-profile__list" role="list" aria-label="Profile options">
     <%= link_to customer_profile_path, class: "customer-profile__row", role: "listitem" do %>
       <span class="customer-profile__row-icon"><%= nav_icon(:profile) %></span>

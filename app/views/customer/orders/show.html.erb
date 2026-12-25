@@ -1,4 +1,5 @@
 <% content_for :page_title, @order.order_number %>
+<% if @order.status == "pending" %><%= button_to "Start Manual Payment", payments_path(order_id: @order.id), method: :post, class: "btn btn-secondary" %><% end %>
 
 <section class="page-section">
   <div class="section-header">

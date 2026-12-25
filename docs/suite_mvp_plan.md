@@ -1,3 +1,5 @@
+> Current sequencing: the later suite-restoration clarification supersedes parallel delivery. Finish and verify Inventory, pause for approval, then Patient, pause again, then lightweight Property with only Property Manager and Tenant operational roles. Inventory's default is the public marketplace; `/apps/inventory` is optional product information. See the [Inventory gate](inventory_completion_register.md).
+
 # Immediate release: ten basic modules
 
 The delivery instruction of 23 December 2026 supersedes the earlier 139-feature release plan. Establish a working baseline in all three applications now. Reuse authentication, active business memberships, ERB layouts, CRUD and the existing inventory posting service. Preserve working marketplace and other functionality. Engineering, optimization and expansion follow this baseline.

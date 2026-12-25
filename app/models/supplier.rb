@@ -31,6 +31,11 @@ class Supplier < ApplicationRecord
 
   before_validation :normalize_shop_slug
 
+  scope :open_for_public_sales, -> {
+    inactive = MerchantProfile.joins(:account).where.not(accounts: { status: "active" }).where.not(supplier_id: nil).select(:supplier_id)
+    active_records.where.not(shop_status: "paused").where.not(id: inactive)
+  }
+
   scope :search, lambda { |query|
     return all if query.blank?
 
@@ -42,7 +47,7 @@ class Supplier < ApplicationRecord
   end
 
   def public_shop?
-    shop_status == "public"
+    shop_status == "public" && discarded_at.nil? && (merchant_account.nil? || merchant_account.active?)
   end
 
   def soft_delete!

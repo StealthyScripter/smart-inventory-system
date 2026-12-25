@@ -1,0 +1,11 @@
+<% content_for :page_title, "Daily operations" %>
+<section class="merchant-page"><h1>Daily operations</h1>
+<p><%= current_merchant_account.name %> · <%= current_account_membership(current_merchant_account).role.humanize %></p>
+<% if current_user.location %><p>Assigned location: <%= current_user.location.name %></p><% end %>
+<p>Your assigned permissions determine which tasks are available. Business reports and team administration remain restricted.</p>
+<div class="card-grid">
+<% if can_manage_merchant?(:view_inventory) %><article class="ui-card"><h2>Stock lookup</h2><%= link_to "Local Inventory", merchant_inventory_path, class: "btn btn-primary" %></article><% end %>
+<% if can_manage_merchant?(:adjust_stock) %><article class="ui-card"><h2>Receiving and counts</h2><%= link_to "Receive or issue stock", merchant_inventory_path %> · <%= link_to "Stock counts", merchant_stock_counts_path %></article><% end %>
+<% if can_manage_merchant?(:view_orders) %><article class="ui-card"><h2>Order preparation</h2><%= link_to "Orders", merchant_orders_path, class: "btn btn-primary" %></article><% end %>
+<% if can_manage_merchant?(:manage_catalog) %><article class="ui-card"><h2>Product management</h2><%= link_to "Marketplace Listings", merchant_catalog_path %></article><% end %>
+</div></section>

@@ -4,6 +4,7 @@
   <header class="merchant-page-header">
     <div>
       <span class="merchant-page-kicker"><%= merchant_account_label %></span>
+      <p><%= current_account_membership(current_merchant_account)&.role&.humanize || "Merchant" %> workspace</p>
       <h1>Today at <%= merchant_suppliers.map(&:name).to_sentence %></h1>
       <p>Listings, fulfillment, stock, and services at a glance.</p>
     </div>
@@ -47,8 +48,9 @@
 
   <div class="stat-card merchant-metric-card">
     <%= nav_icon(:analytics) %>
-    <div class="stat-header"><span class="stat-title">Sales</span></div>
+    <div class="stat-header"><span class="stat-title">Order value</span></div>
     <div class="stat-value"><%= currency(@sales_summary[:sales_total], @sales_summary[:currency]) %></div>
+    <p>All order statuses; this is not collected revenue.</p>
   </div>
 </div>
 
@@ -81,6 +83,9 @@
   <div class="table-container">
     <div class="table-header">
       <h3 class="table-title">Merchant Tools</h3>
+      <% if can_manage_merchant?(:manage_orders) %><%= link_to "Sales history", sales_path, class: "btn btn-secondary" %><% end %>
+      <% if can_manage_merchant?(:manage_inventory) %><%= link_to "Saved demand forecasts", forecasting_path, class: "btn btn-secondary" %><% end %>
+      <% if can_manage_merchant?(:manage_catalog) && can_manage_merchant?(:adjust_stock) %><%= link_to "Purchase orders", merchant_purchase_orders_path, class: "btn btn-secondary" %><% end %>
     </div>
     <div class="card-grid">
       <% if can_manage_merchant?(:manage_catalog) %>

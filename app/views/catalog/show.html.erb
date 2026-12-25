@@ -28,7 +28,7 @@
         <div class="card-meta">
           <span>🏷 <%= @product.category.name %></span>
           <span>★ <%= number_with_precision(@product.average_rating, precision: 1) %></span>
-          <span class="badge <%= status_badge_class(@listing.availability) %>"><%= @listing.availability.titleize %></span>
+          <span class="badge <%= status_badge_class(@listing.availability) %>"><%= @product.customer_availability %></span>
         </div>
       </div>
       <div class="card-meta">🏬

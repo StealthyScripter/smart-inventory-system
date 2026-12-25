@@ -26,7 +26,7 @@
 
       <div style="margin-top: 1rem; text-align: center;">
         <p style="color: var(--muted-text);">Don't have an account?
-          <%= link_to "Sign up", suite_product ? "/#{suite_product}/sign_up" : @login_context == "merchant" ? merchants_sign_up_path : (@login_context == "customer" ? customers_sign_up_path : signup_path) %>
+          <%= link_to "Sign up", @login_context == "customer" ? customers_sign_up_path : (@login_context == "merchant" ? merchants_sign_up_path : (suite_product ? "/#{suite_product}/sign_up" : signup_path)) %>
         </p>
       </div>
     <% end %>

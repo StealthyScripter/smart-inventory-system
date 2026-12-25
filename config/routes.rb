@@ -1,6 +1,7 @@
 Rails.application.routes.draw do
   get "company", to: "suite#company"
   get "apps/:product", to: "suite#landing", as: :product_landing, constraints: { product: /inventory|property|patient/ }
+  resource :workspace, only: [:show, :update]
   resource :business, only: [:edit, :update]
 
   %w[inventory property patient].each do |product|
@@ -44,7 +45,14 @@ Rails.application.routes.draw do
     resources :moderation_actions, only: [:create]
   end
 
+  get "sales", to: "inventory_history#sales", as: :sales
+  get "sales/:id", to: "inventory_history#sale", as: :sale
+  get "forecasting", to: "inventory_history#forecasts", as: :forecasting
+
+  resources :purchase_orders, only: [:index, :show, :new, :create, :update]
+
   namespace :merchant do
+    resources :purchase_orders, only: [:index, :show, :new, :create, :update]
     resources :sales, only: [:index, :create]
     root "dashboard#index"
     get "accounts", to: "accounts#index"
@@ -87,7 +95,7 @@ Rails.application.routes.draw do
   end
 
   namespace :customer do
-    resource :profile, only: [:show]
+    resource :profile, only: [:show, :edit, :update]
     resources :orders, only: [:index, :show]
     resources :service_bookings, only: [:index, :update]
     resources :conversations, only: [:index]
@@ -126,7 +134,8 @@ Rails.application.routes.draw do
   get "home", to: "home#index"
   case ENV["APP_PRODUCT"]
   when "company" then root "suite#company"
-  when "inventory", "property", "patient" then root "suite#landing", defaults: { product: ENV.fetch("APP_PRODUCT") }
+  when "inventory" then root "home#index"
+  when "property", "patient" then root "suite#landing", defaults: { product: ENV.fetch("APP_PRODUCT") }
   else root "home#index"
   end
 

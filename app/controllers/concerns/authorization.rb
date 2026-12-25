@@ -40,7 +40,7 @@ module Authorization
   end
 
   def customer?
-    current_user&.customer?
+    current_user&.customer? || (session[:inventory_workspace] == "shopping" && current_customer_account.present?)
   end
 
   def guest?

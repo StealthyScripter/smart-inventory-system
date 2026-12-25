@@ -42,6 +42,9 @@
       <% end %>
     <% end %>
 
+    <% if can_manage_merchant?(:manage_catalog) && can_manage_merchant?(:adjust_stock) %><%= link_to "Purchase orders", merchant_purchase_orders_path, class: "customer-profile__row" %><% end %>
+    <% if can_manage_merchant?(:manage_orders) %><%= link_to "Sales history", sales_path, class: "customer-profile__row" %><% end %>
+    <% if can_manage_merchant?(:manage_inventory) %><%= link_to "Saved demand forecasts", forecasting_path, class: "customer-profile__row" %><% end %>
     <% if @can_manage_catalog %>
       <%= link_to merchant_catalog_path, class: "customer-profile__row", role: "listitem" do %>
         <span class="customer-profile__row-icon"><%= nav_icon(:catalog) %></span>

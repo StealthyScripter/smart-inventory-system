@@ -13,7 +13,7 @@ class SearchService
     listings = MarketplaceListing.visible
                                   .products
                                   .joins(product: [:category])
-                                  .merge(Product.where(marketplace_status: "public").marketplace_available)
+                                  .merge(Product.active_records.marketplace_supplier_available.where(marketplace_status: "public").marketplace_available)
                                   .search(query)
                                   .for_category(params[:category_id])
                                   .for_supplier(merchant_id)
@@ -39,7 +39,7 @@ class SearchService
   end
 
   def merchants(limit: DEFAULT_LIMIT)
-    merchants = Supplier.where(id: discoverable_supplier_ids).search(query)
+    merchants = Supplier.open_for_public_sales.where(id: discoverable_supplier_ids).search(query)
     merchants = merchants.joins(:tags).where(tags: { id: params[:tag_id] }) if params[:tag_id].present?
 
     merchants.left_joins(:reviews)

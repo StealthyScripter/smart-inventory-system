@@ -2,11 +2,11 @@
 
 <article class="ui-card media-card marketplace-card marketplace-card--merchant marketplace-card--<%= variant %>">
   <div class="marketplace-merchant-card__media">
-    <% if merchant.banner.attached? %>
+    <% if merchant.public_shop? && merchant.banner.attached? %>
       <%= image_tag merchant.banner, alt: "#{merchant.name} banner" %>
-    <% elsif merchant.logo.attached? %>
+    <% elsif merchant.public_shop? && merchant.logo.attached? %>
       <%= image_tag merchant.logo, alt: "#{merchant.name} logo" %>
-    <% elsif safe_media_url?(merchant.shop_image_url) %>
+    <% elsif merchant.public_shop? && safe_media_url?(merchant.shop_image_url) %>
       <img src="<%= merchant.shop_image_url %>" alt="<%= merchant.name %>">
     <% else %>
       <div class="marketplace-card__fallback marketplace-card__fallback--merchant">
@@ -19,7 +19,7 @@
   <div class="card-body">
     <div class="card-meta">
       <span>★ <%= number_with_precision(merchant.average_rating, precision: 1) %></span>
-      <% if merchant.address.present? %>
+      <% if merchant.public_shop? && merchant.address.present? %>
         <span class="meta-item">📍 <%= truncate(merchant.address, length: 42) %></span>
       <% end %>
     </div>

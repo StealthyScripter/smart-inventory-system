@@ -1,0 +1,5 @@
+<h1>Sales history</h1><p>Recorded sales and price snapshots. Historical transactions are retained.</p>
+<% if current_merchant_account && can_manage_merchant?(:adjust_stock) %><%= link_to "Record a manual sale", merchant_sales_path, class: "btn btn-primary" %><% end %>
+<div class="table-container"><table class="table"><thead><tr><th>Reference</th><th>Date</th><th>Product</th><th>Location</th><th>Quantity</th><th>Recorded total</th></tr></thead><tbody>
+<% @sales.each do |sale| %><tr><td><%= link_to "Sale ##{sale.id}", sale_path(sale) %></td><td><%= sale.transaction_date %></td><td><%= sale.product.name %></td><td><%= sale.location.name %></td><td><%= sale.quantity %></td><td><%= currency(sale.total_amount, sale.product.currency) %></td></tr><% end %>
+</tbody></table><% if @sales.empty? %><p>No recorded sales in your authorized scope.</p><% end %></div><%= pagination_controls(@sales) %>

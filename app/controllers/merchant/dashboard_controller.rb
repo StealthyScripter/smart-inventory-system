@@ -1,6 +1,10 @@
 module Merchant
   class DashboardController < BaseController
     def index
+      membership = current_account_membership(current_merchant_account)
+      if membership && !membership.role.in?(%w[owner admin manager])
+        return render "merchant/dashboard/operations"
+      end
       @can_switch_shops = merchant_memberships.many?
       @products = merchant_products.includes(:stock_levels)
       @product_count = @products.count

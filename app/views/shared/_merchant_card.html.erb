@@ -1,7 +1,7 @@
 <article class="ui-card media-card merchant-card marketplace-card">
-  <% if merchant.banner.attached? %>
+  <% if merchant.public_shop? && merchant.banner.attached? %>
     <%= image_tag merchant.banner, class: "merchant-banner", alt: "#{merchant.name} banner" %>
-  <% elsif merchant.shop_image_url.present? %>
+  <% elsif merchant.public_shop? && safe_media_url?(merchant.shop_image_url) %>
     <img class="merchant-banner" src="<%= merchant.shop_image_url %>" alt="<%= merchant.name %> storefront">
   <% else %>
     <div class="merchant-banner placeholder-media" role="img" aria-label="<%= merchant.name %> storefront placeholder">
@@ -13,7 +13,7 @@
     <h3 class="card-title"><%= link_to merchant.name, merchant_storefront_path(merchant) %></h3>
     <div class="card-meta">
       <span aria-label="Rating">★ <%= number_with_precision(merchant.average_rating, precision: 1) %></span>
-      <% if merchant.address.present? %><span>📍 <%= truncate(merchant.address, length: 42) %></span><% end %>
+      <% if merchant.public_shop? && merchant.address.present? %><span>📍 <%= truncate(merchant.address, length: 42) %></span><% end %>
     </div>
   </div>
   <div class="card-actions">

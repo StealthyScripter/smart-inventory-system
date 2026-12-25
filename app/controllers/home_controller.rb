@@ -81,7 +81,7 @@ class HomeController < ApplicationController
       when Product
         record.publicly_listed?
       when ServiceListing
-        record.status == "public" && record.visibility == "public"
+        ServiceListing.publicly_listed.exists?(id: record.id)
       when Supplier
         record.public_shop?
       else

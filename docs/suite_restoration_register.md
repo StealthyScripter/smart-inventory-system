@@ -4,7 +4,7 @@ Starting commit: e51d8af. Working tree clean. Rails 8.1.1, Ruby 3.4.4, importmap
 
 1. Audit history and reproduce tests; produce regression inventory.
 2. Restore Inventory marketplace root, role-aware sign-in/navigation and public storefront protection. Reconnect historically removed purchase orders using current StockPosting rules, preserve checkout snapshots and fulfillment deduction semantics.
-3. Repair fresh migration ordering without changing existing data. Strengthen clinical ownership/history, controlled units and complete historical charts.
+3. Repair fresh migration ordering as an Inventory prerequisite; verify upgrades without changing existing data. Patient-specific integrity/units/charts wait for the Patient gate.
 4. Add explicit clinical roles and independent patient identity access, reception/check-in/intake/physician workflow and safe release controls.
 5. Add clinical catalog, documented calculations, treatment goals/tasks, medication history, manual billing ledger and database-derived administrative reports; inspect authorized prototype before visual changes.
 6. Extend Property with small dedicated screens, leases/documents, maintenance, manual payments and historical conditions/attachments.
@@ -34,3 +34,8 @@ No speculative forecasting, external clinical/payment integrations, new frontend
 | Suite | Shared identity/organization/audit | Existing User, AccountMembership, Account, AuditLog | Present; distinct platform and membership roles | Preserved; keep application policies separate |
 
 Baseline reproduced: SQLite 428 examples and PostgreSQL 429 examples, zero failures. Fresh PostgreSQL migration failure reproduced at the users/location dependency. Approved Patient Site version 2 source at e201a81d was obtained read-only through authorized Sites access; no prototype publication changes.
+
+
+## Sequential clarification and current gate
+
+Only Smart Inventory is active. Its [completion register](inventory_completion_register.md) records restoration, verification and limitations. Patient feature development has not begun; authorized prototype source inspection was read-only. Stop for user approval after Inventory. Stop again after Patient before Property; Property has only Property Manager and Tenant operational roles. Shared infrastructure does not imply cross-application business permissions.

@@ -14,6 +14,7 @@
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
     <%= render partial: "layouts/styles" %>
+    <%= stylesheet_link_tag "inventory", "data-turbo-track": "reload" %>
   </head>
 
   <body class="<%= content_for?(:body_class) ? yield(:body_class) : account_theme_class %>">
@@ -45,6 +46,7 @@
               <% end %>
 
               <div class="topbar-actions">
+                <%= link_to "Workspaces", workspace_path, class: "btn btn-secondary workspace-switch", aria: { label: "Switch workspace" } %>
                 <% if customer_navigation? %>
                   <%= link_to cart_path, class: "topbar-action topbar-action--cart", aria: { label: "Cart" } do %>
                     <%= nav_icon(:cart) %>
@@ -98,6 +100,9 @@
       <% end %>
     <% else %>
       <div class="content-area public-shell">
+        <% if controller_name.in?(%w[catalog search merchants services]) %>
+          <%= render "home/header" %><%= render "home/menu_strip" %>
+        <% end %>
         <% flash.each do |type, message| %>
           <div class="alert flash-<%= type %>"><%= message %></div>
         <% end %>

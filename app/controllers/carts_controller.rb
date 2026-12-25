@@ -58,6 +58,11 @@ class CartsController < ApplicationController
   end
 
   def requested_quantity
-    [params[:quantity].to_i, 1].max
+    quantity = Integer(params.fetch(:quantity, 1).to_s, 10) rescue nil
+    unless quantity && quantity.between?(1, 2_147_483_647)
+      current_cart.errors.add(:base, "Enter a positive whole quantity within the stock limit.")
+      raise ActiveRecord::RecordInvalid, current_cart
+    end
+    quantity
   end
 end

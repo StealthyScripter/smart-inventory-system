@@ -1,0 +1,19 @@
+/* Inventory-only account shell refinements; clinical/property shells remain separate. */
+.app-shell--account .topbar--account { flex-wrap: wrap; gap: 12px; }
+.app-shell--account .topbar--account .topbar-brand { flex: 1 1 360px; flex-wrap: wrap; }
+.app-shell--account .topbar--account .brand-link { flex: 0 0 auto; }
+.app-shell--account .topbar--account .topbar-title { max-width: none; white-space: normal; overflow: visible; }
+.app-shell--account .topbar--account .top-search { flex: 1 1 280px; min-width: 160px; }
+.app-shell--account .topbar--account .topbar-actions { flex: 0 0 auto; flex-wrap: wrap; }
+.app-shell--account .topbar--account .topbar-action { flex-shrink: 0; white-space: nowrap; }
+.app-shell--account .topbar--account .workspace-switch { white-space: nowrap; }
+.merchant-dashboard .table-header { flex-wrap: wrap; gap: 12px; }
+.merchant-dashboard .table-header .table-title { flex-basis: 100%; }
+.merchant-dashboard .merchant-page-header { flex-wrap: wrap; gap: 16px; }
+@media (max-width: 1000px) {
+  .app-shell--account .topbar--account .topbar-brand { flex-basis: 100%; }
+}
+@media (max-width: 560px) {
+  .app-shell--account .topbar--account .topbar-brand { width: 100%; }
+  .app-shell--account .topbar--account .top-search { flex-basis: 100%; width: 100%; order: 3; }
+}

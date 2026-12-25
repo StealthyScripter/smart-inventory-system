@@ -1,0 +1,11 @@
+<h1><%= @order.order_number %></h1><p><%= @order.supplier.name %> · <%= @order.status.humanize %> · <%= @order.order_date %></p>
+<div class="table-container"><table class="table"><thead><tr><th>Product</th><th>Quantity</th><th>Unit cost</th><th>Line total</th></tr></thead><tbody>
+<% @order.purchase_order_items.includes(:product).each do |line| %><tr><td><%= line.product.name %></td><td><%= line.quantity %></td><td><%= line.unit_cost.nil? ? "Unknown legacy cost" : currency(line.unit_cost, @order.currency) %></td><td><%= line.total_cost.nil? ? "Unknown legacy cost" : currency(line.total_cost, @order.currency) %></td></tr><% end %>
+</tbody></table></div><p>Total: <%= currency(@order.total_amount, @order.currency) %></p>
+<% if @order.status == "pending" %><%= button_to "Mark ordered", "#{@purchase_path}/#{@order.id}", method: :patch, params: { operation: "order" }, class: "btn btn-primary" %><% end %>
+<% if @order.status == "ordered" %><%= form_with url: "#{@purchase_path}/#{@order.id}", method: :patch do |f| %>
+<%= f.hidden_field :operation, value: "receive" %><%= f.label :location_id, "Receiving location" %><%= f.collection_select :location_id, @locations, :id, :name, { prompt: "Select receiving location" }, required: true %><%= f.submit "Receive purchase", class: "btn btn-primary" %><% end %><% end %>
+<% if @order.status.in?(%w[pending ordered]) %><%= button_to "Cancel purchase", "#{@purchase_path}/#{@order.id}", method: :patch, params: { operation: "cancel" }, class: "btn btn-secondary" %><% end %>
+<% if @order.received_at %><p>Received <%= @order.received_at %> at <%= @order.received_location&.name %>. The receipt is final and retained in stock history.</p><% end %>
+<% if @order.status == "received" && @order.received_at.nil? %><p>Legacy receipt: receiving time and location were not recorded.</p><% end %>
+<%= link_to "Purchase orders", @purchase_path %>

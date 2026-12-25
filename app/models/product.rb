@@ -39,7 +39,8 @@ class Product < ApplicationRecord
 
   scope :marketplace_available, -> { where(listing_scope: ["marketplace", "both"]) }
   scope :local_only, -> { where(listing_scope: "local") }
-  scope :publicly_listed, -> { where(marketplace_status: "public").joins(:marketplace_listing).merge(MarketplaceListing.visible.products).marketplace_available }
+  scope :marketplace_supplier_available, -> { where(supplier_id: nil).or(where(supplier_id: Supplier.open_for_public_sales.select(:id))) }
+  scope :publicly_listed, -> { active_records.marketplace_supplier_available.where(marketplace_status: "public").joins(:marketplace_listing).merge(MarketplaceListing.visible.products).marketplace_available }
   scope :active_marketplace, -> { where.not(marketplace_status: "archived") }
   scope :owned_by_suppliers, ->(supplier_ids) { where(supplier_id: supplier_ids) }
   scope :owned_by_account, ->(account) { where(account: account) }
@@ -82,7 +83,24 @@ class Product < ApplicationRecord
   end
 
   def publicly_listed?
-    marketplace_listing&.visible? && marketplace_status == "public"
+    marketplace_listing&.visible? && marketplace_listing.listing_type == "product" &&
+      marketplace_status == "public" && listing_scope.in?(%w[marketplace both]) && discarded_at.nil? &&
+      (supplier_id.nil? || Supplier.open_for_public_sales.exists?(id: supplier_id))
+  end
+
+  def customer_availability
+    return "Unavailable" if marketplace_listing&.availability.in?(%w[unavailable out_of_stock])
+    return "Preorder" if marketplace_listing&.availability == "preorder"
+    return "Availability to be confirmed" unless stock_levels.exists?
+
+    available_stock.positive? ? "In stock" : "Out of stock"
+  end
+
+  def orderable_quantity?(quantity)
+    return false if marketplace_listing&.availability.in?(%w[unavailable out_of_stock])
+    return true if marketplace_listing&.availability == "preorder" || !stock_levels.exists?
+
+    quantity <= available_stock
   end
 
   def average_rating
