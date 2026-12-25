@@ -12,6 +12,7 @@ module PropertyPortal
       if user&.authenticate(params[:password])
         reset_session
         session[:user_id] = user.id
+        session[:authentication_token] = user.generate_token_for(:authenticated_session)
         session[:suite_product] = "property"
         session[:property_session_version] = user.property_session_version
         destination = request.path.include?("/tenant/") ? "/property/tenant" : "/property"

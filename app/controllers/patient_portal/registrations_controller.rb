@@ -24,6 +24,7 @@ module PatientPortal
         AuditLog.record!(actor: @user, auditable: membership, action: "clinic_registered")
         reset_session
         session[:user_id] = @user.id
+        session[:authentication_token] = @user.generate_token_for(:authenticated_session)
         session[:suite_product] = "patient"
         session[:patient_session_version] = @user.patient_session_version
         session[:clinic_membership_id] = membership.id

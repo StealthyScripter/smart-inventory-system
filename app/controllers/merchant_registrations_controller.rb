@@ -26,6 +26,7 @@ class MerchantRegistrationsController < ApplicationController
     reset_session
     session[:suite_product] = product
     session[:user_id] = @user.id
+    session[:authentication_token] = @user.generate_token_for(:authenticated_session)
     redirect_to(product ? suite_workspace_path(product) : merchant_root_path, notice: "Welcome! Your business account has been created.")
   rescue ActiveRecord::RecordInvalid => error
     @user.errors.add(:base, "Choose a supported currency.") if error.record.errors[:currency].any?

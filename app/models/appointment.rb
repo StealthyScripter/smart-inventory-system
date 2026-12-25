@@ -1,6 +1,7 @@
 class Appointment < ApplicationRecord
   include AccountOwnedLink
   STATUSES = %w[requested scheduled checked_in in_triage ready in_consultation completed cancelled no_show].freeze
+  CARE_STATUSES = %w[checked_in in_triage ready in_consultation completed].freeze
   belongs_to :account
   belongs_to :physician, class_name: "User", optional: true
   belongs_to :requested_by, class_name: "User", optional: true
@@ -22,6 +23,10 @@ class Appointment < ApplicationRecord
     self.ready_at ||= Time.current if will_save_change_to_status? && status == "ready"
   end
   validate do
+    if starts_at && (new_record? || will_save_change_to_status? || will_save_change_to_starts_at?)
+      errors.add(:status, "cannot advance care before the appointment date (UTC)") if CARE_STATUSES.include?(status) && !care_date_available?
+      errors.add(:status, "cannot record a no-show before the scheduled time") if status == "no_show" && starts_at > Time.current
+    end
     if physician_id && (new_record? || will_save_change_to_physician_id?)
       membership = ClinicMembership.active.find_by(account_id: account_id, user_id: physician_id)
       errors.add(:physician, "must be an authorized practice physician") unless membership&.roles&.include?("physician")
@@ -41,4 +46,8 @@ class Appointment < ApplicationRecord
   end
   validates :starts_at, :practitioner, presence: true
   validates :status, inclusion: { in: STATUSES }
+
+  def care_date_available?(at = Time.current)
+    starts_at.present? && at.present? && at.utc.to_date >= starts_at.utc.to_date
+  end
 end

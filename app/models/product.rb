@@ -82,6 +82,20 @@ class Product < ApplicationRecord
     stock_levels.sum("current_quantity - reserved_quantity")
   end
 
+  def allocatable_stock_levels
+    owner = merchant_account
+    supplier_owner = supplier&.merchant_account
+    return stock_levels.none unless owner&.active? && (supplier_owner.nil? || supplier_owner.id == owner.id)
+
+    stock_levels.joins(:location)
+      .where(account_id: owner.id, locations: { account_id: owner.id })
+      .where("stock_levels.current_quantity > stock_levels.reserved_quantity")
+  end
+
+  def allocatable_stock
+    allocatable_stock_levels.sum("stock_levels.current_quantity - stock_levels.reserved_quantity")
+  end
+
   def publicly_listed?
     marketplace_listing&.visible? && marketplace_listing.listing_type == "product" &&
       marketplace_status == "public" && listing_scope.in?(%w[marketplace both]) && discarded_at.nil? &&
@@ -93,14 +107,14 @@ class Product < ApplicationRecord
     return "Preorder" if marketplace_listing&.availability == "preorder"
     return "Availability to be confirmed" unless stock_levels.exists?
 
-    available_stock.positive? ? "In stock" : "Out of stock"
+    allocatable_stock.positive? ? "In stock" : "Out of stock"
   end
 
   def orderable_quantity?(quantity)
     return false if marketplace_listing&.availability.in?(%w[unavailable out_of_stock])
     return true if marketplace_listing&.availability == "preorder" || !stock_levels.exists?
 
-    quantity <= available_stock
+    quantity <= allocatable_stock
   end
 
   def average_rating

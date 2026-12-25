@@ -21,6 +21,9 @@ class User < ApplicationRecord
 
   has_many :property_memberships, dependent: :restrict_with_error
   has_many :tenant_accesses, dependent: :restrict_with_error
+  generates_token_for :authenticated_session do
+    password_digest&.last(10)
+  end
   generates_token_for :property_password_reset, expires_in: 30.minutes do
     password_digest&.last(10)
   end

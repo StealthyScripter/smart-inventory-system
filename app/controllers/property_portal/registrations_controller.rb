@@ -22,6 +22,7 @@ module PropertyPortal
         AuditLog.record!(actor: @user, auditable: grant, action: "property_workspace_registered")
         reset_session
         session[:user_id] = @user.id
+        session[:authentication_token] = @user.generate_token_for(:authenticated_session)
         session[:suite_product] = "property"
         session[:property_session_version] = @user.property_session_version
         session[:property_workspace_kind] = "manager"

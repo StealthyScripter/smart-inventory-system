@@ -14,6 +14,7 @@ class SessionsController < ApplicationController
       reset_session
       session[:suite_product] = product
       session[:user_id] = user.id
+      session[:authentication_token] = user.generate_token_for(:authenticated_session)
       redirect_to post_login_path(@login_context), notice: "Logged in successfully!"
     else
       flash.now[:alert] = "Invalid email or password"

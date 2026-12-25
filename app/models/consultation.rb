@@ -18,6 +18,9 @@ class Consultation < ApplicationRecord
     if appointment && appointment.status.in?(%w[requested cancelled no_show])
       errors.add(:appointment, "must be scheduled or checked in for a consultation")
     end
+    if appointment && occurred_at && !appointment.care_date_available?(occurred_at)
+      errors.add(:occurred_at, "cannot precede the appointment date (UTC)")
+    end
     if previous
       errors.add(:correction_reason, "is required for an amendment") if correction_reason.blank?
       unless previous.account_id == account_id && previous.patient_id == patient_id && previous.appointment_id == appointment_id

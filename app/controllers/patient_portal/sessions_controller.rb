@@ -12,6 +12,7 @@ module PatientPortal
       if user&.authenticate(params[:password])
         reset_session
         session[:user_id] = user.id
+        session[:authentication_token] = user.generate_token_for(:authenticated_session)
         session[:suite_product] = "patient"
         session[:patient_session_version] = user.patient_session_version
         destination = request.path.include?("/portal/") ? "/patient/portal" : "/patient"

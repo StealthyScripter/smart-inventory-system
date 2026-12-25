@@ -19,7 +19,11 @@ class ApplicationController < ActionController::Base
   end
 
   def current_user
-    @current_user ||= User.find_by(id: session[:user_id]) if session[:user_id]
+    return unless session[:user_id] && session[:authentication_token]
+
+    @current_user ||= User.find_by_token_for(:authenticated_session, session[:authentication_token]).then do |user|
+      user if user&.id == session[:user_id]
+    end
   end
 
   def logged_in?

@@ -20,6 +20,7 @@ class CustomerRegistrationsController < ApplicationController
 
     reset_session
     session[:user_id] = @user.id
+    session[:authentication_token] = @user.generate_token_for(:authenticated_session)
     session[:inventory_workspace] = "shopping"
     redirect_to catalog_path, notice: "Welcome! Your customer account has been created."
   rescue ActiveRecord::RecordInvalid

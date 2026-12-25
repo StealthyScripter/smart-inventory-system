@@ -11,6 +11,7 @@ class UsersController < ApplicationController
     if @user.save
       reset_session
       session[:user_id] = @user.id
+      session[:authentication_token] = @user.generate_token_for(:authenticated_session)
       redirect_to root_path, notice: "Welcome! Your account has been created."
     else
       render :new, status: :unprocessable_content

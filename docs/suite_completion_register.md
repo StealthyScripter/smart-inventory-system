@@ -93,3 +93,13 @@ ruby bin/suite patient    # http://127.0.0.1:3002
 ```
 
 The launcher uses separate development databases and product cookies. See the [developer guide](developer_guide.md) for Ruby setup and deployment configuration. Existing databases must not be reseeded or reset to start the suite.
+
+## Frozen MVP defect correction round
+
+User-authorized follow-up merged `c91d151` into main and corrected existing appointment chronology, public allocatable-stock visibility/checkout and password-reset session revocation. No new feature, schema expansion, destructive migration or redesign. See [the UAT defect register](uat_defect_register.md) for reproductions, exact behavior and remaining decisions.
+
+Full suites: **506 SQLite / 510 PostgreSQL, zero failures**. Full focused clinical/Inventory/access regressions passed; PostgreSQL concurrency coverage remains intact. Three isolated fictional SQLite database-and-media backup/restore rehearsals retained all 76 tables each, historical SQL protections and seven attachment contents; fresh-process authorized retrieval and private lease download passed. PostgreSQL dump/restore, production/offsite storage and deployment were not certified. No new migration required; prior fresh-chain/upgrade evidence remains unchanged.
+
+Current security audit reports no dependency/importmap vulnerabilities; default Brakeman zero warnings/errors with the unchanged annotated ignore, all-checks two unchanged Stripe environment-name findings. Existing sessions must sign in once after credential binding. Inventory self-service recovery remains an explicit limitation; authorized operator recovery is documented in [disaster recovery](disaster_recovery.md). The pre-existing generated `db/schema.rb` working-tree diff was preserved and excluded from correction commits.
+
+Correction-round code checks: **438 Ruby files, no lint offenses**; Rails eager loading, documentation links, traceability CSV structure and `git diff --check` passed. The original `db/schema.rb` bytes match their pre-work hash and remain uncommitted. The verified operator recovery rehearsal changed only an isolated restored fictional user's credential, retained its role and appended an audit event.
