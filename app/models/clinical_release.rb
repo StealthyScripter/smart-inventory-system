@@ -5,6 +5,7 @@ class ClinicalRelease < ApplicationRecord
   belongs_to :record, polymorphic: true
   belongs_to :actor, class_name: "User"
   account_owned_link :patient
+  before_validation { self.record_version = record.lock_version if record.respond_to?(:lock_version) }
   validates :reason, presence: true, length: { maximum: 2000 }
   validates :decision, inclusion: { in: %w[released withdrawn] }
   validates :record_type, inclusion: { in: %w[PatientObservation Consultation TreatmentPlan MedicationRecord] }

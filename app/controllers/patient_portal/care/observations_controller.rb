@@ -32,7 +32,8 @@ module PatientPortal
       end
 
       def create
-        data = params.require(:patient_observation).permit(:measurement_type, :value, :unit, :observed_at, :notes, :previous_id, :correction_reason)
+        data = params.require(:patient_observation).permit(:measurement_type, :value, :unit, :observed_at, :notes, :previous_id, :correction_reason, :medication_record_id)
+        data[:medication_record_id] = care_patient.medication_records.select(&:released_to_patient?).find { |r| r.id.to_s == data[:medication_record_id] }&.id || (raise ActiveRecord::RecordNotFound) if data[:medication_record_id].present?
         previous = own_observations.current.find(data.delete(:previous_id)) if data[:previous_id].present?
         @observation = care_patient.patient_observations.new(data.merge(account: care_access.account, recorder: current_user,
           previous: previous, source: "patient-reported", patient_reported: true))

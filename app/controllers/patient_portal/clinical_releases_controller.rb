@@ -7,6 +7,8 @@ module PatientPortal
       scope = case params[:record_type]
       when "PatientObservation" then patient.patient_observations.current
       when "Consultation" then patient.consultations.current
+      when "TreatmentPlan" then patient.treatment_plans
+      when "MedicationRecord" then patient.medication_records
       else return head :unprocessable_content
       end
       record = scope.find(params[:record_id])

@@ -1,6 +1,6 @@
 # Migration helper shared by later clinical schema changes; never mutates historical data.
 module ClinicHistoryProtection
-  TABLES = %w[patient_observations consultations patient_intakes observation_reviews clinical_releases clinical_revisions patient_financial_entries].freeze
+  TABLES = %w[patient_observations consultations patient_intakes observation_reviews clinical_releases clinical_revisions treatment_feedbacks patient_financial_entries].freeze
 
   def self.install(connection)
     return unless connection.table_exists?(:patient_observations) && connection.column_exists?(:patient_observations, :original_value)

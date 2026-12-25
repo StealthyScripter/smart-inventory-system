@@ -44,12 +44,13 @@ module PatientPortal
 
     def create
       return head :unprocessable_content unless @patient
-      data = params.require(:patient_observation).permit(:measurement_type, :value, :unit, :observed_at, :source, :notes, :previous_id, :correction_reason, :reference_interval, :collection_context, :specimen_type, :device_method, :consultation_id, :appointment_id)
+      data = params.require(:patient_observation).permit(:measurement_type, :value, :unit, :observed_at, :source, :notes, :previous_id, :correction_reason, :reference_interval, :collection_context, :specimen_type, :device_method, :consultation_id, :appointment_id, :medication_record_id)
       return head :forbidden unless allowed_measurements.include?(data[:measurement_type])
       previous = visible_observations.current.find(data.delete(:previous_id)) if data[:previous_id].present?
       if previous && !clinic_can?(:observations) && (previous.recorder_id != current_user.id || previous.verification_status == "verified")
         return head :forbidden
       end
+      data[:medication_record_id] = @patient.medication_records.find(data[:medication_record_id]).id if data[:medication_record_id].present?
       data[:consultation_id] = @patient.consultations.find(data[:consultation_id]).id if data[:consultation_id].present?
       data[:appointment_id] = @patient.appointments.find(data[:appointment_id]).id if data[:appointment_id].present?
       @observation = @patient.patient_observations.new(data.merge(account: workspace_account, recorder: current_user, previous: previous))

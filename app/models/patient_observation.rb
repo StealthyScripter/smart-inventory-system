@@ -6,6 +6,8 @@ class PatientObservation < ApplicationRecord
   belongs_to :previous, class_name: "PatientObservation", optional: true
   belongs_to :consultation, optional: true
   belongs_to :appointment, optional: true
+  belongs_to :medication_record, optional: true
+  account_owned_link :medication_record
   has_one :correction, class_name: "PatientObservation", foreign_key: :previous_id
   has_many :observation_reviews, dependent: :restrict_with_error
   has_many :clinical_releases, as: :record, dependent: :restrict_with_error
@@ -56,7 +58,7 @@ class PatientObservation < ApplicationRecord
 
   def valid_context
     errors.add(:observed_at, "cannot be in the future") if observed_at && observed_at > Time.current
-    [consultation, appointment].compact.each do |linked|
+    [consultation, appointment, medication_record].compact.each do |linked|
       errors.add(:base, "Linked visit must be this patient's record") unless linked.patient_id == patient_id
     end
     if patient_reported?

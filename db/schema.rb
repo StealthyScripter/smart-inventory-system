@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_050000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_060000) do
   create_table "account_memberships", force: :cascade do |t|
     t.integer "account_id", null: false
     t.boolean "active", default: true, null: false
@@ -167,11 +167,30 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_050000) do
     t.text "reason"
     t.integer "record_id", null: false
     t.string "record_type", null: false
+    t.integer "record_version"
     t.datetime "updated_at", null: false
     t.index ["account_id"], name: "index_clinical_releases_on_account_id"
     t.index ["actor_id"], name: "index_clinical_releases_on_actor_id"
     t.index ["patient_id"], name: "index_clinical_releases_on_patient_id"
     t.index ["record_type", "record_id"], name: "index_clinical_releases_on_record"
+  end
+
+  create_table "clinical_revisions", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.integer "actor_id", null: false
+    t.datetime "created_at", null: false
+    t.integer "patient_id", null: false
+    t.text "reason", null: false
+    t.integer "record_id", null: false
+    t.string "record_type", null: false
+    t.text "snapshot", null: false
+    t.datetime "updated_at", null: false
+    t.integer "version", null: false
+    t.index ["account_id"], name: "index_clinical_revisions_on_account_id"
+    t.index ["actor_id"], name: "index_clinical_revisions_on_actor_id"
+    t.index ["patient_id"], name: "index_clinical_revisions_on_patient_id"
+    t.index ["record_type", "record_id", "version"], name: "index_clinical_revision_version", unique: true
+    t.index ["record_type", "record_id"], name: "index_clinical_revisions_on_record"
   end
 
   create_table "consultations", force: :cascade do |t|
@@ -278,6 +297,42 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_050000) do
     t.index ["status", "visibility", "listing_type"], name: "index_marketplace_listings_on_public_discovery"
     t.index ["status"], name: "index_marketplace_listings_on_status"
     t.index ["visibility"], name: "index_marketplace_listings_on_visibility"
+  end
+
+  create_table "medication_records", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.string "brand_name"
+    t.integer "consultation_id"
+    t.datetime "created_at", null: false
+    t.integer "days_supplied"
+    t.string "dose"
+    t.string "dose_unit"
+    t.date "end_date"
+    t.string "formulation"
+    t.string "frequency"
+    t.string "generic_name"
+    t.string "indication"
+    t.integer "lock_version", default: 0, null: false
+    t.string "name"
+    t.text "notes"
+    t.integer "patient_id", null: false
+    t.text "patient_instructions"
+    t.integer "prescriber_id", null: false
+    t.decimal "quantity_supplied", precision: 16, scale: 4
+    t.integer "recorder_id", null: false
+    t.date "refill_date"
+    t.string "route"
+    t.date "start_date", null: false
+    t.string "status", default: "active", null: false
+    t.string "strength"
+    t.integer "treatment_plan_id"
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_medication_records_on_account_id"
+    t.index ["consultation_id"], name: "index_medication_records_on_consultation_id"
+    t.index ["patient_id"], name: "index_medication_records_on_patient_id"
+    t.index ["prescriber_id"], name: "index_medication_records_on_prescriber_id"
+    t.index ["recorder_id"], name: "index_medication_records_on_recorder_id"
+    t.index ["treatment_plan_id"], name: "index_medication_records_on_treatment_plan_id"
   end
 
   create_table "merchant_profiles", force: :cascade do |t|
@@ -445,6 +500,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_050000) do
     t.datetime "created_at", null: false
     t.string "device_method"
     t.string "measurement_type", null: false
+    t.integer "medication_record_id"
     t.string "normalization_method"
     t.string "normalized_unit"
     t.string "normalized_value"
@@ -466,6 +522,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_050000) do
     t.index ["appointment_id"], name: "index_patient_observations_on_appointment_id"
     t.index ["consultation_id"], name: "index_patient_observations_on_consultation_id"
     t.index ["id", "patient_id", "account_id"], name: "index_observation_patient_owner", unique: true
+    t.index ["medication_record_id"], name: "index_patient_observations_on_medication_record_id"
     t.index ["patient_id", "measurement_type", "observed_at"], name: "index_patient_measurement_history"
     t.index ["patient_id"], name: "index_patient_observations_on_patient_id"
     t.index ["previous_id"], name: "index_patient_observations_on_previous_id", unique: true
@@ -871,6 +928,96 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_050000) do
     t.index ["property_id"], name: "index_tenants_on_property_id"
   end
 
+  create_table "treatment_activities", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.string "activity_type", null: false
+    t.integer "appointment_id"
+    t.integer "assignee_id"
+    t.datetime "created_at", null: false
+    t.text "description", null: false
+    t.date "due_date"
+    t.integer "lock_version", default: 0, null: false
+    t.integer "medication_record_id"
+    t.text "outcome_notes"
+    t.integer "patient_id", null: false
+    t.text "patient_instructions"
+    t.string "status", default: "pending", null: false
+    t.integer "treatment_plan_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_treatment_activities_on_account_id"
+    t.index ["appointment_id"], name: "index_treatment_activities_on_appointment_id"
+    t.index ["assignee_id"], name: "index_treatment_activities_on_assignee_id"
+    t.index ["medication_record_id"], name: "index_treatment_activities_on_medication_record_id"
+    t.index ["patient_id"], name: "index_treatment_activities_on_patient_id"
+    t.index ["treatment_plan_id"], name: "index_treatment_activities_on_treatment_plan_id"
+  end
+
+  create_table "treatment_feedbacks", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.integer "author_id", null: false
+    t.text "body", null: false
+    t.datetime "created_at", null: false
+    t.integer "patient_id", null: false
+    t.integer "treatment_plan_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_treatment_feedbacks_on_account_id"
+    t.index ["author_id"], name: "index_treatment_feedbacks_on_author_id"
+    t.index ["patient_id"], name: "index_treatment_feedbacks_on_patient_id"
+    t.index ["treatment_plan_id"], name: "index_treatment_feedbacks_on_treatment_plan_id"
+  end
+
+  create_table "treatment_goals", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.integer "baseline_observation_id"
+    t.decimal "baseline_value", precision: 24, scale: 8
+    t.datetime "created_at", null: false
+    t.text "description", null: false
+    t.string "direction", default: "qualitative", null: false
+    t.integer "lock_version", default: 0, null: false
+    t.string "measurement_type"
+    t.integer "patient_id", null: false
+    t.text "review_notes"
+    t.date "start_date", null: false
+    t.string "status", default: "active", null: false
+    t.date "target_date"
+    t.decimal "target_maximum", precision: 24, scale: 8
+    t.decimal "target_minimum", precision: 24, scale: 8
+    t.decimal "target_value", precision: 24, scale: 8
+    t.integer "treatment_plan_id", null: false
+    t.string "unit"
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_treatment_goals_on_account_id"
+    t.index ["baseline_observation_id"], name: "index_treatment_goals_on_baseline_observation_id"
+    t.index ["patient_id"], name: "index_treatment_goals_on_patient_id"
+    t.index ["treatment_plan_id"], name: "index_treatment_goals_on_treatment_plan_id"
+  end
+
+  create_table "treatment_plans", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.integer "author_id", null: false
+    t.text "clinical_notes"
+    t.integer "consultation_id"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "documented_condition"
+    t.date "end_date"
+    t.integer "lock_version", default: 0, null: false
+    t.integer "patient_id", null: false
+    t.text "patient_instructions"
+    t.integer "physician_id", null: false
+    t.date "review_date"
+    t.date "start_date", null: false
+    t.string "status", default: "draft", null: false
+    t.string "title", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_treatment_plans_on_account_id"
+    t.index ["author_id"], name: "index_treatment_plans_on_author_id"
+    t.index ["consultation_id"], name: "index_treatment_plans_on_consultation_id"
+    t.index ["id", "patient_id", "account_id"], name: "index_plan_patient_owner", unique: true
+    t.index ["patient_id"], name: "index_treatment_plans_on_patient_id"
+    t.index ["physician_id"], name: "index_treatment_plans_on_physician_id"
+  end
+
   create_table "unit_conversions", force: :cascade do |t|
     t.string "base_unit", null: false
     t.datetime "created_at", null: false
@@ -931,6 +1078,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_050000) do
   add_foreign_key "clinical_releases", "patients"
   add_foreign_key "clinical_releases", "patients", column: ["patient_id", "account_id"], primary_key: ["id", "account_id"]
   add_foreign_key "clinical_releases", "users", column: "actor_id"
+  add_foreign_key "clinical_revisions", "accounts"
+  add_foreign_key "clinical_revisions", "patients"
+  add_foreign_key "clinical_revisions", "patients", column: ["patient_id", "account_id"], primary_key: ["id", "account_id"]
+  add_foreign_key "clinical_revisions", "users", column: "actor_id"
   add_foreign_key "consultations", "accounts"
   add_foreign_key "consultations", "appointments"
   add_foreign_key "consultations", "appointments", column: ["appointment_id", "patient_id", "account_id"], primary_key: ["id", "patient_id", "account_id"]
@@ -953,6 +1104,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_050000) do
   add_foreign_key "marketplace_listings", "accounts"
   add_foreign_key "marketplace_listings", "products"
   add_foreign_key "marketplace_listings", "service_listings"
+  add_foreign_key "medication_records", "accounts"
+  add_foreign_key "medication_records", "consultations"
+  add_foreign_key "medication_records", "patients"
+  add_foreign_key "medication_records", "patients", column: ["patient_id", "account_id"], primary_key: ["id", "account_id"]
+  add_foreign_key "medication_records", "treatment_plans"
+  add_foreign_key "medication_records", "treatment_plans", column: ["treatment_plan_id", "patient_id", "account_id"], primary_key: ["id", "patient_id", "account_id"]
+  add_foreign_key "medication_records", "users", column: "prescriber_id"
+  add_foreign_key "medication_records", "users", column: "recorder_id"
   add_foreign_key "merchant_profiles", "accounts"
   add_foreign_key "merchant_profiles", "suppliers"
   add_foreign_key "messages", "conversations"
@@ -986,6 +1145,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_050000) do
   add_foreign_key "patient_observations", "appointments", column: ["appointment_id", "patient_id", "account_id"], primary_key: ["id", "patient_id", "account_id"]
   add_foreign_key "patient_observations", "consultations"
   add_foreign_key "patient_observations", "consultations", column: ["consultation_id", "patient_id", "account_id"], primary_key: ["id", "patient_id", "account_id"]
+  add_foreign_key "patient_observations", "medication_records"
   add_foreign_key "patient_observations", "patient_observations", column: "previous_id"
   add_foreign_key "patient_observations", "patient_observations", column: ["previous_id", "patient_id", "account_id"], primary_key: ["id", "patient_id", "account_id"]
   add_foreign_key "patient_observations", "patients"
@@ -1048,6 +1208,32 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_050000) do
   add_foreign_key "taggings", "tags"
   add_foreign_key "tenants", "accounts"
   add_foreign_key "tenants", "properties"
+  add_foreign_key "treatment_activities", "accounts"
+  add_foreign_key "treatment_activities", "appointments"
+  add_foreign_key "treatment_activities", "medication_records"
+  add_foreign_key "treatment_activities", "patients"
+  add_foreign_key "treatment_activities", "patients", column: ["patient_id", "account_id"], primary_key: ["id", "account_id"]
+  add_foreign_key "treatment_activities", "treatment_plans"
+  add_foreign_key "treatment_activities", "treatment_plans", column: ["treatment_plan_id", "patient_id", "account_id"], primary_key: ["id", "patient_id", "account_id"]
+  add_foreign_key "treatment_activities", "users", column: "assignee_id"
+  add_foreign_key "treatment_feedbacks", "accounts"
+  add_foreign_key "treatment_feedbacks", "patients"
+  add_foreign_key "treatment_feedbacks", "patients", column: ["patient_id", "account_id"], primary_key: ["id", "account_id"]
+  add_foreign_key "treatment_feedbacks", "treatment_plans"
+  add_foreign_key "treatment_feedbacks", "treatment_plans", column: ["treatment_plan_id", "patient_id", "account_id"], primary_key: ["id", "patient_id", "account_id"]
+  add_foreign_key "treatment_feedbacks", "users", column: "author_id"
+  add_foreign_key "treatment_goals", "accounts"
+  add_foreign_key "treatment_goals", "patient_observations", column: "baseline_observation_id"
+  add_foreign_key "treatment_goals", "patients"
+  add_foreign_key "treatment_goals", "patients", column: ["patient_id", "account_id"], primary_key: ["id", "account_id"]
+  add_foreign_key "treatment_goals", "treatment_plans"
+  add_foreign_key "treatment_goals", "treatment_plans", column: ["treatment_plan_id", "patient_id", "account_id"], primary_key: ["id", "patient_id", "account_id"]
+  add_foreign_key "treatment_plans", "accounts"
+  add_foreign_key "treatment_plans", "consultations"
+  add_foreign_key "treatment_plans", "patients"
+  add_foreign_key "treatment_plans", "patients", column: ["patient_id", "account_id"], primary_key: ["id", "account_id"]
+  add_foreign_key "treatment_plans", "users", column: "author_id"
+  add_foreign_key "treatment_plans", "users", column: "physician_id"
   add_foreign_key "unit_conversions", "products"
   add_foreign_key "users", "locations"
 end

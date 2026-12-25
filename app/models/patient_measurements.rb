@@ -2,7 +2,7 @@
 # Conversion provenance is documented in docs/patient_measurements.md.
 module PatientMeasurements
   VITAL_TYPES = %w[height weight systolic_bp diastolic_bp heart_rate respiratory_rate oxygen_saturation temperature waist_circumference hip_circumference pain_score pain_rating].freeze
-  PATIENT_TYPES = (VITAL_TYPES & %w[weight systolic_bp diastolic_bp heart_rate pain_score pain_rating]) + %w[fasting_glucose random_glucose sleep_duration physical_activity daily_steps exercise_frequency symptoms medication_adherence medication_adherence_report treatment_progress]
+  PATIENT_TYPES = (VITAL_TYPES & %w[weight systolic_bp diastolic_bp heart_rate pain_score pain_rating]) + %w[fasting_glucose random_glucose sleep_duration physical_activity daily_steps exercise_frequency symptoms medication_adherence medication_adherence_report medication_side_effects treatment_progress]
   NUMERIC = {
     "height" => ["cm", 1, 300], "weight" => ["kg", 0.1, 700],
     "systolic_bp" => ["mmHg", 1, 400], "diastolic_bp" => ["mmHg", 1, 300],

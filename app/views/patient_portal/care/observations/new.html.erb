@@ -5,6 +5,7 @@
 <%= f.label :value %><%= f.text_field :value, required: true, maxlength: 2000 %>
 <%= f.label :unit %><%= f.select :unit, PatientMeasurements::PATIENT_TYPES.flat_map { |t| PatientMeasurements.units(t) }.uniq %>
 <%= f.label :observed_at, "Date and time (UTC)" %><%= f.datetime_local_field :observed_at, required: true %>
+<%= f.label :medication_record_id, "Related released medication (optional)" %><%= f.collection_select :medication_record_id, care_patient.medication_records.select(&:released_to_patient?), :id, :name, include_blank: "None" %>
 <%= f.label :notes %><%= f.text_area :notes %>
 <% if @observation.previous_id %><%= f.label :correction_reason %><%= f.text_area :correction_reason, required: true %><% end %>
 <p>Structured adherence uses JSON with scheduled_doses, taken_doses, period_start and period_end. Ask your clinic if you need help recording this information.</p>

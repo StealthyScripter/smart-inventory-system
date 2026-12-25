@@ -10,3 +10,6 @@
 <% if clinic_can?(:demographics) %><section class="clinic-card"><h2>Patient portal access</h2><p>Verify identity and email before creating an invitation. Patients receive no staff role.</p>
 <% PatientAccess.where(patient: @patient).includes(:user).order(id: :desc).each do |access| %><p><%= access.user.email %> · <%= access.active? ? "Active" : "Inactive / invited" %></p><%= button_to "Revoke access / invitation", "/patient/portal_invitations/#{access.id}", method: :delete, params: { patient_id: @patient.id }, class: "btn" if access.active? || access.invited_at %><% end %>
 <%= form_with url: "/patient/portal_invitations" do |f| %><%= f.hidden_field :patient_id, value: @patient.id %><%= f.label :email, "Patient account email" %><%= f.email_field :email, required: true %><%= f.submit "Create patient invitation", class: "btn" %><% end %></section><% end %>
+
+<% if clinic_can?(:plans) %><%= link_to "Treatment plans", patient_treatment_plans_path(patient_id: @patient.id) %><% end %>
+<% if clinic_can?(:medications) %><%= link_to "Medication history and reconciliation", patient_medication_records_path(patient_id: @patient.id) %><% end %>

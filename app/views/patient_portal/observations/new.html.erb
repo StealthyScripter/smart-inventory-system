@@ -14,6 +14,7 @@
   <%= f.label :appointment_id %><%= f.collection_select :appointment_id, @patient.appointments.order(starts_at: :desc), :id, :starts_at, include_blank: "No appointment" %>
   <%= f.label :consultation_id %><%= f.collection_select :consultation_id, @patient.consultations.current.order(occurred_at: :desc), :id, :occurred_at, include_blank: "No encounter" %>
   <p>Categories, Boolean and structured fields use the formats in the <%= link_to "measurement catalog", patient_measurement_catalog_path %>.</p>
+  <%= f.label :medication_record_id %><%= f.collection_select :medication_record_id, @patient.medication_records, :id, :name, include_blank: "None" %>
   <%= f.label :notes %><%= f.text_area :notes %>
   <% if @observation.previous_id %><%= f.label :correction_reason %><%= f.text_area :correction_reason, required: true %><% end %>
   <p>Recorded by: <%= current_user.full_name %></p>
