@@ -1,0 +1,2 @@
+<h1>Your health summary</h1><p><%= care_patient.name %> · <%= care_patient.identifier %></p><p>Birth date: <%= care_patient.date_of_birth || "Not recorded" %> · Age: <%= care_patient.age || "Not available" %></p>
+<h2>Your appointments</h2><p class="muted">Times use UTC.</p><% if @appointments.empty? %><p>No appointments yet.</p><% end %><% @appointments.each do |entry| %><article class="clinic-card"><%= entry.starts_at %> · <%= entry.practitioner %> · <span class="badge"><%= entry.status.humanize %></span></article><% end %>

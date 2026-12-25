@@ -1,7 +1,7 @@
 class PatientSummary
-  def initialize(patient)
+  def initialize(patient, measurement_types: PatientMeasurements.types)
     @patient = patient
-    @rows = patient.patient_observations.current.order(:observed_at, :id).to_a
+    @rows = patient.patient_observations.current.where(measurement_type: measurement_types).order(:observed_at, :id).to_a
   end
 
   def values(type)

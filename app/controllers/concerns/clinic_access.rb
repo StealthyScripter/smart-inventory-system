@@ -1,0 +1,68 @@
+module ClinicAccess
+  extend ActiveSupport::Concern
+  included do
+    helper_method :clinic_account, :clinic_membership, :clinic_role, :clinic_can?, :workspace_account, :clinic_physicians, :workspace_modules
+  end
+
+  private
+
+  def clinic_memberships
+    @clinic_memberships ||= current_user.clinic_memberships.active.joins(:account).merge(Account.active).includes(:account).order(:id).to_a
+  end
+
+  def clinic_membership
+    if session[:clinic_membership_id].nil? && clinic_memberships.one? && clinic_memberships.first.roles.one?
+      session[:clinic_membership_id] = clinic_memberships.first.id
+      session[:clinic_role] = clinic_memberships.first.roles.first
+    end
+    clinic_memberships.find { |membership| membership.id == session[:clinic_membership_id] }
+  end
+
+  def clinic_account
+    clinic_membership&.account
+  end
+
+  def clinic_role
+    role = session[:clinic_role]
+    role if clinic_membership&.roles&.include?(role)
+  end
+
+  def clinic_can?(permission)
+    clinic_membership&.allows?(clinic_role, permission) || false
+  end
+
+  def workspace_account
+    clinic_account
+  end
+
+  def workspace_modules
+    { "Clinic dashboard" => "/patient", "Patients" => "/patient/patients", "Appointments" => "/patient/appointments" }
+  end
+
+  def clinic_physicians
+    ClinicMembership.active.where(account: clinic_account).includes(:user).select { |entry| entry.roles.include?("physician") }.map(&:user)
+  end
+
+  def require_login
+    redirect_to "/patient/sign_in" unless logged_in?
+  end
+
+  def require_clinic_access
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    return head :not_found if ENV["APP_PRODUCT"].present? && ENV["APP_PRODUCT"] != "patient"
+    return redirect_to "/patient/sign_in" unless session[:patient_session_version] == current_user.patient_session_version
+    if session[:clinic_membership_id].nil? && !(clinic_memberships.one? && clinic_memberships.first.roles.one?) && clinic_memberships.any?
+      return redirect_to "/patient/workspace"
+    end
+    head :forbidden unless clinic_account && clinic_role
+  end
+
+  def require_business_access
+    require_clinic_access
+  end
+
+  def require_clinic_permission(permission)
+    head :forbidden unless clinic_can?(permission)
+  end
+end

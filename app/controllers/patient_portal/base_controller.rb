@@ -1,16 +1,7 @@
 module PatientPortal
-  class BaseController < Workspace::BaseController
+  class BaseController < ApplicationController
+    include ClinicAccess
     layout "patient"
-    before_action :protect_patient_response
-
-    private
-
-    def require_login
-      redirect_to "/patient/sign_in" unless logged_in?
-    end
-
-    def protect_patient_response
-      response.headers["Cache-Control"] = "no-store"
-    end
+    before_action :require_clinic_access
   end
 end

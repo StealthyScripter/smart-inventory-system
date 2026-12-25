@@ -1,6 +1,10 @@
 require "active_support/core_ext/integer/time"
 
 Rails.application.configure do
+  if ENV["APP_PRODUCT"] == "patient"
+    config.action_mailer.delivery_method = ENV.fetch("PATIENT_MAIL_DELIVERY", "file").to_sym
+    config.action_mailer.file_settings = { location: Rails.root.join("tmp/patient_mail") }
+  end
   # Settings specified here will take precedence over those in config/application.rb.
 
   # Make code changes take effect immediately without server restart.

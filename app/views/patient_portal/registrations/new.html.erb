@@ -1,0 +1,6 @@
+<h1>Create a practice</h1><p>The practice administrator role manages registration, configuration and billing. Clinical roles require an explicit assignment.</p>
+<% @user.errors.full_messages.each do |message| %><p role="alert"><%= message %></p><% end %>
+<%= form_with model: @user, url: "/patient/sign_up" do |f| %>
+<%= label_tag :clinic_name, "Practice name" %><%= text_field_tag :clinic_name, params[:clinic_name], required: true %>
+<%= f.label :first_name %><%= f.text_field :first_name, required: true %><%= f.label :last_name %><%= f.text_field :last_name, required: true %><%= f.label :email %><%= f.email_field :email, required: true %><%= f.label :password %><%= f.password_field :password, minlength: 10, required: true %><%= f.label :password_confirmation %><%= f.password_field :password_confirmation, minlength: 10, required: true %>
+<%= label_tag :currency %><%= select_tag :currency, options_for_select(Account::CURRENCIES.keys, params[:currency]) %><%= f.submit "Create practice", class: "btn btn-primary" %><% end %>

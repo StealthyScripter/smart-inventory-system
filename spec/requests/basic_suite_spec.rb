@@ -5,7 +5,10 @@ RSpec.describe "Basic Property and Patient workspaces", type: :request do
   let!(:account) { Account.create_with_owner!(creator: owner, name: "Business", account_type: "enterprise_merchant") }
   let!(:profile) { MerchantProfile.create!(account: account, supplier: Supplier.create!(name: "Business"), display_name: "Business") }
 
-  before { login_as(owner) }
+  before do
+    ClinicMembership.create!(account: account, user: owner, roles: ["physician"])
+    post "/patient/sign_in", params: { email: owner.email, password: "password123" }
+  end
 
   it "creates and edits property, tenant and monthly rent with a remaining balance" do
     post property_properties_path, params: { property: { name: "House", address: "Town" } }
@@ -93,7 +96,7 @@ RSpec.describe "Basic Property and Patient workspaces", type: :request do
   it "denies lower privilege members and anonymous readers without writing records" do
     viewer = create_authenticated_user(role: "supplier")
     account.add_member!(viewer, role: "viewer")
-    login_as(viewer)
+    post "/patient/sign_in", params: { email: viewer.email, password: "password123" }
     get patient_patients_path
     expect(response).to have_http_status(:forbidden)
     post property_properties_path, params: { property: { name: "Denied" } }
@@ -127,7 +130,7 @@ RSpec.describe "Basic Property and Patient workspaces", type: :request do
       expect(response.body).to include("Smart #{product.titleize}")
     end
     post "/patient/sign_in", params: { email: owner.email, password: "password123" }
-    expect(response).to redirect_to(patient_patients_path)
+    expect(response).to redirect_to(patient_root_path)
     get company_path
     expect(response.body).to include("Smart Business Suite")
   end

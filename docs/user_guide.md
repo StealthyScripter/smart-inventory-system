@@ -204,3 +204,12 @@ From the owner/manager dashboard or merchant profile, open **Purchase orders**, 
 **Sales history** (`/sales`) and individual printable sale records preserve manual/legacy transactions and historical prices. Modern manual selling remains at `/merchant/sales`. **Saved demand forecasts** (`/forecasting`) displays authorized stored estimates with date filters; it does not generate predictions or validate stored confidence values. Missing values remain unavailable.
 
 An unpublished shop with separately published goods exposes only that public catalog and published ratings. Its draft branding/contact/address remains hidden. Paused, discarded or inactive merchants are withdrawn from public discovery. Merchants must deliberately publish their goods; restoring the marketplace does not publish private products or reseed existing databases.
+
+
+## Smart Patient clinical workspaces
+
+Use `/patient/sign_in` for staff and choose the practice and explicitly assigned role at `/patient/workspace` when more than one is available. Physician, Receptionist, Triage, Billing and Administrator views have different permissions. An Inventory role is not a clinic grant. Practice administration manages configuration, staff and business operations; it does not automatically open medical notes or observation entry. New practices start as administration-only. Authorized administrators invite staff or explicitly assign clinical roles under Staff and permissions.
+
+Reception schedules appointments, assigns an authorized physician, checks arrivals in and records the patient's reported complaint. Triage staff can document intake and vital signs without acquiring physician documentation permissions. The physician opens the same patient's encounter, reviews history and saves a draft or completed consultation. Completing or correcting a draft/note appends a linked historical record; terminal appointments cannot be silently reopened. There is no automated clinical prioritization or triage score.
+
+To enable patient access, verify identity/email and create a patient invitation from the authorized profile action. Share its expiring link privately; activation lets the patient choose a password. The patient signs in at `/patient/portal/sign_in`, without any staff membership. Revoking an invitation or active access takes effect on subsequent requests. Forgot password sends recovery instructions through the configured mail channel; recovery links expire and cannot be reused.

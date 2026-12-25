@@ -1,5 +1,6 @@
 # Catalog units are storage units; no implicit conversions or clinical interpretation.
 module PatientMeasurements
+  VITAL_TYPES = %w[height weight systolic_bp diastolic_bp heart_rate respiratory_rate oxygen_saturation temperature pain_score].freeze
   NUMERIC = {
     "height" => ["cm", 1, 300], "weight" => ["kg", 0.1, 700],
     "systolic_bp" => ["mmHg", 1, 400], "diastolic_bp" => ["mmHg", 1, 300],

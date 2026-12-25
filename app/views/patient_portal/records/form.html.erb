@@ -1,0 +1,20 @@
+<h1><%= @record.persisted? ? "Edit" : "Add" %> <%= @record_class.model_name.human.downcase %></h1><p class="muted">Dates and times use UTC.</p>
+<% @record.errors.full_messages.each do |message| %><p role="alert"><%= message %></p><% end %>
+<% if @record.is_a?(Consultation) %><p>Records are historical. Completing a draft or correcting a note appends a linked record; original notes remain unchanged.</p><% end %>
+<%= form_with model: @record, url: @record.persisted? ? "#{@collection_path}/#{@record.id}" : @collection_path do |f| %>
+<%= f.hidden_field :lock_version if @record.respond_to?(:lock_version) %>
+<% @fields.each do |field,type| %>
+<% if type == :hidden %><%= f.hidden_field field %><% next %><% end %>
+<div class="form-group"><%= f.label field %>
+<% if type.is_a?(Class) %>
+<% entries = type.where(account: clinic_account).order(:id).map { |item| [item.respond_to?(:name) ? "#{item.name} (##{item.id})" : "##{item.id}",item.id] } %>
+<%= f.select field, entries, { include_blank: "Select" }, required: field == :patient_id, class: "form-input" %>
+<% elsif type == :physician %><%= f.select field, clinic_physicians.map { |u| [u.full_name,u.id] }, { include_blank: "Unassigned" }, class: "form-input" %>
+<% elsif type == :date %><%= f.date_field field, class: "form-input" %>
+<% elsif type.in?([:datetime,:optional_datetime]) %><%= f.datetime_local_field field, required: type == :datetime, class: "form-input" %>
+<% elsif type.in?([:textarea,:optional_textarea]) %><%= f.text_area field, required: type == :textarea, class: "form-input" %>
+<% elsif type == :status %><% statuses = clinic_role == "physician" ? Appointment::STATUSES : clinic_role == "triage" ? %w[checked_in in_triage ready] : %w[requested scheduled checked_in ready cancelled no_show] %><%= f.select field, statuses.map { |s| [s.humanize,s] }, {}, class: "form-input" %>
+<% elsif type == :encounter_status %><%= f.select field, %w[draft completed], {}, class: "form-input" %>
+<% else %><%= f.text_field field, required: field == :name, class: "form-input" %><% end %>
+</div><% end %>
+<%= f.submit "Save", class: "btn btn-primary" %><%= link_to "Cancel", @collection_path, class: "btn" %><% end %>

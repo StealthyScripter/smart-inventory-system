@@ -6,7 +6,8 @@ RSpec.describe "Smart Patient MVP", type: :request do
   let!(:profile) { MerchantProfile.create!(account: account, supplier: Supplier.create!(name: "Fictional Clinic"), display_name: "Fictional Clinic") }
   let!(:patient) { Patient.create!(account: account, name: "Fictional Person", date_of_birth: "2000-01-01") }
   let(:data) { { measurement_type: "weight", value: "75", unit: "kg", observed_at: "2026-01-01T10:00", source: "clinic", recorder_id: 999 } }
-  before { login_as(owner) }
+  let!(:clinical_grant) { ClinicMembership.create!(account: account, user: owner, roles: ["physician"]) }
+  before { post "/patient/sign_in", params: { email: owner.email, password: "password123" } }
 
   it "renders dashboard, profile and tracking navigation and finds patient by identifier" do
     [patient_root_path, patient_patient_path(patient), patient_observations_path,
@@ -95,6 +96,7 @@ RSpec.describe "Smart Patient MVP", type: :request do
   it "denies lower privilege, inactive membership, inactive organization and signed-out access" do
     member = account.account_memberships.find_by!(user: owner)
     member.update!(role: "viewer")
+    clinical_grant.update!(active: false)
     get patient_root_path
     expect(response).to have_http_status(:forbidden)
     expect { post patient_observations_path(patient_id: patient.id), params: { patient_observation: data } }.not_to change(PatientObservation, :count)
@@ -103,6 +105,7 @@ RSpec.describe "Smart Patient MVP", type: :request do
     get patient_patient_path(patient)
     expect(response).to have_http_status(:forbidden)
     member.update!(active: true)
+    clinical_grant.update!(active: true)
     account.update!(status: "suspended")
     get patient_observations_path(patient_id: patient.id)
     expect(response).to have_http_status(:forbidden)

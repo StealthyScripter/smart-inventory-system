@@ -2,11 +2,14 @@ require "csv"
 
 module PatientPortal
   class ObservationsController < BaseController
+    before_action do
+      head :forbidden unless clinic_can?(:observations) || clinic_can?(:vital_signs)
+    end
     before_action :select_patient
 
     def index
       return unless @patient
-      @history = @patient.patient_observations.includes(:recorder, :previous, :correction).order(observed_at: :desc, id: :desc)
+      @history = visible_observations.includes(:recorder, :previous, :correction).order(observed_at: :desc, id: :desc)
       @history = @history.where(measurement_type: params[:measurement_type]) if params[:measurement_type].present?
       @history = @history.where(observed_at: parse_date(:from).beginning_of_day..) if params[:from].present?
       @history = @history.where(observed_at: ..parse_date(:to).end_of_day) if params[:to].present?
@@ -20,8 +23,8 @@ module PatientPortal
         end
         return send_data csv, filename: "patient-#{@patient.id}-history.csv", type: "text/csv"
       end
-      @latest = @patient.patient_observations.current.order(observed_at: :desc, id: :desc).to_a.group_by(&:measurement_type)
-      @calculations = PatientSummary.new(@patient).calculations
+      @latest = visible_observations.current.order(observed_at: :desc, id: :desc).to_a.group_by(&:measurement_type)
+      @calculations = PatientSummary.new(@patient, measurement_types: allowed_measurements).calculations
       @trend = @history.current.reorder(:observed_at, :id).last(100)
       @history = @history.offset(([params[:page].to_i, 1].max - 1) * 25).limit(25)
     rescue Date::Error
@@ -32,7 +35,7 @@ module PatientPortal
       return redirect_to patient_observations_path unless @patient
       @observation = @patient.patient_observations.new(observed_at: Time.current.change(sec: 0), source: "clinic")
       if params[:previous_id].present?
-        original = @patient.patient_observations.current.find(params[:previous_id])
+        original = visible_observations.current.find(params[:previous_id])
         @observation.assign_attributes(original.attributes.slice("measurement_type", "value", "unit", "observed_at", "source", "notes"))
         @observation.previous = original
       end
@@ -41,7 +44,8 @@ module PatientPortal
     def create
       return head :unprocessable_content unless @patient
       data = params.require(:patient_observation).permit(:measurement_type, :value, :unit, :observed_at, :source, :notes, :previous_id, :correction_reason)
-      previous = @patient.patient_observations.current.find(data.delete(:previous_id)) if data[:previous_id].present?
+      return head :forbidden unless allowed_measurements.include?(data[:measurement_type])
+      previous = visible_observations.current.find(data.delete(:previous_id)) if data[:previous_id].present?
       @observation = @patient.patient_observations.new(data.merge(account: workspace_account, recorder: current_user, previous: previous))
       if @observation.save
         redirect_to patient_observations_path(patient_id: @patient.id), notice: "Observation recorded.", status: :see_other
@@ -54,6 +58,14 @@ module PatientPortal
     end
 
     private
+
+    def allowed_measurements
+      clinic_can?(:observations) ? PatientMeasurements.types : PatientMeasurements::VITAL_TYPES
+    end
+
+    def visible_observations
+      @patient.patient_observations.where(measurement_type: allowed_measurements)
+    end
 
     def select_patient
       @patients = Patient.where(account: workspace_account).order(:name)

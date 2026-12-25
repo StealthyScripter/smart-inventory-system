@@ -1,0 +1,4 @@
+<h1><%= request.path.include?("/portal/") ? "Patient portal sign in" : "Clinic staff sign in" %></h1>
+<p>Access your authorized healthcare workspace.</p>
+<%= form_with url: request.path do |f| %><%= f.label :email %><%= f.email_field :email, required: true, autocomplete: "username" %><%= f.label :password %><%= f.password_field :password, required: true, autocomplete: "current-password" %><%= f.submit "Sign in", class: "btn btn-primary" %><% end %>
+<%= link_to "Forgot password?", "/patient/password/new" %> · <%= link_to "Patient portal", "/patient/portal/sign_in" %> · <%= link_to "Create a practice", "/patient/sign_up" %>

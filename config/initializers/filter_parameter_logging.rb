@@ -11,3 +11,5 @@ Rails.application.config.filter_parameters += [
 Rails.application.config.filter_parameters += [:patient, :appointment, :consultation, :tenant]
 
 Rails.application.config.filter_parameters += [:patient_observation, :patient_id, :q]
+
+Rails.application.config.filter_parameters += [:patient_intake, :clinic_membership, :treatment_plan, :treatment_goal, :treatment_activity, :medication_record, :patient_invoice, :financial_entry, :clinical_release, :observation_review, :reason]

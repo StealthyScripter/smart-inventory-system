@@ -5,9 +5,9 @@
 <%= form_with model: @observation, url: patient_observations_path(patient_id: @patient.id) do |f| %>
   <%= f.hidden_field :previous_id %>
   <%= f.label :measurement_type %>
-  <%= f.select :measurement_type, PatientMeasurements.types.map { |t| ["#{t.humanize} (#{PatientMeasurements.unit(t)})", t] }, {}, required: true %>
+  <%= f.select :measurement_type, (clinic_can?(:observations) ? PatientMeasurements.types : PatientMeasurements::VITAL_TYPES).map { |t| ["#{t.humanize} (#{PatientMeasurements.unit(t)})", t] }, {}, required: true %>
   <%= f.label :value %><%= f.text_field :value, required: true, maxlength: 2000 %>
-  <%= f.label :unit %><%= f.select :unit, PatientMeasurements.types.map { |t| PatientMeasurements.unit(t) }.uniq, { include_blank: "Select matching unit" }, required: true %>
+  <%= f.label :unit %><%= f.select :unit, (clinic_can?(:observations) ? PatientMeasurements.types : PatientMeasurements::VITAL_TYPES).map { |t| PatientMeasurements.unit(t) }.uniq, { include_blank: "Select matching unit" }, required: true %>
   <%= f.label :observed_at, "Observation date and time (UTC)" %><%= f.datetime_local_field :observed_at, required: true %>
   <%= f.label :source, "Source (clinic, laboratory, patient report, etc.)" %><%= f.text_field :source, required: true, maxlength: 200 %>
   <%= f.label :notes %><%= f.text_area :notes %>

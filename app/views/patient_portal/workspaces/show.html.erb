@@ -1,0 +1,5 @@
+<h1>Choose your clinic workspace</h1><p>Each view uses its own permissions. Choosing a view does not grant a role.</p>
+<% @memberships.each do |membership| %><section class="clinic-card"><h2><%= membership.account.name %></h2><div class="actions"><% membership.roles.each do |role| %><%= button_to role.humanize, "/patient/workspace", method: :patch, params: { membership_id: membership.id, role: role }, class: "btn" %><% end %></div></section><% end %>
+<% if @portal_access %><%= link_to "My patient portal", "/patient/portal", class: "btn" %><% end %>
+<% if @memberships.empty? && !@portal_access %><p>No active clinical or patient access. Contact your practice administrator.</p><% end %>
+<%= button_to "Sign out", "/patient/sign_out", method: :delete, class: "btn" %>

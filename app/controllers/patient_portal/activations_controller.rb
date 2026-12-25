@@ -1,0 +1,41 @@
+module PatientPortal
+  class ActivationsController < ApplicationController
+    skip_before_action :require_login
+    layout "patient_public"
+    before_action :load_invitation
+
+    def show
+    end
+
+    def create
+      if params[:password].to_s.length < 10 || params[:password] != params[:password_confirmation]
+        flash.now[:alert] = "Use at least 10 characters and matching password confirmation."
+        return render :show, status: :unprocessable_content
+      end
+      @invitation.account.with_lock do
+        klass = @invitation.class
+        @invitation = klass.find_by_token_for(:activation, params[:token])
+        raise ActiveRecord::RecordNotFound unless @invitation && !@invitation.active? && @invitation.invited_at
+        @invitation.user.update!(password: params[:password], password_confirmation: params[:password_confirmation], patient_session_version: @invitation.user.patient_session_version + 1)
+        @invitation.update!(active: true, activated_at: Time.current)
+        AuditLog.record!(actor: @invitation.user, auditable: @invitation, action: "patient_application_access_activated")
+      end
+      reset_session
+      redirect_to @invitation.is_a?(PatientAccess) ? "/patient/portal/sign_in" : "/patient/sign_in", status: :see_other, notice: "Access activated. Sign in with your password."
+    rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotUnique => error
+      flash.now[:alert] = "This invitation cannot be activated. Ask the practice to review your access."
+      render :show, status: :unprocessable_content
+    end
+
+    private
+
+    def load_invitation
+      response.headers["Cache-Control"] = "no-store"
+      response.headers["Referrer-Policy"] = "no-referrer"
+      return head :not_found if ENV["APP_PRODUCT"].present? && ENV["APP_PRODUCT"] != "patient"
+      klass = { "staff" => ClinicMembership, "patient" => PatientAccess }[params[:kind]]
+      @invitation = klass&.find_by_token_for(:activation, params[:token])
+      head :not_found unless @invitation && @invitation.account.active? && !@invitation.active? && @invitation.invited_at
+    end
+  end
+end

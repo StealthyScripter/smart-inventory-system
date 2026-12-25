@@ -1,5 +1,7 @@
 module PatientPortal
   class PatientsController < RecordsController
+    before_action -> { require_clinic_permission(:directory) }
+    before_action -> { require_clinic_permission(:demographics) }, only: [:new, :create, :edit, :update]
     def index
       @patients = Patient.where(account: workspace_account).order(:name)
       if params[:q].present?
@@ -12,7 +14,7 @@ module PatientPortal
     def show
       @patient = Patient.where(account: workspace_account).find(params[:id])
       @appointments = @patient.appointments.order(starts_at: :desc).limit(25)
-      @consultations = @patient.consultations.includes(:author).order(occurred_at: :desc).limit(25)
+      @consultations = clinic_can?(:clinical_read) ? @patient.consultations.includes(:author).order(occurred_at: :desc).limit(25) : []
     end
 
     private

@@ -1,0 +1,1 @@
+<h1>Patient portal invitation</h1><p><%= @patient.name %> · <%= @patient.identifier %></p><p>Verify the patient's identity and email before sharing this link through an authorized private channel. It expires after two days.</p><%= link_to "Activate patient account", @activation_url, class: "btn btn-primary" %><%= link_to "Return to patient", "/patient/patients/#{@patient.id}" %>

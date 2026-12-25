@@ -1,0 +1,1 @@
+<h1>Your authorized patient records</h1><p>Choose your record at a practice. This does not grant staff access.</p><% @accesses.each do |access| %><%= button_to "#{access.patient.name} · #{access.account.name}", "/patient/portal/identity", method: :patch, params: { access_id: access.id }, class: "btn" %><% end %>

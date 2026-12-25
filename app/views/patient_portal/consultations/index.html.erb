@@ -1,0 +1,5 @@
+<h1>Clinical encounters</h1><%= link_to "Record consultation", new_patient_consultation_path, class: "btn btn-primary" %>
+<% if @records.empty? %><p>No clinical encounters.</p><% end %><% @records.each do |entry| %><article class="clinic-card"><h2><%= entry.patient.name %></h2><p><%= entry.occurred_at %> · <%= entry.author.full_name %> · <span class="badge"><%= entry.status.humanize %></span></p><%= simple_format entry.notes %>
+<% %w[subjective objective assessment plan_notes].each do |field| %><% if entry.public_send(field).present? %><h3><%= field.humanize %></h3><%= simple_format entry.public_send(field) %><% end %><% end %>
+<% if entry.previous_id %><p>Amends #<%= entry.previous_id %>: <%= entry.correction_reason %></p><% end %>
+<% if entry.correction %><p>Superseded by #<%= entry.correction.id %></p><% else %><%= link_to "Complete or amend", new_patient_consultation_path(previous_id: entry.id), class: "btn" %><% end %></article><% end %><%= pagination_controls(@records) %>

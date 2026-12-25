@@ -1,10 +1,12 @@
 <h1><%= @patient.name %></h1><p><%= @patient.identifier %></p>
 <p>Birth date: <%= @patient.date_of_birth || "Unavailable" %> · Age: <%= @patient.age || "Unavailable" %> · Phone: <%= @patient.phone.presence || "Unavailable" %></p>
-<%= link_to "Edit patient", edit_patient_patient_path(@patient), class: "btn btn-secondary" %>
-<%= link_to "Patient Information Tracking", patient_observations_path(patient_id: @patient.id), class: "btn btn-primary" %>
-<%= link_to "Schedule appointment", new_patient_appointment_path(patient_id: @patient.id) %> · <%= link_to "Record consultation", new_patient_consultation_path(patient_id: @patient.id) %>
-<h2>Appointments</h2><p>Dates and times use UTC. Showing latest 25 entries.</p>
-<% if @appointments.empty? %><p>No appointments.</p><% end %>
-<% @appointments.each do |r| %><p><%= r.starts_at %> · <%= r.practitioner %> · <%= r.status %> · <%= link_to "Manage", edit_patient_appointment_path(r) %></p><% end %>
-<h2>Clinical encounters</h2><% if @consultations.empty? %><p>No encounters.</p><% end %>
-<% @consultations.each do |r| %><article class="clinic-card"><p><%= r.occurred_at %> · <%= r.author.full_name %></p><%= simple_format r.notes %></article><% end %>
+<% if clinic_can?(:demographics) %><%= link_to "Edit patient", edit_patient_patient_path(@patient), class: "btn" %><% end %>
+<% if clinic_can?(:observations) || clinic_can?(:vital_signs) %><%= link_to "Patient Information Tracking", patient_observations_path(patient_id: @patient.id), class: "btn btn-primary" %><% end %>
+<% if clinic_can?(:appointments) %><%= link_to "Schedule appointment", new_patient_appointment_path(patient_id: @patient.id), class: "btn" %><% end %>
+<% if clinic_can?(:encounters) %><%= link_to "Record consultation", new_patient_consultation_path(patient_id: @patient.id), class: "btn" %><% end %>
+<% if clinic_can?(:appointments) %><h2>Appointments</h2><p class="muted">Dates and times use UTC. Latest 25 entries; older appointments are in the appointment directory.</p>
+<% if @appointments.empty? %><p>No appointments.</p><% end %><% @appointments.each do |r| %><article class="clinic-card"><%= r.starts_at %> · <%= r.practitioner %> · <%= r.status %> · <%= link_to "Manage", edit_patient_appointment_path(r) %></article><% end %><% end %>
+<% if clinic_can?(:clinical_read) %><h2>Clinical encounters</h2><% if @consultations.empty? %><p>No encounters.</p><% end %><% @consultations.each do |r| %><article class="clinic-card"><p><%= r.occurred_at %> · <%= r.author.full_name %> · <%= r.status %></p><%= simple_format r.notes %></article><% end %><% end %>
+<% if clinic_can?(:demographics) %><section class="clinic-card"><h2>Patient portal access</h2><p>Verify identity and email before creating an invitation. Patients receive no staff role.</p>
+<% PatientAccess.where(patient: @patient).includes(:user).order(id: :desc).each do |access| %><p><%= access.user.email %> · <%= access.active? ? "Active" : "Inactive / invited" %></p><%= button_to "Revoke access / invitation", "/patient/portal_invitations/#{access.id}", method: :delete, params: { patient_id: @patient.id }, class: "btn" if access.active? || access.invited_at %><% end %>
+<%= form_with url: "/patient/portal_invitations" do |f| %><%= f.hidden_field :patient_id, value: @patient.id %><%= f.label :email, "Patient account email" %><%= f.email_field :email, required: true %><%= f.submit "Create patient invitation", class: "btn" %><% end %></section><% end %>

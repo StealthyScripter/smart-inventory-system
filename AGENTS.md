@@ -31,7 +31,7 @@ This Rails repository serves public marketplace pages, customers, merchants, bac
 
 ## Smart Patient domain
 
-Keep clinical changes within patient models, `PatientPortal`, `PatientMeasurements` and `PatientSummary`. Reuse organization authentication without widening clinical access beyond active owner/admin/manager memberships. Scope all patient/profile/observation/export and correction lookups to the active organization. Preserve the separate patient landing/login paths and patient deployment configuration.
+Keep clinical changes within patient models, `PatientPortal`, `PatientMeasurements` and `PatientSummary`. Use explicit active ClinicMembership roles for staff access; Inventory AccountMembership or platform roles never grant new clinical permissions. PatientAccess links patients independently without staff memberships. Preserve grandfathered clinical grants recorded by the migration. Scope all patient/profile/observation/export and correction lookups to the active organization. Preserve the separate patient landing/login paths and patient deployment configuration.
 
 Observations and consultations are historical records: never replace or delete saved values. Corrections append a linked observation, require a reason, preserve staff/source/time and cannot branch from an already superseded row. Use the measurement catalog's standardized units; do not add diagnoses, recommendations or risk scores. Missing calculations remain unavailable. Blood pressure formulas require timestamp-matched components. Demographic and appointment changes must preserve audit history and optimistic locking.
 
