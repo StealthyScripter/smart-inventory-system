@@ -13,11 +13,11 @@
 ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
   create_table "account_memberships", force: :cascade do |t|
     t.integer "account_id", null: false
+    t.integer "user_id", null: false
+    t.string "role", null: false
     t.boolean "active", default: true, null: false
     t.datetime "created_at", null: false
-    t.string "role", null: false
     t.datetime "updated_at", null: false
-    t.integer "user_id", null: false
     t.index ["account_id", "role"], name: "index_account_memberships_on_account_id_and_role"
     t.index ["account_id", "user_id"], name: "index_account_memberships_on_account_id_and_user_id", unique: true
     t.index ["account_id"], name: "index_account_memberships_on_account_id"
@@ -26,37 +26,37 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
   end
 
   create_table "accounts", force: :cascade do |t|
-    t.string "account_type", null: false
-    t.datetime "created_at", null: false
-    t.integer "created_by_id"
-    t.string "currency", default: "USD", null: false
     t.string "name", null: false
+    t.string "account_type", null: false
     t.string "status", default: "active", null: false
+    t.integer "created_by_id"
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "currency", default: "USD", null: false
     t.index ["account_type"], name: "index_accounts_on_account_type"
     t.index ["created_by_id"], name: "index_accounts_on_created_by_id"
     t.index ["status"], name: "index_accounts_on_status"
   end
 
   create_table "active_storage_attachments", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "record_type", null: false
+    t.integer "record_id", null: false
     t.integer "blob_id", null: false
     t.datetime "created_at", null: false
-    t.string "name", null: false
-    t.integer "record_id", null: false
-    t.string "record_type", null: false
     t.index ["blob_id"], name: "index_active_storage_attachments_on_blob_id"
     t.index ["record_type", "record_id", "name", "blob_id"], name: "index_active_storage_attachments_uniqueness", unique: true
   end
 
   create_table "active_storage_blobs", force: :cascade do |t|
-    t.bigint "byte_size", null: false
-    t.string "checksum"
-    t.string "content_type"
-    t.datetime "created_at", null: false
-    t.string "filename", null: false
     t.string "key", null: false
+    t.string "filename", null: false
+    t.string "content_type"
     t.text "metadata"
     t.string "service_name", null: false
+    t.bigint "byte_size", null: false
+    t.string "checksum"
+    t.datetime "created_at", null: false
     t.index ["key"], name: "index_active_storage_blobs_on_key", unique: true
   end
 
@@ -69,18 +69,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
 
   create_table "appointments", force: :cascade do |t|
     t.integer "account_id", null: false
-    t.datetime "checked_in_at"
-    t.datetime "created_at", null: false
-    t.integer "follow_up_of_id"
-    t.integer "lock_version", default: 0, null: false
     t.integer "patient_id", null: false
-    t.integer "physician_id"
-    t.string "practitioner", null: false
-    t.datetime "ready_at"
-    t.integer "requested_by_id"
     t.datetime "starts_at", null: false
+    t.string "practitioner", null: false
     t.string "status", default: "scheduled", null: false
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "lock_version", default: 0, null: false
+    t.integer "physician_id"
+    t.integer "requested_by_id"
+    t.integer "follow_up_of_id"
+    t.datetime "checked_in_at"
+    t.datetime "ready_at"
     t.index ["account_id"], name: "index_appointments_on_account_id"
     t.index ["follow_up_of_id"], name: "index_appointments_on_follow_up_of_id"
     t.index ["id", "patient_id", "account_id"], name: "index_appointment_patient_owner", unique: true
@@ -90,12 +90,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
   end
 
   create_table "audit_logs", force: :cascade do |t|
-    t.string "action", null: false
     t.integer "actor_id"
-    t.integer "auditable_id", null: false
     t.string "auditable_type", null: false
-    t.datetime "created_at", null: false
+    t.integer "auditable_id", null: false
+    t.string "action", null: false
     t.text "details"
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["action"], name: "index_audit_logs_on_action"
     t.index ["actor_id"], name: "index_audit_logs_on_actor_id"
@@ -104,12 +104,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
   end
 
   create_table "availability_slots", force: :cascade do |t|
+    t.integer "supplier_id", null: false
     t.date "available_date", null: false
+    t.time "start_time", null: false
+    t.time "end_time", null: false
     t.boolean "booked", default: false, null: false
     t.datetime "created_at", null: false
-    t.time "end_time", null: false
-    t.time "start_time", null: false
-    t.integer "supplier_id", null: false
     t.datetime "updated_at", null: false
     t.index ["supplier_id", "available_date"], name: "index_availability_slots_on_supplier_id_and_available_date"
     t.index ["supplier_id"], name: "index_availability_slots_on_supplier_id"
@@ -117,9 +117,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
 
   create_table "cart_items", force: :cascade do |t|
     t.integer "cart_id", null: false
-    t.datetime "created_at", null: false
     t.integer "product_id", null: false
     t.integer "quantity", default: 1, null: false
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["cart_id", "product_id"], name: "index_cart_items_on_cart_id_and_product_id", unique: true
     t.index ["cart_id"], name: "index_cart_items_on_cart_id"
@@ -127,33 +127,33 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
   end
 
   create_table "carts", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.integer "customer_account_id"
-    t.string "status", default: "active", null: false
-    t.datetime "updated_at", null: false
     t.integer "user_id", null: false
+    t.string "status", default: "active", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "customer_account_id"
     t.index ["customer_account_id"], name: "index_carts_on_customer_account_id"
     t.index ["user_id", "status"], name: "index_carts_on_user_id_and_status"
     t.index ["user_id"], name: "index_carts_on_user_id"
   end
 
   create_table "categories", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.text "description"
     t.string "name", null: false
+    t.text "description"
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
   end
 
   create_table "clinic_memberships", force: :cascade do |t|
     t.integer "account_id", null: false
-    t.datetime "activated_at"
-    t.boolean "active", default: true, null: false
-    t.datetime "created_at", null: false
-    t.datetime "invited_at"
-    t.boolean "requires_existing_password", default: true, null: false
-    t.json "roles", default: [], null: false
-    t.datetime "updated_at", null: false
     t.integer "user_id", null: false
+    t.json "roles", default: [], null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "invited_at"
+    t.datetime "activated_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.boolean "requires_existing_password", default: true, null: false
     t.index ["account_id", "user_id"], name: "index_clinic_memberships_on_account_id_and_user_id", unique: true
     t.index ["account_id"], name: "index_clinic_memberships_on_account_id"
     t.index ["user_id"], name: "index_clinic_memberships_on_user_id"
@@ -161,17 +161,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
 
   create_table "clinic_services", force: :cascade do |t|
     t.integer "account_id", null: false
-    t.boolean "active", default: true, null: false
-    t.string "billing_code"
-    t.string "category"
-    t.datetime "created_at", null: false
-    t.string "currency", null: false
-    t.text "description"
-    t.date "effective_date", null: false
     t.string "identifier", null: false
-    t.integer "lock_version", default: 0, null: false
     t.string "name", null: false
+    t.string "category"
+    t.text "description"
+    t.string "billing_code"
     t.decimal "price", precision: 14, scale: 2, null: false
+    t.string "currency", null: false
+    t.date "effective_date", null: false
+    t.boolean "active", default: true, null: false
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["account_id", "identifier"], name: "index_clinic_services_on_account_id_and_identifier", unique: true
     t.index ["account_id"], name: "index_clinic_services_on_account_id"
@@ -179,15 +179,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
 
   create_table "clinical_releases", force: :cascade do |t|
     t.integer "account_id", null: false
-    t.integer "actor_id", null: false
-    t.datetime "created_at", null: false
-    t.string "decision", null: false
     t.integer "patient_id", null: false
-    t.text "reason"
-    t.integer "record_id", null: false
     t.string "record_type", null: false
-    t.integer "record_version"
+    t.integer "record_id", null: false
+    t.integer "actor_id", null: false
+    t.string "decision", null: false
+    t.text "reason"
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "record_version"
     t.index ["account_id"], name: "index_clinical_releases_on_account_id"
     t.index ["actor_id"], name: "index_clinical_releases_on_actor_id"
     t.index ["patient_id"], name: "index_clinical_releases_on_patient_id"
@@ -196,15 +196,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
 
   create_table "clinical_revisions", force: :cascade do |t|
     t.integer "account_id", null: false
-    t.integer "actor_id", null: false
-    t.datetime "created_at", null: false
     t.integer "patient_id", null: false
-    t.text "reason", null: false
-    t.integer "record_id", null: false
     t.string "record_type", null: false
-    t.text "snapshot", null: false
-    t.datetime "updated_at", null: false
+    t.integer "record_id", null: false
+    t.integer "actor_id", null: false
     t.integer "version", null: false
+    t.text "snapshot", null: false
+    t.text "reason", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["account_id"], name: "index_clinical_revisions_on_account_id"
     t.index ["actor_id"], name: "index_clinical_revisions_on_actor_id"
     t.index ["patient_id"], name: "index_clinical_revisions_on_patient_id"
@@ -214,22 +214,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
 
   create_table "consultations", force: :cascade do |t|
     t.integer "account_id", null: false
-    t.integer "appointment_id"
-    t.text "assessment"
-    t.integer "author_id", null: false
-    t.datetime "completed_at"
-    t.text "correction_reason"
-    t.datetime "created_at", null: false
-    t.text "notes", null: false
-    t.text "objective"
-    t.datetime "occurred_at", null: false
     t.integer "patient_id", null: false
-    t.text "plan_notes"
-    t.integer "previous_id"
-    t.datetime "started_at"
-    t.string "status", default: "completed", null: false
-    t.text "subjective"
+    t.integer "author_id", null: false
+    t.datetime "occurred_at", null: false
+    t.text "notes", null: false
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "appointment_id"
+    t.integer "previous_id"
+    t.string "status", default: "completed", null: false
+    t.datetime "started_at"
+    t.datetime "completed_at"
+    t.text "subjective"
+    t.text "objective"
+    t.text "assessment"
+    t.text "plan_notes"
+    t.text "correction_reason"
     t.index ["account_id"], name: "index_consultations_on_account_id"
     t.index ["appointment_id"], name: "index_consultations_on_appointment_id"
     t.index ["author_id"], name: "index_consultations_on_author_id"
@@ -240,14 +240,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
   end
 
   create_table "conversations", force: :cascade do |t|
-    t.integer "account_id"
-    t.datetime "created_at", null: false
     t.integer "customer_id", null: false
+    t.integer "supplier_id", null: false
     t.integer "order_id"
     t.integer "service_booking_id"
     t.string "subject", null: false
-    t.integer "supplier_id", null: false
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "account_id"
     t.index ["account_id"], name: "index_conversations_on_account_id"
     t.index ["customer_id", "supplier_id", "order_id", "service_booking_id"], name: "index_conversations_on_participants_and_context"
     t.index ["customer_id"], name: "index_conversations_on_customer_id"
@@ -258,23 +258,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
 
   create_table "customer_profiles", force: :cascade do |t|
     t.integer "account_id", null: false
-    t.datetime "created_at", null: false
+    t.integer "user_id", null: false
     t.string "display_name"
     t.text "preferences"
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.integer "user_id", null: false
     t.index ["account_id"], name: "index_customer_profiles_on_account_id", unique: true
     t.index ["user_id"], name: "index_customer_profiles_on_user_id"
   end
 
   create_table "demand_forecasts", force: :cascade do |t|
-    t.decimal "confidence_score", precision: 5, scale: 4
-    t.datetime "created_at", null: false
-    t.date "forecast_date", null: false
+    t.integer "product_id", null: false
     t.integer "location_id", null: false
+    t.date "forecast_date", null: false
     t.string "period_type", null: false
     t.decimal "predicted_demand", precision: 10, scale: 2
-    t.integer "product_id", null: false
+    t.decimal "confidence_score", precision: 5, scale: 4
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["location_id"], name: "index_demand_forecasts_on_location_id"
     t.index ["product_id", "location_id", "forecast_date", "period_type"], name: "index_demand_forecasts_unique", unique: true
@@ -282,12 +282,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
   end
 
   create_table "locations", force: :cascade do |t|
-    t.integer "account_id"
-    t.text "address"
-    t.datetime "created_at", null: false
-    t.integer "manager_id"
     t.string "name", null: false
+    t.text "address"
+    t.integer "manager_id"
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "account_id"
     t.index ["account_id"], name: "index_locations_on_account_id"
     t.index ["manager_id"], name: "index_locations_on_manager_id"
   end
@@ -333,22 +333,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
 
   create_table "marketplace_listings", force: :cascade do |t|
     t.integer "account_id"
-    t.string "availability", default: "available", null: false
-    t.datetime "created_at", null: false
-    t.string "featured_media_url"
-    t.string "listing_type", default: "product", null: false
     t.integer "product_id"
+    t.integer "service_listing_id"
+    t.string "title", null: false
     t.text "public_description"
     t.decimal "public_price", precision: 10, scale: 2
     t.decimal "sale_price", precision: 10, scale: 2
-    t.text "search_tags"
-    t.text "seo_keywords"
-    t.integer "service_listing_id"
-    t.boolean "shipping_eligible", default: true, null: false
     t.string "status", default: "draft", null: false
-    t.string "title", null: false
-    t.datetime "updated_at", null: false
     t.string "visibility", default: "private", null: false
+    t.string "listing_type", default: "product", null: false
+    t.text "seo_keywords"
+    t.boolean "shipping_eligible", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "availability", default: "available", null: false
+    t.text "search_tags"
+    t.string "featured_media_url"
     t.index ["account_id"], name: "index_marketplace_listings_on_account_id"
     t.index ["product_id"], name: "index_marketplace_listings_on_product_id", unique: true
     t.index ["service_listing_id"], name: "index_marketplace_listings_on_service_listing_id", unique: true
@@ -359,31 +359,31 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
 
   create_table "medication_records", force: :cascade do |t|
     t.integer "account_id", null: false
-    t.string "brand_name"
+    t.integer "patient_id", null: false
     t.integer "consultation_id"
-    t.datetime "created_at", null: false
-    t.integer "days_supplied"
+    t.integer "treatment_plan_id"
+    t.integer "prescriber_id", null: false
+    t.integer "recorder_id", null: false
+    t.string "name"
+    t.string "generic_name"
+    t.string "brand_name"
+    t.string "strength"
     t.string "dose"
     t.string "dose_unit"
-    t.date "end_date"
-    t.string "formulation"
-    t.string "frequency"
-    t.string "generic_name"
-    t.string "indication"
-    t.integer "lock_version", default: 0, null: false
-    t.string "name"
-    t.text "notes"
-    t.integer "patient_id", null: false
-    t.text "patient_instructions"
-    t.integer "prescriber_id", null: false
-    t.decimal "quantity_supplied", precision: 16, scale: 4
-    t.integer "recorder_id", null: false
-    t.date "refill_date"
     t.string "route"
+    t.string "frequency"
+    t.string "formulation"
+    t.string "indication"
     t.date "start_date", null: false
+    t.date "end_date"
+    t.date "refill_date"
+    t.decimal "quantity_supplied", precision: 16, scale: 4
+    t.integer "days_supplied"
     t.string "status", default: "active", null: false
-    t.string "strength"
-    t.integer "treatment_plan_id"
+    t.text "patient_instructions"
+    t.text "notes"
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["account_id"], name: "index_medication_records_on_account_id"
     t.index ["consultation_id"], name: "index_medication_records_on_consultation_id"
@@ -395,22 +395,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
 
   create_table "merchant_profiles", force: :cascade do |t|
     t.integer "account_id", null: false
-    t.string "business_category"
-    t.string "company_size"
-    t.text "contact_information"
-    t.text "controlled_goods_notes"
-    t.datetime "created_at", null: false
-    t.integer "default_fulfillment_days", default: 3, null: false
-    t.string "default_inventory_policy", default: "track_stock", null: false
-    t.string "default_listing_status", default: "draft", null: false
-    t.text "description"
+    t.integer "supplier_id"
     t.string "display_name", null: false
-    t.string "location"
-    t.text "permits_and_licenses"
+    t.text "description"
     t.string "slug"
     t.string "status", default: "draft", null: false
-    t.integer "supplier_id"
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "default_listing_status", default: "draft", null: false
+    t.string "default_inventory_policy", default: "track_stock", null: false
+    t.integer "default_fulfillment_days", default: 3, null: false
+    t.string "location"
+    t.string "company_size"
+    t.text "contact_information"
+    t.string "business_category"
+    t.text "permits_and_licenses"
+    t.text "controlled_goods_notes"
     t.index ["account_id"], name: "index_merchant_profiles_on_account_id", unique: true
     t.index ["slug"], name: "index_merchant_profiles_on_slug", unique: true
     t.index ["status"], name: "index_merchant_profiles_on_status"
@@ -418,11 +418,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
   end
 
   create_table "messages", force: :cascade do |t|
-    t.text "body", null: false
     t.integer "conversation_id", null: false
-    t.datetime "created_at", null: false
-    t.datetime "read_at"
     t.integer "sender_id", null: false
+    t.text "body", null: false
+    t.datetime "read_at"
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["conversation_id", "read_at"], name: "index_messages_on_conversation_id_and_read_at"
     t.index ["conversation_id"], name: "index_messages_on_conversation_id"
@@ -431,12 +431,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
   end
 
   create_table "moderation_actions", force: :cascade do |t|
-    t.string "action_name", null: false
     t.integer "actor_id", null: false
-    t.datetime "created_at", null: false
-    t.integer "moderatable_id", null: false
     t.string "moderatable_type", null: false
+    t.integer "moderatable_id", null: false
+    t.string "action_name", null: false
     t.text "notes"
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["action_name"], name: "index_moderation_actions_on_action_name"
     t.index ["actor_id"], name: "index_moderation_actions_on_actor_id"
@@ -444,14 +444,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
   end
 
   create_table "notifications", force: :cascade do |t|
-    t.integer "account_id"
-    t.text "body"
-    t.datetime "created_at", null: false
-    t.string "event_type", null: false
-    t.datetime "read_at"
-    t.string "title", null: false
-    t.datetime "updated_at", null: false
     t.integer "user_id", null: false
+    t.string "event_type", null: false
+    t.string "title", null: false
+    t.text "body"
+    t.datetime "read_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "account_id"
     t.index ["account_id"], name: "index_notifications_on_account_id"
     t.index ["user_id", "read_at"], name: "index_notifications_on_user_id_and_read_at"
     t.index ["user_id"], name: "index_notifications_on_user_id"
@@ -459,12 +459,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
 
   create_table "observation_reviews", force: :cascade do |t|
     t.integer "account_id", null: false
-    t.datetime "created_at", null: false
-    t.text "notes"
     t.integer "patient_id", null: false
     t.integer "patient_observation_id", null: false
     t.integer "reviewer_id", null: false
     t.string "status", null: false
+    t.text "notes"
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["account_id"], name: "index_observation_reviews_on_account_id"
     t.index ["patient_id"], name: "index_observation_reviews_on_patient_id"
@@ -473,24 +473,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
   end
 
   create_table "order_items", force: :cascade do |t|
-    t.integer "account_id"
-    t.integer "cancelled_quantity", default: 0, null: false
-    t.datetime "created_at", null: false
-    t.datetime "delivered_at"
-    t.string "fulfillment_status", default: "pending", null: false
-    t.text "merchant_notes"
     t.integer "order_id", null: false
     t.integer "product_id", null: false
-    t.integer "quantity", null: false
-    t.datetime "shipped_at"
-    t.integer "shipped_quantity", default: 0, null: false
-    t.datetime "stock_confirmed_at"
     t.integer "supplier_id", null: false
+    t.integer "quantity", null: false
+    t.decimal "unit_price", precision: 10, scale: 2, default: "0.0", null: false
     t.decimal "total_amount", precision: 10, scale: 2, default: "0.0", null: false
+    t.string "fulfillment_status", default: "pending", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "tracking_carrier"
     t.string "tracking_number"
-    t.decimal "unit_price", precision: 10, scale: 2, default: "0.0", null: false
-    t.datetime "updated_at", null: false
+    t.text "merchant_notes"
+    t.datetime "shipped_at"
+    t.datetime "delivered_at"
+    t.integer "account_id"
+    t.datetime "stock_confirmed_at"
+    t.integer "shipped_quantity", default: 0, null: false
+    t.integer "cancelled_quantity", default: 0, null: false
     t.index ["account_id"], name: "index_order_items_on_account_id"
     t.index ["order_id"], name: "index_order_items_on_order_id"
     t.index ["product_id"], name: "index_order_items_on_product_id"
@@ -500,15 +500,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
   end
 
   create_table "orders", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.string "currency", default: "USD", null: false
-    t.integer "customer_account_id"
+    t.integer "user_id", null: false
     t.string "order_number", null: false
     t.string "status", default: "pending", null: false
-    t.datetime "submitted_at"
     t.decimal "total_amount", precision: 10, scale: 2, default: "0.0", null: false
+    t.datetime "submitted_at"
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.integer "user_id", null: false
+    t.integer "customer_account_id"
+    t.string "currency", default: "USD", null: false
     t.index ["customer_account_id"], name: "index_orders_on_customer_account_id"
     t.index ["order_number"], name: "index_orders_on_order_number", unique: true
     t.index ["user_id", "status"], name: "index_orders_on_user_id_and_status"
@@ -517,14 +517,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
 
   create_table "patient_accesses", force: :cascade do |t|
     t.integer "account_id", null: false
-    t.datetime "activated_at"
-    t.boolean "active", default: false, null: false
-    t.datetime "created_at", null: false
-    t.datetime "invited_at"
     t.integer "patient_id", null: false
-    t.boolean "requires_existing_password", default: true, null: false
-    t.datetime "updated_at", null: false
     t.integer "user_id", null: false
+    t.boolean "active", default: false, null: false
+    t.datetime "invited_at"
+    t.datetime "activated_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.boolean "requires_existing_password", default: true, null: false
     t.index ["account_id", "user_id"], name: "index_active_patient_account_identity", unique: true, where: "active = TRUE"
     t.index ["account_id"], name: "index_patient_accesses_on_account_id"
     t.index ["patient_id"], name: "index_active_patient_identity", unique: true, where: "active = TRUE"
@@ -534,20 +534,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
 
   create_table "patient_financial_entries", force: :cascade do |t|
     t.integer "account_id", null: false
-    t.decimal "amount", precision: 14, scale: 2, null: false
-    t.datetime "created_at", null: false
-    t.string "currency", null: false
-    t.date "entry_date", null: false
-    t.string "entry_type", null: false
-    t.text "internal_notes"
     t.integer "patient_id", null: false
     t.integer "patient_invoice_id", null: false
-    t.string "payment_method"
-    t.text "reason", null: false
     t.integer "recorder_id", null: false
-    t.string "reference"
     t.integer "reversal_of_id"
+    t.string "entry_type", null: false
+    t.decimal "amount", precision: 14, scale: 2, null: false
+    t.string "currency", null: false
+    t.date "entry_date", null: false
+    t.string "payment_method"
+    t.string "reference"
     t.string "submission_token", null: false
+    t.text "reason", null: false
+    t.text "internal_notes"
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["account_id", "submission_token"], name: "index_clinic_financial_retry", unique: true
     t.index ["account_id"], name: "index_patient_financial_entries_on_account_id"
@@ -561,15 +561,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
 
   create_table "patient_intakes", force: :cascade do |t|
     t.integer "account_id", null: false
-    t.integer "appointment_id", null: false
-    t.text "arrival_notes"
-    t.text "chief_complaint", null: false
-    t.datetime "created_at", null: false
-    t.string "intake_type", null: false
     t.integer "patient_id", null: false
-    t.datetime "recorded_at", null: false
+    t.integer "appointment_id", null: false
     t.integer "recorder_id", null: false
+    t.string "intake_type", null: false
+    t.text "chief_complaint", null: false
     t.text "symptoms"
+    t.text "arrival_notes"
+    t.datetime "recorded_at", null: false
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["account_id"], name: "index_patient_intakes_on_account_id"
     t.index ["appointment_id"], name: "index_patient_intakes_on_appointment_id"
@@ -578,13 +578,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
   end
 
   create_table "patient_invoice_lines", force: :cascade do |t|
-    t.decimal "amount", precision: 14, scale: 2, null: false
-    t.integer "clinic_service_id"
-    t.datetime "created_at", null: false
-    t.string "description", null: false
     t.integer "patient_invoice_id", null: false
+    t.integer "clinic_service_id"
+    t.string "description", null: false
     t.decimal "quantity", precision: 12, scale: 4, null: false
     t.decimal "unit_price", precision: 14, scale: 4, null: false
+    t.decimal "amount", precision: 14, scale: 2, null: false
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["clinic_service_id"], name: "index_patient_invoice_lines_on_clinic_service_id"
     t.index ["patient_invoice_id"], name: "index_patient_invoice_lines_on_patient_invoice_id"
@@ -592,27 +592,27 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
 
   create_table "patient_invoices", force: :cascade do |t|
     t.integer "account_id", null: false
+    t.integer "patient_id", null: false
     t.integer "appointment_id"
     t.integer "consultation_id"
-    t.datetime "created_at", null: false
-    t.string "currency", null: false
-    t.decimal "discount", precision: 14, scale: 2, default: "0.0", null: false
-    t.date "due_date", null: false
-    t.string "identifier", null: false
-    t.text "internal_notes"
-    t.date "invoice_date", null: false
-    t.datetime "issued_at"
-    t.integer "lock_version", default: 0, null: false
-    t.integer "patient_id", null: false
-    t.text "patient_notes"
     t.integer "recorder_id", null: false
+    t.string "identifier", null: false
+    t.string "currency", null: false
+    t.date "invoice_date", null: false
+    t.date "due_date", null: false
     t.string "status", default: "draft", null: false
+    t.decimal "discount", precision: 14, scale: 2, default: "0.0", null: false
+    t.decimal "tax_rate", precision: 7, scale: 4, default: "0.0", null: false
     t.decimal "subtotal", precision: 14, scale: 2, default: "0.0", null: false
     t.decimal "tax_amount", precision: 14, scale: 2, default: "0.0", null: false
-    t.decimal "tax_rate", precision: 7, scale: 4, default: "0.0", null: false
     t.decimal "total", precision: 14, scale: 2, default: "0.0", null: false
-    t.datetime "updated_at", null: false
+    t.text "patient_notes"
+    t.text "internal_notes"
+    t.datetime "issued_at"
     t.datetime "voided_at"
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["account_id"], name: "index_patient_invoices_on_account_id"
     t.index ["appointment_id"], name: "index_patient_invoices_on_appointment_id"
     t.index ["consultation_id"], name: "index_patient_invoices_on_consultation_id"
@@ -625,31 +625,31 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
 
   create_table "patient_observations", force: :cascade do |t|
     t.integer "account_id", null: false
-    t.integer "appointment_id"
-    t.text "collection_context"
-    t.integer "consultation_id"
+    t.integer "patient_id", null: false
+    t.integer "recorder_id", null: false
+    t.integer "previous_id"
+    t.string "measurement_type", null: false
+    t.string "value", null: false
+    t.string "unit", null: false
+    t.datetime "observed_at", null: false
+    t.string "source", null: false
+    t.text "notes"
     t.text "correction_reason"
     t.datetime "created_at", null: false
-    t.string "device_method"
-    t.string "measurement_type", null: false
-    t.integer "medication_record_id"
-    t.string "normalization_method"
-    t.string "normalized_unit"
-    t.string "normalized_value"
-    t.text "notes"
-    t.datetime "observed_at", null: false
-    t.string "original_unit", null: false
-    t.string "original_value", null: false
-    t.integer "patient_id", null: false
-    t.boolean "patient_reported", default: false, null: false
-    t.integer "previous_id"
-    t.integer "recorder_id", null: false
-    t.string "reference_interval"
-    t.string "source", null: false
-    t.string "specimen_type"
-    t.string "unit", null: false
     t.datetime "updated_at", null: false
-    t.string "value", null: false
+    t.string "original_value", null: false
+    t.string "original_unit", null: false
+    t.string "normalized_value"
+    t.string "normalized_unit"
+    t.string "normalization_method"
+    t.boolean "patient_reported", default: false, null: false
+    t.string "reference_interval"
+    t.text "collection_context"
+    t.string "specimen_type"
+    t.string "device_method"
+    t.integer "consultation_id"
+    t.integer "appointment_id"
+    t.integer "medication_record_id"
     t.index ["account_id"], name: "index_patient_observations_on_account_id"
     t.index ["appointment_id"], name: "index_patient_observations_on_appointment_id"
     t.index ["consultation_id"], name: "index_patient_observations_on_consultation_id"
@@ -665,16 +665,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
 
   create_table "patients", force: :cascade do |t|
     t.integer "account_id", null: false
-    t.boolean "active", default: true, null: false
-    t.datetime "created_at", null: false
-    t.date "date_of_birth"
-    t.string "identifier", null: false
-    t.integer "lock_version", default: 0, null: false
     t.string "name", null: false
+    t.date "date_of_birth"
+    t.string "phone"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "lock_version", default: 0, null: false
+    t.string "identifier", null: false
+    t.boolean "active", default: true, null: false
     t.string "normalized_name"
     t.string "normalized_phone"
-    t.string "phone"
-    t.datetime "updated_at", null: false
     t.index ["account_id", "normalized_name", "date_of_birth"], name: "index_clinic_patient_duplicate_names"
     t.index ["account_id", "normalized_phone"], name: "index_clinic_patient_duplicate_phones"
     t.index ["account_id"], name: "index_patients_on_account_id"
@@ -683,13 +683,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
   end
 
   create_table "payments", force: :cascade do |t|
-    t.decimal "amount", precision: 10, scale: 2, null: false
-    t.datetime "created_at", null: false
-    t.string "currency", default: "USD", null: false
     t.integer "order_id", null: false
     t.string "provider", default: "manual", null: false
     t.string "provider_reference"
+    t.decimal "amount", precision: 10, scale: 2, null: false
+    t.string "currency", default: "USD", null: false
     t.string "status", default: "pending", null: false
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["order_id"], name: "index_payments_on_order_id"
     t.index ["provider", "provider_reference"], name: "index_payments_on_provider_and_provider_reference", unique: true
@@ -697,23 +697,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
   end
 
   create_table "products", force: :cascade do |t|
-    t.integer "account_id"
-    t.string "barcode_value"
-    t.integer "category_id", null: false
-    t.datetime "created_at", null: false
-    t.text "description"
-    t.datetime "discarded_at"
-    t.integer "lead_time_days", default: 7
-    t.string "listing_scope", default: "both", null: false
-    t.string "marketplace_status", default: "draft", null: false
     t.string "name", null: false
-    t.integer "reorder_point", default: 10
-    t.text "search_tags"
-    t.decimal "selling_price", precision: 10, scale: 2
     t.string "sku", null: false
-    t.integer "supplier_id"
+    t.text "description"
     t.decimal "unit_cost", precision: 10, scale: 2
+    t.decimal "selling_price", precision: 10, scale: 2
+    t.integer "reorder_point", default: 10
+    t.integer "lead_time_days", default: 7
+    t.integer "category_id", null: false
+    t.integer "supplier_id"
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "marketplace_status", default: "draft", null: false
+    t.string "listing_scope", default: "both", null: false
+    t.text "search_tags"
+    t.string "barcode_value"
+    t.datetime "discarded_at"
+    t.integer "account_id"
     t.index ["account_id"], name: "index_products_on_account_id"
     t.index ["barcode_value"], name: "index_products_on_barcode_value", unique: true
     t.index ["category_id", "marketplace_status"], name: "index_products_on_category_and_marketplace_status"
@@ -728,11 +728,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
 
   create_table "properties", force: :cascade do |t|
     t.integer "account_id", null: false
+    t.string "name", null: false
     t.string "address"
     t.datetime "created_at", null: false
-    t.integer "lock_version", default: 0, null: false
-    t.string "name", null: false
     t.datetime "updated_at", null: false
+    t.integer "lock_version", default: 0, null: false
     t.string "identifier", null: false
     t.string "property_type", default: "other", null: false
     t.string "unit_number"
@@ -867,32 +867,32 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
   end
 
   create_table "purchase_order_items", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.integer "product_id", null: false
     t.integer "purchase_order_id", null: false
+    t.integer "product_id", null: false
     t.integer "quantity", null: false
-    t.decimal "total_cost", precision: 10, scale: 2
     t.decimal "unit_cost", precision: 10, scale: 2
+    t.decimal "total_cost", precision: 10, scale: 2
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["product_id"], name: "index_purchase_order_items_on_product_id"
     t.index ["purchase_order_id"], name: "index_purchase_order_items_on_purchase_order_id"
   end
 
   create_table "purchase_orders", force: :cascade do |t|
-    t.integer "account_id"
-    t.datetime "created_at", null: false
-    t.string "currency", null: false
-    t.date "expected_delivery_date"
-    t.date "order_date", null: false
-    t.string "order_number", null: false
-    t.string "receipt_token"
-    t.datetime "received_at"
-    t.integer "received_location_id"
-    t.string "status", default: "pending"
     t.integer "supplier_id", null: false
-    t.decimal "total_amount", precision: 10, scale: 2, default: "0.0"
-    t.datetime "updated_at", null: false
     t.integer "user_id", null: false
+    t.string "order_number", null: false
+    t.string "status", default: "pending"
+    t.date "order_date", null: false
+    t.date "expected_delivery_date"
+    t.decimal "total_amount", precision: 10, scale: 2, default: "0.0"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "account_id"
+    t.integer "received_location_id"
+    t.datetime "received_at"
+    t.string "receipt_token"
+    t.string "currency", null: false
     t.index ["account_id"], name: "index_purchase_orders_on_account_id"
     t.index ["order_number"], name: "index_purchase_orders_on_order_number", unique: true
     t.index ["received_location_id"], name: "index_purchase_orders_on_received_location_id"
@@ -902,13 +902,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
 
   create_table "rent_entries", force: :cascade do |t|
     t.integer "account_id", null: false
+    t.integer "tenant_id", null: false
+    t.date "period", null: false
     t.decimal "amount_due", precision: 12, scale: 2, null: false
     t.decimal "amount_paid", precision: 12, scale: 2, default: "0.0", null: false
     t.datetime "created_at", null: false
-    t.integer "lock_version", default: 0, null: false
-    t.date "period", null: false
-    t.integer "tenant_id", null: false
     t.datetime "updated_at", null: false
+    t.integer "lock_version", default: 0, null: false
     t.integer "property_id", null: false
     t.integer "property_lease_id"
     t.string "charge_type", default: "rent", null: false
@@ -925,15 +925,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
   end
 
   create_table "reports", force: :cascade do |t|
-    t.integer "account_id"
-    t.datetime "created_at", null: false
-    t.text "details"
-    t.string "reason", null: false
-    t.integer "reportable_id", null: false
-    t.string "reportable_type", null: false
     t.integer "reporter_id", null: false
+    t.string "reportable_type", null: false
+    t.integer "reportable_id", null: false
+    t.string "reason", null: false
+    t.text "details"
     t.string "status", default: "open", null: false
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "account_id"
     t.index ["account_id"], name: "index_reports_on_account_id"
     t.index ["reportable_type", "reportable_id", "status"], name: "index_reports_on_reportable_type_and_reportable_id_and_status"
     t.index ["reportable_type", "reportable_id"], name: "index_reports_on_reportable"
@@ -942,18 +942,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
   end
 
   create_table "reviews", force: :cascade do |t|
-    t.integer "account_id"
-    t.text "body"
-    t.datetime "created_at", null: false
-    t.datetime "discarded_at"
-    t.integer "order_item_id"
-    t.integer "product_id"
-    t.integer "rating", null: false
-    t.integer "service_listing_id"
-    t.string "status", default: "published", null: false
-    t.integer "supplier_id", null: false
-    t.datetime "updated_at", null: false
     t.integer "user_id", null: false
+    t.integer "product_id"
+    t.integer "supplier_id", null: false
+    t.integer "order_item_id"
+    t.integer "rating", null: false
+    t.text "body"
+    t.string "status", default: "published", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "service_listing_id"
+    t.datetime "discarded_at"
+    t.integer "account_id"
     t.index ["account_id"], name: "index_reviews_on_account_id"
     t.index ["discarded_at"], name: "index_reviews_on_discarded_at"
     t.index ["order_item_id"], name: "index_reviews_on_order_item_id"
@@ -968,43 +968,43 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
   end
 
   create_table "sales_transactions", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.string "customer_name"
-    t.integer "location_id", null: false
     t.integer "product_id", null: false
+    t.integer "location_id", null: false
+    t.integer "user_id", null: false
+    t.string "customer_name"
     t.integer "quantity", null: false
+    t.decimal "unit_price", precision: 10, scale: 2
     t.decimal "total_amount", precision: 10, scale: 2
     t.datetime "transaction_date", null: false
-    t.decimal "unit_price", precision: 10, scale: 2
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.integer "user_id", null: false
     t.index ["location_id"], name: "index_sales_transactions_on_location_id"
     t.index ["product_id"], name: "index_sales_transactions_on_product_id"
     t.index ["user_id"], name: "index_sales_transactions_on_user_id"
   end
 
   create_table "service_booking_items", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.decimal "quoted_price", precision: 10, scale: 2
     t.integer "service_booking_id", null: false
     t.integer "service_listing_id", null: false
+    t.decimal "quoted_price", precision: 10, scale: 2
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["service_booking_id"], name: "index_service_booking_items_on_service_booking_id"
     t.index ["service_listing_id"], name: "index_service_booking_items_on_service_listing_id"
   end
 
   create_table "service_bookings", force: :cascade do |t|
-    t.integer "account_id"
+    t.integer "user_id", null: false
+    t.integer "supplier_id", null: false
     t.string "booking_number", null: false
-    t.datetime "created_at", null: false
-    t.integer "duration_minutes"
-    t.text "notes"
+    t.string "status", default: "requested", null: false
     t.date "scheduled_date"
     t.time "scheduled_time"
-    t.string "status", default: "requested", null: false
-    t.integer "supplier_id", null: false
+    t.integer "duration_minutes"
+    t.text "notes"
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.integer "user_id", null: false
+    t.integer "account_id"
     t.index ["account_id"], name: "index_service_bookings_on_account_id"
     t.index ["booking_number"], name: "index_service_bookings_on_booking_number", unique: true
     t.index ["status", "scheduled_date"], name: "index_service_bookings_on_status_and_scheduled_date"
@@ -1015,18 +1015,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
   end
 
   create_table "service_listings", force: :cascade do |t|
-    t.integer "account_id"
-    t.datetime "created_at", null: false
-    t.text "description"
-    t.datetime "discarded_at"
-    t.string "image_url"
-    t.string "name", null: false
-    t.text "search_tags"
-    t.string "service_category", null: false
-    t.decimal "starting_price", precision: 10, scale: 2
-    t.string "status", default: "draft", null: false
     t.integer "supplier_id", null: false
+    t.string "name", null: false
+    t.string "service_category", null: false
+    t.text "description"
+    t.decimal "starting_price", precision: 10, scale: 2
+    t.string "image_url"
+    t.string "status", default: "draft", null: false
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.text "search_tags"
+    t.datetime "discarded_at"
+    t.integer "account_id"
     t.string "visibility", default: "public", null: false
     t.index ["account_id"], name: "index_service_listings_on_account_id"
     t.index ["discarded_at"], name: "index_service_listings_on_discarded_at"
@@ -1037,12 +1037,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
   end
 
   create_table "stock_count_lines", force: :cascade do |t|
-    t.integer "expected", null: false
-    t.datetime "level_updated_at", null: false
-    t.integer "observed"
     t.integer "stock_count_id", null: false
     t.integer "stock_level_id", null: false
     t.integer "stock_movement_id"
+    t.datetime "level_updated_at", null: false
+    t.integer "expected", null: false
+    t.integer "observed"
     t.index ["stock_count_id", "stock_level_id"], name: "index_stock_count_lines_on_stock_count_id_and_stock_level_id", unique: true
     t.index ["stock_count_id"], name: "index_stock_count_lines_on_stock_count_id"
     t.index ["stock_level_id"], name: "index_stock_count_lines_on_stock_level_id"
@@ -1051,14 +1051,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
 
   create_table "stock_counts", force: :cascade do |t|
     t.integer "account_id", null: false
-    t.datetime "created_at", null: false
     t.integer "location_id", null: false
-    t.datetime "posted_at"
-    t.integer "posted_by_id"
-    t.text "reason"
-    t.string "status", default: "open", null: false
-    t.datetime "updated_at", null: false
     t.integer "user_id", null: false
+    t.integer "posted_by_id"
+    t.string "status", default: "open", null: false
+    t.text "reason"
+    t.datetime "posted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["account_id"], name: "index_stock_counts_on_account_id"
     t.index ["location_id"], name: "index_stock_counts_on_location_id"
     t.index ["posted_by_id"], name: "index_stock_counts_on_posted_by_id"
@@ -1066,13 +1066,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
   end
 
   create_table "stock_levels", force: :cascade do |t|
-    t.integer "account_id"
-    t.datetime "created_at", null: false
-    t.integer "current_quantity", default: 0
-    t.integer "location_id", null: false
     t.integer "product_id", null: false
+    t.integer "location_id", null: false
+    t.integer "current_quantity", default: 0
     t.integer "reserved_quantity", default: 0
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "account_id"
     t.index ["account_id"], name: "index_stock_levels_on_account_id"
     t.index ["location_id"], name: "index_stock_levels_on_location_id"
     t.index ["product_id", "location_id"], name: "index_stock_levels_on_product_id_and_location_id", unique: true
@@ -1080,26 +1080,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
   end
 
   create_table "stock_movements", force: :cascade do |t|
-    t.integer "account_id"
-    t.integer "balance_after"
-    t.integer "balance_before"
-    t.string "cost_currency"
-    t.datetime "created_at", null: false
-    t.integer "destination_location_id"
-    t.datetime "movement_date", null: false
-    t.string "movement_type", null: false
-    t.text "notes"
-    t.string "operation_key"
     t.integer "product_id", null: false
+    t.integer "source_location_id"
+    t.integer "destination_location_id"
+    t.string "movement_type", null: false
     t.integer "quantity", null: false
     t.integer "reference_id"
     t.string "reference_type"
-    t.integer "source_location_id"
-    t.integer "unit_conversion_id"
-    t.decimal "unit_cost", precision: 10, scale: 2
-    t.integer "units_per_pack"
-    t.datetime "updated_at", null: false
     t.integer "user_id", null: false
+    t.text "notes"
+    t.datetime "movement_date", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "account_id"
+    t.integer "balance_before"
+    t.integer "balance_after"
+    t.string "operation_key"
+    t.integer "units_per_pack"
+    t.decimal "unit_cost", precision: 10, scale: 2
+    t.string "cost_currency"
+    t.integer "unit_conversion_id"
     t.index ["account_id"], name: "index_stock_movements_on_account_id"
     t.index ["destination_location_id"], name: "index_stock_movements_on_destination_location_id"
     t.index ["operation_key"], name: "index_stock_movements_on_operation_key", unique: true
@@ -1112,17 +1112,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
 
   create_table "stock_reservations", force: :cascade do |t|
     t.integer "account_id", null: false
-    t.datetime "created_at", null: false
-    t.datetime "expires_at"
-    t.integer "quantity", null: false
-    t.text "reason"
-    t.string "release_reason"
-    t.datetime "released_at"
-    t.integer "released_by_id"
     t.integer "stock_level_id", null: false
-    t.string "token", null: false
-    t.datetime "updated_at", null: false
     t.integer "user_id", null: false
+    t.integer "released_by_id"
+    t.datetime "released_at"
+    t.integer "quantity", null: false
+    t.string "token", null: false
+    t.text "reason"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "expires_at"
+    t.string "release_reason"
     t.index ["account_id"], name: "index_stock_reservations_on_account_id"
     t.index ["released_by_id"], name: "index_stock_reservations_on_released_by_id"
     t.index ["stock_level_id", "user_id", "token"], name: "idx_on_stock_level_id_user_id_token_4b0a2754ba", unique: true
@@ -1132,39 +1132,39 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
   end
 
   create_table "supplier_users", force: :cascade do |t|
-    t.datetime "created_at", null: false
     t.integer "supplier_id", null: false
-    t.datetime "updated_at", null: false
     t.integer "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["supplier_id", "user_id"], name: "index_supplier_users_on_supplier_id_and_user_id", unique: true
     t.index ["supplier_id"], name: "index_supplier_users_on_supplier_id"
     t.index ["user_id"], name: "index_supplier_users_on_user_id"
   end
 
   create_table "suppliers", force: :cascade do |t|
-    t.text "address"
+    t.string "name", null: false
     t.string "contact_email"
     t.string "contact_phone"
-    t.datetime "created_at", null: false
+    t.text "address"
     t.integer "default_lead_time_days", default: 7
-    t.datetime "discarded_at"
-    t.string "name", null: false
-    t.text "search_tags"
-    t.text "shop_description"
-    t.string "shop_image_url"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "shop_slug"
     t.string "shop_status", default: "draft", null: false
-    t.datetime "updated_at", null: false
+    t.text "shop_description"
+    t.string "shop_image_url"
+    t.text "search_tags"
+    t.datetime "discarded_at"
     t.index ["discarded_at"], name: "index_suppliers_on_discarded_at"
     t.index ["shop_slug"], name: "index_suppliers_on_shop_slug", unique: true
     t.index ["shop_status"], name: "index_suppliers_on_shop_status"
   end
 
   create_table "taggings", force: :cascade do |t|
-    t.datetime "created_at", null: false
     t.integer "tag_id", null: false
-    t.integer "taggable_id", null: false
     t.string "taggable_type", null: false
+    t.integer "taggable_id", null: false
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["tag_id", "taggable_type", "taggable_id"], name: "index_taggings_on_tag_id_and_taggable_type_and_taggable_id", unique: true
     t.index ["tag_id"], name: "index_taggings_on_tag_id"
@@ -1172,14 +1172,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
   end
 
   create_table "tags", force: :cascade do |t|
-    t.string "context", default: "category", null: false
-    t.datetime "created_at", null: false
-    t.text "description"
-    t.string "display_name"
-    t.boolean "marketplace_section", default: true, null: false
     t.string "name", null: false
-    t.integer "position", default: 100, null: false
     t.string "slug", null: false
+    t.string "context", default: "category", null: false
+    t.string "display_name"
+    t.text "description"
+    t.boolean "marketplace_section", default: true, null: false
+    t.integer "position", default: 100, null: false
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["context", "slug"], name: "index_tags_on_context_and_slug", unique: true
     t.index ["marketplace_section", "position"], name: "index_tags_on_marketplace_section_and_position"
@@ -1203,14 +1203,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
 
   create_table "tenants", force: :cascade do |t|
     t.integer "account_id", null: false
-    t.boolean "active", default: true, null: false
-    t.datetime "created_at", null: false
-    t.string "email"
-    t.integer "lock_version", default: 0, null: false
+    t.integer "property_id", null: false
     t.string "name", null: false
     t.string "phone"
-    t.integer "property_id", null: false
+    t.string "email"
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "lock_version", default: 0, null: false
     t.string "first_name"
     t.string "last_name"
     t.string "emergency_contact"
@@ -1225,19 +1225,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
 
   create_table "treatment_activities", force: :cascade do |t|
     t.integer "account_id", null: false
-    t.string "activity_type", null: false
+    t.integer "patient_id", null: false
+    t.integer "treatment_plan_id", null: false
+    t.integer "medication_record_id"
     t.integer "appointment_id"
     t.integer "assignee_id"
-    t.datetime "created_at", null: false
+    t.string "activity_type", null: false
     t.text "description", null: false
     t.date "due_date"
-    t.integer "lock_version", default: 0, null: false
-    t.integer "medication_record_id"
-    t.text "outcome_notes"
-    t.integer "patient_id", null: false
-    t.text "patient_instructions"
     t.string "status", default: "pending", null: false
-    t.integer "treatment_plan_id", null: false
+    t.text "patient_instructions"
+    t.text "outcome_notes"
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["account_id"], name: "index_treatment_activities_on_account_id"
     t.index ["appointment_id"], name: "index_treatment_activities_on_appointment_id"
@@ -1249,11 +1249,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
 
   create_table "treatment_feedbacks", force: :cascade do |t|
     t.integer "account_id", null: false
+    t.integer "patient_id", null: false
+    t.integer "treatment_plan_id", null: false
     t.integer "author_id", null: false
     t.text "body", null: false
     t.datetime "created_at", null: false
-    t.integer "patient_id", null: false
-    t.integer "treatment_plan_id", null: false
     t.datetime "updated_at", null: false
     t.index ["account_id"], name: "index_treatment_feedbacks_on_account_id"
     t.index ["author_id"], name: "index_treatment_feedbacks_on_author_id"
@@ -1263,23 +1263,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
 
   create_table "treatment_goals", force: :cascade do |t|
     t.integer "account_id", null: false
-    t.integer "baseline_observation_id"
-    t.decimal "baseline_value", precision: 24, scale: 8
-    t.datetime "created_at", null: false
-    t.text "description", null: false
-    t.string "direction", default: "qualitative", null: false
-    t.integer "lock_version", default: 0, null: false
-    t.string "measurement_type"
     t.integer "patient_id", null: false
-    t.text "review_notes"
-    t.date "start_date", null: false
-    t.string "status", default: "active", null: false
-    t.date "target_date"
-    t.decimal "target_maximum", precision: 24, scale: 8
-    t.decimal "target_minimum", precision: 24, scale: 8
-    t.decimal "target_value", precision: 24, scale: 8
     t.integer "treatment_plan_id", null: false
+    t.integer "baseline_observation_id"
+    t.text "description", null: false
+    t.string "measurement_type"
+    t.decimal "baseline_value", precision: 24, scale: 8
+    t.decimal "target_value", precision: 24, scale: 8
+    t.decimal "target_minimum", precision: 24, scale: 8
+    t.decimal "target_maximum", precision: 24, scale: 8
     t.string "unit"
+    t.string "direction", default: "qualitative", null: false
+    t.date "start_date", null: false
+    t.date "target_date"
+    t.string "status", default: "active", null: false
+    t.text "review_notes"
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["account_id"], name: "index_treatment_goals_on_account_id"
     t.index ["baseline_observation_id"], name: "index_treatment_goals_on_baseline_observation_id"
@@ -1289,21 +1289,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
 
   create_table "treatment_plans", force: :cascade do |t|
     t.integer "account_id", null: false
-    t.integer "author_id", null: false
-    t.text "clinical_notes"
-    t.integer "consultation_id"
-    t.datetime "created_at", null: false
-    t.text "description"
-    t.string "documented_condition"
-    t.date "end_date"
-    t.integer "lock_version", default: 0, null: false
     t.integer "patient_id", null: false
-    t.text "patient_instructions"
+    t.integer "consultation_id"
+    t.integer "author_id", null: false
     t.integer "physician_id", null: false
-    t.date "review_date"
-    t.date "start_date", null: false
-    t.string "status", default: "draft", null: false
     t.string "title", null: false
+    t.string "documented_condition"
+    t.text "description"
+    t.date "start_date", null: false
+    t.date "review_date"
+    t.date "end_date"
+    t.string "status", default: "draft", null: false
+    t.text "clinical_notes"
+    t.text "patient_instructions"
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["account_id"], name: "index_treatment_plans_on_account_id"
     t.index ["author_id"], name: "index_treatment_plans_on_author_id"
@@ -1314,39 +1314,39 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
   end
 
   create_table "unit_conversions", force: :cascade do |t|
-    t.string "base_unit", null: false
-    t.datetime "created_at", null: false
-    t.date "effective_on", null: false
-    t.integer "multiplier", null: false
-    t.string "name", null: false
     t.integer "product_id", null: false
+    t.string "name", null: false
+    t.string "base_unit", null: false
+    t.integer "multiplier", null: false
+    t.date "effective_on", null: false
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["product_id", "name", "effective_on"], name: "index_unit_conversions_on_product_id_and_name_and_effective_on", unique: true
     t.index ["product_id"], name: "index_unit_conversions_on_product_id"
   end
 
   create_table "users", force: :cascade do |t|
-    t.datetime "created_at", null: false
     t.string "email", null: false
     t.string "first_name", null: false
     t.string "last_name", null: false
+    t.string "role", null: false
     t.integer "location_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "password_digest"
     t.integer "patient_session_version", default: 0, null: false
-    t.string "role", null: false
-    t.datetime "updated_at", null: false
     t.integer "property_session_version", default: 0, null: false
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["location_id"], name: "index_users_on_location_id"
   end
 
   create_table "webhook_events", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.string "event_type", null: false
-    t.string "external_id", null: false
-    t.text "payload", null: false
     t.string "provider", null: false
+    t.string "external_id", null: false
+    t.string "event_type", null: false
+    t.text "payload", null: false
     t.string "status", default: "received", null: false
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["provider", "external_id"], name: "index_webhook_events_on_provider_and_external_id", unique: true
   end
