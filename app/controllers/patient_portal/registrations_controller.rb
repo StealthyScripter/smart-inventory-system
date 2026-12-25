@@ -13,11 +13,13 @@ module PatientPortal
     def create
       @user = User.new(params.require(:user).permit(:first_name, :last_name, :email, :password, :password_confirmation).merge(role: "guest"))
       @user.email = @user.email.to_s.strip.downcase
+      @user.errors.add(:email, "must be valid") unless @user.email.match?(URI::MailTo::EMAIL_REGEXP)
+      @user.errors.add(:email, "already has an account") if User.where("LOWER(email) = ?", @user.email).exists?
       @user.errors.add(:password, "must contain at least 10 characters") if @user.password.to_s.length < 10
       return render :new, status: :unprocessable_content if @user.errors.any?
       User.transaction do
         @user.save!
-        account = Account.create_with_owner!(creator: @user, name: params.require(:clinic_name), account_type: "enterprise_merchant", currency: params[:currency].presence || "USD")
+        account = Account.create!(creator: @user, name: params.require(:clinic_name), account_type: "enterprise_merchant", currency: params[:currency].presence || "USD")
         membership = ClinicMembership.create!(account: account, user: @user, roles: ["administrator"], activated_at: Time.current)
         AuditLog.record!(actor: @user, auditable: membership, action: "clinic_registered")
         reset_session

@@ -9,6 +9,6 @@ class PatientAccess < ApplicationRecord
   validates :patient_id, uniqueness: { conditions: -> { active } }, if: :active?
   scope :active, -> { where(active: true) }
   generates_token_for :activation, expires_in: 2.days do
-    [active, activated_at, invited_at]
+    [active, activated_at, invited_at, requires_existing_password, user.password_digest&.last(10)]
   end
 end

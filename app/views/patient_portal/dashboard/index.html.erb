@@ -1,8 +1,11 @@
 <p class="eyebrow"><%= clinic_role.humanize %> workspace</p><h1><%= { "physician" => "Physician dashboard", "receptionist" => "Reception dashboard", "triage" => "Triage workspace", "administrator" => "Practice administration", "billing" => "Billing workspace" }.fetch(clinic_role) %></h1>
-<p>Clinic dashboard · <%= clinic_account.name %></p><div class="stats-grid"><section class="stat-card"><p>Registered patients</p><strong class="stat-value"><%= @patient_count %></strong></section>
-<% if @consultation_count %><section class="stat-card"><p>Recorded encounters</p><strong class="stat-value"><%= @consultation_count %></strong></section><% end %></div>
+<p>Clinic dashboard · <%= clinic_account.name %> · <%= Date.current %></p>
+<div class="stats-grid"><% @dashboard_cards.each do |label,value| %><section class="stat-card"><p><%= label %></p><strong class="stat-value"><%= value %></strong></section><% end %></div>
 <div class="actions"><%= link_to "Register patient", "/patient/patients/new", class: "btn btn-primary" if clinic_can?(:demographics) %><%= link_to "Schedule appointment", "/patient/appointments/new", class: "btn" if clinic_can?(:appointments) %><%= link_to "Waiting queue", "/patient/reception", class: "btn" if clinic_can?(:appointments) %></div>
 <% if clinic_can?(:appointments) %><h2><%= clinic_role == "physician" ? "Your assigned appointments" : "Upcoming appointments" %></h2><p class="muted">Dates and times use UTC. Up to 20 upcoming appointments.</p><% if @appointments.empty? %><p>No assigned upcoming appointments.</p><% end %>
 <% @appointments.each do |entry| %><article class="clinic-card"><%= entry.starts_at %> · <%= link_to entry.patient.name, patient_patient_path(entry.patient) %> · <%= entry.practitioner %> · <span class="badge"><%= entry.status.humanize %></span></article><% end %><% end %>
 
 <% if clinic_can?(:analytics) %><%= link_to "Open administrative analytics", patient_analytics_path, class: "btn btn-primary" %><% end %>
+
+<div class="card-grid"><% if @visit_months %><%= render "patient_portal/shared/report_bars", title: "Completed consultations by month (last six months)", data: @visit_months %><% end %><%= render "patient_portal/shared/report_bars", title: "Appointment status (current month)", data: @appointment_statuses %></div>
+<% if @reports %><section class="panel"><h2>Patient reports awaiting review</h2><% if @reports.empty? %><p>No unreviewed reports.</p><% end %><% @reports.each do |report| %><p><%= link_to "#{report.patient.name} · #{report.measurement_type.humanize} · #{report.observed_at}", patient_observations_path(patient_id: report.patient_id) %></p><% end %></section><% end %>

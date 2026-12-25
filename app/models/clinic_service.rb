@@ -1,5 +1,5 @@
 class ClinicService < ApplicationRecord
-  CURRENCIES = %w[USD EUR GBP CAD AUD].freeze
+  CURRENCIES = %w[USD KES EUR GBP CAD AUD].freeze
   belongs_to :account
   validates :identifier, :name, :effective_date, presence: true
   validates :identifier, uniqueness: { scope: :account_id }

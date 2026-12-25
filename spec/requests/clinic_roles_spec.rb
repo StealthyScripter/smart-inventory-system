@@ -86,7 +86,7 @@ RSpec.describe "Explicit healthcare workspaces", type: :request do
 
   it "activates an invitation once and recovers credentials through a bounded reset token" do
     user = create_authenticated_user(role: "guest")
-    access = PatientAccess.create!(account: account, patient: patient, user: user, invited_at: Time.current)
+    access = PatientAccess.create!(account: account, patient: patient, user: user, requires_existing_password: false, invited_at: Time.current)
     token = access.generate_token_for(:activation)
     post "/patient/activate", params: { kind: "patient", token: token, password: "ChangedPatient123!", password_confirmation: "ChangedPatient123!" }
     expect(access.reload).to be_active
@@ -115,5 +115,19 @@ RSpec.describe "Explicit healthcare workspaces", type: :request do
     patch patient_staff_path(other_member), params: { roles: ["administrator"], active: "1", reason: "Denied" }
     expect(response).to have_http_status(:not_found)
     expect(other_member.reload.roles).to eq(["physician"])
+  end
+  it "requires the existing identity password before activating a shared account invitation" do
+    user = create_authenticated_user(role: "guest")
+    access = PatientAccess.create!(account: account, patient: patient, user: user, invited_at: Time.current, active: false)
+    token = access.generate_token_for(:activation)
+    post "/patient/activate", params: { kind: "patient", token: token, password: "AttackerChosen123!", password_confirmation: "AttackerChosen123!" }
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(access.reload).not_to be_active
+    expect(user.reload.authenticate("password123")).to eq(user)
+    post "/patient/activate", params: { kind: "patient", token: token, current_password: "password123" }
+    expect(response).to have_http_status(:see_other)
+    expect(access.reload).to be_active
+    expect(user.reload.authenticate("password123")).to eq(user)
+    expect(response.headers["Referrer-Policy"]).to eq("same-origin")
   end
 end

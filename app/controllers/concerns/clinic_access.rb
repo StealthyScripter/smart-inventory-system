@@ -49,7 +49,7 @@ module ClinicAccess
 
   def require_clinic_access
     response.headers["Cache-Control"] = "no-store"
-    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["Referrer-Policy"] = "same-origin"
     return head :not_found if ENV["APP_PRODUCT"].present? && ENV["APP_PRODUCT"] != "patient"
     return redirect_to "/patient/sign_in" unless session[:patient_session_version] == current_user.patient_session_version
     if session[:clinic_membership_id].nil? && !(clinic_memberships.one? && clinic_memberships.first.roles.one?) && clinic_memberships.any?

@@ -194,39 +194,26 @@ Verification: `RAILS_ENV=test bundle exec rspec spec/requests/basic_suite_spec.r
 Baseline verification on 24 December 2026: full SQLite suite 413 examples passed; full isolated PostgreSQL 17 suite 414 examples passed (including the PostgreSQL-only concurrency case). Zeitwerk, 304-file RuboCop, importmap audit and Brakeman passed with zero active warnings and one pre-existing suppression. Independent processes on local ports 3100/3101/3102 returned HTTP 200 at their product roots; headless Chrome completed the core workflows at 390px. Browser checks exposed a required SKU field despite server-side generation and overlapping navigation/sale controls; the form now permits generated SKUs and uses existing form grouping. Production DNS/TLS, deployment and complete keyboard testing were not performed.
 
 
-## Smart Patient initial MVP implementation
+## Smart Patient application
 
-The patient domain consists of `Patient`, `Appointment`, immutable `Consultation`, `PatientObservation`, the `PatientMeasurements` catalog and `PatientSummary`. `PatientPortal::BaseController` and `PatientPortal::RecordsController` reuse workspace organization membership checks and session authentication. Clinical access requires an active owner/admin/manager membership on the selected active merchant-backed account; platform roles alone do not grant access. Every controller record lookup is scoped to the selected organization. Submitted staff and account identifiers are not accepted. Patient pages return `Cache-Control: no-store`; clinical request parameters and patient search input are filtered from request logs. Do not enable SQL debug logging on a live clinic installation.
+Patient is a Rails/ERB domain with explicit `ClinicMembership` roles, independent `PatientAccess` identities, historical observations/encounters, versioned care plans/medications and manual clinic billing. The initial MVP's generic merchant-role gate, fixed units and 100-row chart limit are superseded. See [current completion evidence](patient_completion_register.md), [measurement conventions](patient_measurements.md) and the clinical access/care/billing sections below. Inventory or Property roles do not grant clinical permissions.
 
-Routes: `/apps/patient` (landing), `/patient/sign_in`, `/patient` (dashboard), `/patient/patients`, `/patient/appointments`, `/patient/consultations`, `/patient/observations`. Profiles use `/patient/patients/:id`; tracking accepts an organization-scoped `patient_id`. CSV exports use the tracking path with `.csv` and retain the same authorization and date/type filters. Patient/appointment changes write `AuditLog` records inside the save transaction. Consultation records and observation correction chains retain authorship and timestamps.
-
-Migration `20261224020000` backfills existing patient identifiers as `PAT-<database id>` and creates a unique index; new identifiers use UUIDs. It adds the append-only observations table, foreign keys and a unique nullable `previous_id` index that prevents competing corrections. Updates/deletes of persisted observations are rejected by the model. Direct SQL or callback-bypassing methods can bypass application immutability and must not be used to edit clinical history. Patient demographic and appointment forms retain optimistic locking. Likely patient duplicates are checked by normalized name plus known birth date, or phone when birth date is absent; this is not a complete patient identity matching system.
-
-`PatientMeasurements` owns storage units and broad numeric input bounds; there is no implicit unit conversion. Text reports use the unit `reported`. `PatientSummary` uses effective observations ordered by observation time and ID, excludes superseded rows and never substitutes zero for absent inputs. Blood pressure component pairing uses identical observation timestamps. Chart filtering affects history/charts/export only. CSV uses Ruby's bundled `csv` gem, explicitly declared for Ruby 3.4. Add any master-prompt measurements only after the missing attachment is supplied; do not invent clinical scoring rules.
-
-Run locally without touching Inventory or Property databases:
+Run independent installations from the project root:
 
 ```sh
-bundle check
+ruby bin/suite inventory db:migrate
+ruby bin/suite inventory      # http://127.0.0.1:3000
+ruby bin/suite property db:migrate
+ruby bin/suite property       # http://127.0.0.1:3001
 ruby bin/suite patient db:migrate
-ruby bin/suite patient
-# http://127.0.0.1:3002/apps/patient and /patient/sign_in
+ruby bin/suite patient        # http://127.0.0.1:3002
 ```
 
-For a future patient subdomain, deploy this Rails source with `APP_PRODUCT=patient`, its own `DATABASE_URL`, `SECRET_KEY_BASE`, persistent storage and configured HTTPS hostname. The existing product configuration sets a separate host-only patient session cookie and a patient landing root; no wildcard shared cookie or cross-product patient data access is required. Run migrations on that installation before starting the server. Do not seed over an existing clinic database. Restarting the application retains database-backed records; the database/storage must persist across container replacement as well.
+Run each server in its own terminal. `bin/suite` selects separate development SQLite files and product-specific cookies. Do not reseed existing databases. Patient root/landing: `/` or `/apps/patient`; staff sign-in `/patient/sign_in`; patient sign-in `/patient/portal/sign_in`. For a subdomain deploy with `APP_PRODUCT=patient`, its own `DATABASE_URL`, persistent storage, session secret, HTTPS host and configured mail delivery. Product guards protect private Patient/Property routes; production DNS/TLS and SMTP delivery must be configured by the operator.
 
-Verification commands (dedicated test shell, no development/production `DATABASE_URL` overrides):
+Use `RAILS_ENV=test`, a dedicated test database and `bundle exec rspec`. Run the full SQLite suite serially at the standard isolated `storage/test.sqlite3` path (the Inventory location-split rehearsal intentionally rejects arbitrary SQLite override paths). A clean source directory with its own default test database can verify a complete fresh chain without changing the working installation. PostgreSQL concurrency tests require a dedicated database whose name ends in `_test`; use `SCHEMA=/tmp/patient-postgresql-schema.rb` to keep adapter-specific schema exports separate. Never drop or load schemas into an application database.
 
-```sh
-export RAILS_ENV=test
-unset DATABASE_URL
-bundle exec rails db:migrate
-bundle exec rspec spec/models/patient_tracking_spec.rb spec/requests/patient_tracking_spec.rb spec/requests/basic_suite_spec.rb
-bundle exec rspec
-ruby bin/rails zeitwerk:check
-```
-
-Use a new, explicitly named test database for PostgreSQL. The [completion register](patient_mvp_register.md) records actual checks and limitations. The approved prototype currently requires sign-in through access unavailable to this task; visual fidelity against it remains unverified.
+Clinical request contents are filtered from parameter logs and private responses are not cached. Avoid SQL debug logging on live patient installations. CSRF remains enabled; `same-origin` referrer policy is required for ordinary Chrome form submissions. Shared importmaps use session-bound CSP script nonces, allowing Stimulus/Turbo without enabling arbitrary inline scripts. Print buttons use the existing Stimulus print controller.
 
 ## Inventory restoration: complete fresh migrations
 
@@ -265,6 +252,10 @@ The completion workstream supersedes the initial MVP's fixed-unit, latest-100 ch
 
 ## Manual clinical billing and administrative reporting
 
-`ClinicBilling` is the single invoice issuance/financial posting path. Invoice lines snapshot prices; line amounts round half up to two decimals, then invoice discount and configured tax are applied and rounded. Supported currencies are explicitly USD/EUR/GBP/CAD/AUD (two decimal minor units); different currencies are never totalled together. Row locks serialize postings; a unique account/token identifies retries and changed payload reuse is rejected. Payment/refund/credit/debit entries are immutable; full reversals negate a single original entry and cannot be duplicated. Net cash, invoiced charges and balance remain separate. Issued invoice details/lines are protected by models and SQL triggers. No online collection or external provider is used.
+`ClinicBilling` is the single invoice issuance/financial posting path. Invoice lines snapshot prices; line amounts round half up to two decimals, then invoice discount and configured tax are applied and rounded. Supported currencies are explicitly USD/KES/EUR/GBP/CAD/AUD (two decimal minor units); different currencies are never totalled together. Row locks serialize postings; a unique account/token identifies retries and changed payload reuse is rejected. Payment/refund/credit/debit entries are immutable; full reversals negate a single original entry and cannot be duplicated. Net cash, invoiced charges and balance remain separate. Issued invoice details/lines are protected by models and SQL triggers. No online collection or external provider is used.
 
 `ClinicAnalytics` computes database-derived descriptive practice metrics, with period/provider/status semantics and denominators displayed in the report/export. Demographics and backlog are explicitly current snapshots. Missing timing/availability or recognition policy yields unavailable durations/utilization/revenue, rather than invented zeroes. Financial aging uses recorded invoice/entry dates through the selected end date, not a reconstructed view of what staff knew at that historical time. The PostgreSQL billing concurrency test uses committed fictional fixtures in an explicitly named isolated `_test` database, then transactionally disables only its history triggers for scoped fixture cleanup and restores them; no production bypass endpoint exists.
+
+## Verified shared security dependency refresh
+
+The Patient completion gate identified existing advisory findings and conservatively updated the lockfile, retaining Rails 8.1 and Puma 7. Rails 8.1.4.1 is an official [security release](https://discuss.rubyonrails.org/t/rails-security-releases-8-0-5-2-and-8-1-4-1/91802); [Rack 3.2.9](https://rubygems.org/gems/rack/versions/3.2.9) addresses the audited Rack branch. The full lockfile was checked against ruby-advisory-db commit `aca3f098a14d2897a9e1008ee420eb994760d4fc`, with no remaining reported vulnerabilities after updates. Dependency auditing was installed under `/tmp` for verification; no audit runtime dependency was added. Repeat against current advisories before deployment. All three applications share these changes, so full adapter suites and fresh/upgrade/schema checks are required.

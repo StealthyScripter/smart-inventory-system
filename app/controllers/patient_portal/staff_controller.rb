@@ -9,16 +9,18 @@ module PatientPortal
     def create
       clinic_account.with_lock do
         email = params.require(:email).strip.downcase
+        raise ArgumentError, "Use a valid email address" unless email.match?(URI::MailTo::EMAIL_REGEXP)
         user = User.find_by("LOWER(email) = ?", email)
+        existing_identity = user.present?
         user ||= User.create!(email: email, first_name: params[:first_name], last_name: params[:last_name], role: "guest", password: SecureRandom.hex(24))
-        @membership = ClinicMembership.create!(account: clinic_account, user: user, roles: Array(params[:roles]).reject(&:blank?), active: false, invited_at: Time.current)
+        @membership = ClinicMembership.create!(account: clinic_account, user: user, roles: Array(params[:roles]).reject(&:blank?), active: false, invited_at: Time.current, requires_existing_password: existing_identity)
         AuditLog.record!(actor: current_user, auditable: @membership, action: "clinic_staff_invited")
         @activation_url = "/patient/activate?kind=staff&token=#{ERB::Util.url_encode(@membership.generate_token_for(:activation))}"
       end
       load_staff
       render :index, status: :created
-    rescue ActiveRecord::RecordInvalid => error
-      flash.now[:alert] = error.record.errors.full_messages.to_sentence
+    rescue ActiveRecord::RecordInvalid, ArgumentError => error
+      flash.now[:alert] = error.message
       load_staff
       render :index, status: :unprocessable_content
     end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_070000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_080000) do
   create_table "account_memberships", force: :cascade do |t|
     t.integer "account_id", null: false
     t.boolean "active", default: true, null: false
@@ -150,6 +150,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_070000) do
     t.boolean "active", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "invited_at"
+    t.boolean "requires_existing_password", default: true, null: false
     t.json "roles", default: [], null: false
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
@@ -482,6 +483,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_070000) do
     t.datetime "created_at", null: false
     t.datetime "invited_at"
     t.integer "patient_id", null: false
+    t.boolean "requires_existing_password", default: true, null: false
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
     t.index ["account_id", "user_id"], name: "index_active_patient_account_identity", unique: true, where: "active = TRUE"

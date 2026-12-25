@@ -1,10 +1,13 @@
 <!DOCTYPE html><html lang="en"><head><title>Smart Patient</title><meta name="viewport" content="width=device-width,initial-scale=1"><%= csrf_meta_tags %><%= csp_meta_tag %><%= stylesheet_link_tag "patient", "data-turbo-track": "reload" %><%= javascript_importmap_tags %></head>
-<body class="patient-app"><div class="clinic-shell"><aside class="clinic-sidebar"><%= link_to "✚ Smart Patient", "/patient", class: "patient-brand" %><p class="muted"><%= clinic_account.name %></p><nav aria-label="Clinic navigation">
-<%= link_to "Clinic dashboard", "/patient" %><%= link_to "Patients", "/patient/patients" if clinic_can?(:directory) %>
-<% if clinic_can?(:appointments) %><%= link_to "Appointments", "/patient/appointments" %><%= link_to "Reception and waiting queue", "/patient/reception" %><% end %>
-<%= link_to "Clinical encounters", "/patient/consultations" if clinic_can?(:encounters) %>
-<%= link_to "Patient Information Tracking", "/patient/observations" if clinic_can?(:observations) || clinic_can?(:vital_signs) %>
-<%= link_to "Staff and permissions", "/patient/staff" if clinic_can?(:administration) %>
-<%= link_to "Choose workspace", "/patient/workspace" %><%= button_to "Sign out", "/patient/sign_out", method: :delete, class: "btn" %>
-<% if clinic_can?(:plans) %><%= link_to "Treatment plans", patient_treatment_plans_path %><% end %><% if clinic_can?(:medications) %><%= link_to "Medications", patient_medication_records_path %><% end %><% if clinic_can?(:billing) %><%= link_to "Billing", patient_patient_invoices_path %><% end %><% if clinic_can?(:analytics) %><%= link_to "Administrative analytics", patient_analytics_path %><% end %></nav></aside><div class="clinic-body"><header class="clinic-topbar"><strong><%= clinic_role.humanize %> workspace</strong><span><%= current_user.full_name %></span></header><main class="clinic-content" id="main-content">
+<body class="patient-app"><a href="#main-content" class="skip-link">Skip to content</a><div class="clinic-shell"><aside class="clinic-sidebar" data-controller="clinic-navigation"><%= link_to "✚ Smart Patient", "/patient", class: "patient-brand" %><p class="clinic-organization"><%= clinic_account.name %></p><button class="mobile-navigation btn" data-action="clinic-navigation#toggle" aria-expanded="false" aria-controls="clinic-navigation">Menu</button><nav id="clinic-navigation" aria-label="Clinic navigation">
+<p class="nav-caption">Workspace</p><%= clinic_navigation_link "▦  Clinic dashboard", "/patient" %><%= clinic_navigation_link "♙  Patients", "/patient/patients" if clinic_can?(:directory) %>
+<% if clinic_can?(:appointments) %><%= clinic_navigation_link "▤  Appointments", "/patient/appointments" %><%= clinic_navigation_link "☷  Reception and waiting queue", "/patient/reception" %><% end %>
+<%= clinic_navigation_link "▣  Clinical encounters", "/patient/consultations" if clinic_can?(:encounters) %>
+<%= clinic_navigation_link "∿  Patient Information Tracking", "/patient/observations" if clinic_can?(:observations) || clinic_can?(:vital_signs) %>
+<% if clinic_can?(:plans) %><%= clinic_navigation_link "◉  Treatment plans", patient_treatment_plans_path %><% end %>
+<% if clinic_can?(:medications) %><%= clinic_navigation_link "✚  Medications", patient_medication_records_path %><% end %>
+<% if clinic_can?(:billing) %><%= clinic_navigation_link "▥  Billing", patient_patient_invoices_path %><% end %>
+<% if clinic_can?(:analytics) %><%= clinic_navigation_link "▩  Administrative analytics", patient_analytics_path %><% end %>
+<%= clinic_navigation_link "⚙  Staff and permissions", "/patient/staff" if clinic_can?(:administration) %>
+<%= clinic_navigation_link "Choose workspace", "/patient/workspace" %><%= button_to "Sign out", "/patient/sign_out", method: :delete, class: "btn" %></nav></aside><div class="clinic-body"><header class="clinic-topbar"><strong><%= clinic_role.humanize %> workspace</strong><span><%= current_user.full_name %></span></header><main class="clinic-content" id="main-content">
 <% flash.each do |type,message| %><p class="alert" role="status"><%= message %></p><% end %><%= yield %></main></div></div></body></html>

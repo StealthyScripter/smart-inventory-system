@@ -21,9 +21,9 @@ class TreatmentGoal < ApplicationRecord
     end
   end
 
-  def progress
+  def progress(observations: nil)
     return { value: nil, percentage: nil } if direction == "qualitative"
-    rows = patient.patient_observations.current.calculable.where(measurement_type: measurement_type).where(observed_at: start_date.beginning_of_day..).order(:observed_at, :id).to_a
+    rows = (observations || patient.patient_observations.current.calculable).where(measurement_type: measurement_type).where(observed_at: start_date.beginning_of_day..).order(:observed_at, :id).to_a
     row = rows.reverse.find { |r| r.normalized_unit == unit && r.numeric_value }
     return { value: nil, percentage: nil } unless row
     value = row.numeric_value

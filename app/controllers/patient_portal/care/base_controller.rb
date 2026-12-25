@@ -28,7 +28,7 @@ module PatientPortal
 
       def require_patient_identity
         response.headers["Cache-Control"] = "no-store"
-        response.headers["Referrer-Policy"] = "no-referrer"
+        response.headers["Referrer-Policy"] = "same-origin"
         return head :not_found if ENV["APP_PRODUCT"].present? && ENV["APP_PRODUCT"] != "patient"
         return redirect_to "/patient/portal/sign_in" unless session[:patient_session_version] == current_user.patient_session_version
         return redirect_to "/patient/portal/identity" if session[:patient_access_id].nil? && care_accesses.count > 1

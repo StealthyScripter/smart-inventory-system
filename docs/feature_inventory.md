@@ -28,7 +28,7 @@ Use these references for current work. The [documentation archive](archive/) con
 | Communication | Existing conversation replies and read state, in-app notifications, queued email | Conversation creation action expects an existing conversation ID. No general compose-new workflow was found. Email delivery depends on workers and mail configuration. |
 | Governance | Report endpoint, admin report status, hide/suspend controls and moderation records | Report creation has no general form in the reviewed views. Approve, restore and soft-delete controller branches exceed the visible moderation buttons. Verify target state independently from report disposition. |
 | Analytics | Customer and merchant summaries with CSV, platform analytics for admins and regional managers | Customer totals include pending orders. Platform analytics action renders HTML. These summaries do not reconcile payments. |
-| Proposed or legacy areas | Historical documents and schema references | No active RFQ, auction, forecasting, purchase-order, POS or inventory-transfer workflow in the route set. |
+| Proposed or legacy areas | Historical documents and schema references | RFQ and auctions remain proposals. Inventory restoration reconnects scoped purchase orders/receiving, historical sales and read-only saved forecasts; stock counts/transfers remain on StockPosting. See the Inventory completion register for verified current routes. |
 
 ## Maintain this audit
 
@@ -45,3 +45,18 @@ Verification passed 428 SQLite examples, 429 PostgreSQL examples, Rails eager lo
 ## Smart Inventory restoration gate
 
 The [Inventory completion register](inventory_completion_register.md) records historical evidence, restored entry points, procurement/sales/forecast history, role experiences, access corrections, database and browser checks, and remaining limits. The users/location migration-order defect documented above is now corrected by `ffbd935`; complete fresh chains and baseline upgrades passed on SQLite and PostgreSQL. Existing Patient and Property data/workflows remain covered by the full suites. Their expanded features are not implemented in this workstream and require separate approval gates.
+
+## Smart Patient completion gate — supersedes the MVP limitations
+
+| Capability | Current implementation | Verification / limitation |
+|---|---|---|
+| Explicit roles | Physician, Receptionist, authorized Triage, Administrator/Billing; independent PatientAccess portal | Inventory/platform ownership alone grants no new clinical role; new clinic signup grants no generic account membership |
+| Catalog and history | Complete requested typed catalog; original/normalized units/source metadata, SQL-protected historical corrections, review/release, filtered sampled trends and full CSV | Documented physical/analyte conversions only; no universal reference ranges or diagnoses |
+| Care plans | Versioned plans, qualitative/quantitative goals, tasks/reviews, progress and patient feedback | Parent release invalidated by goal/task changes; progress does not establish treatment causation |
+| Medications | Clinician documentation, reconciliation/history/release, supply windows and separate reported adherence periods | Supply is not evidence of consumption; no autonomous prescribing or interaction service |
+| Manual billing | Service snapshots, invoice arithmetic, locked immutable payments/refunds/adjustments/reversals, statements/printing/CSV | Currency totals separate; no collection or payment gateway |
+| Reporting | Actual patient/appointment/workflow/financial metrics, filters, charts/distributions/aging, denominators/CSV/print | Availability-based utilization and recognized revenue unavailable without required records/policy |
+| Patient portal | Activation/recovery/revocation, own appointments/requests, released measurements/charts/plans/medications, reported observations/feedback and own statements | No staff membership required; no internal/unreleased clinical/financial notes |
+| Prototype | Read-only authorized version-2 source and rendered screenshots inspected; navy/teal Rails shell, cards, tables, responsive navigation | Functional scope retained; no pixel-perfect or production validation claim |
+
+The [current completion register](patient_completion_register.md) records exact tests, migrations, browser roles/viewports, persistence/security checks and operator limitations. Earlier MVP role/chart/prototype constraints above are historical, not the current application behavior. Property's requested extension is still separately approval-gated.

@@ -5,6 +5,10 @@
 # https://guides.rubyonrails.org/security.html#content-security-policy-header
 
 Rails.application.configure do
+  # Importmap's inline map/module tags need an explicit nonce. Keep it stable
+  # within the encrypted session so Turbo navigations can load matching modules.
+  config.content_security_policy_nonce_generator = ->(request) { request.session[:csp_nonce] ||= SecureRandom.base64(24) }
+  config.content_security_policy_nonce_directives = %w[script-src]
   config.content_security_policy do |policy|
     policy.default_src :self
     policy.font_src :self, :https, :data

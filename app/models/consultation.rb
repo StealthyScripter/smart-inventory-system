@@ -10,6 +10,8 @@ class Consultation < ApplicationRecord
   validates :previous_id, uniqueness: true, allow_nil: true
   scope :current, -> { where.not(id: Consultation.where.not(previous_id: nil).select(:previous_id)) }
   validate do
+    membership = ClinicMembership.active.find_by(account_id: account_id, user_id: author_id)
+    errors.add(:author, "must be an authorized physician in this practice") unless membership&.allows?("physician", :encounters)
     if appointment && appointment.patient_id != patient_id
       errors.add(:appointment, "must belong to this patient")
     end
