@@ -9,7 +9,7 @@ module PatientPortal
         email = params.require(:email).strip.downcase
         raise ArgumentError, "Use a valid email address" unless email.match?(URI::MailTo::EMAIL_REGEXP)
         user = User.find_by("LOWER(email) = ?", email)
-        existing_identity = user.present?
+        existing_identity = clinic_invitation_requires_existing_password?(user)
         user ||= User.create!(email: email, first_name: @patient.name.split.first, last_name: @patient.name.split.drop(1).join.presence || "Patient", role: "guest", password: SecureRandom.hex(24))
         PatientAccess.where(patient: @patient, active: false).where.not(invited_at: nil).find_each do |old|
           old.update!(invited_at: nil)

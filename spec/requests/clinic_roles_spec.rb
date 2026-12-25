@@ -130,4 +130,34 @@ RSpec.describe "Explicit healthcare workspaces", type: :request do
     expect(user.reload.authenticate("password123")).to eq(user)
     expect(response.headers["Referrer-Policy"]).to eq("same-origin")
   end
+  it "resends an unactivated new patient identity without requiring its generated password" do
+    physician = staff("physician")
+    sign_in(physician)
+    post patient_portal_invitations_path, params: { patient_id: patient.id, email: "pending-patient@example.org" }
+    original = PatientAccess.sole
+    token = original.generate_token_for(:activation)
+    post patient_portal_invitations_path, params: { patient_id: patient.id, email: "pending-patient@example.org" }
+    replacement = PatientAccess.order(:id).last
+    expect(replacement).not_to be_requires_existing_password
+    get "/patient/activate", params: { kind: "patient", token: token }
+    expect(response).to have_http_status(:not_found)
+    post "/patient/activate", params: { kind: "patient", token: replacement.generate_token_for(:activation), password: "FictionalResent123!", password_confirmation: "FictionalResent123!" }
+    expect(replacement.reload).to be_active
+  end
+
+  it "can renew an expired pending staff invitation without adding duplicate memberships" do
+    admin = staff("administrator")
+    sign_in(admin)
+    data = { email: "pending-clinician@example.org", first_name: "Fictional", last_name: "Pending", roles: ["physician"] }
+    post patient_staff_index_path, params: data
+    pending_user = User.find_by!(email: data[:email])
+    grant = ClinicMembership.find_by!(account: account, user: pending_user)
+    token = grant.generate_token_for(:activation)
+    post patient_staff_index_path, params: data
+    expect(response).to have_http_status(:created)
+    expect(ClinicMembership.where(account: account, user: pending_user).count).to eq(1)
+    expect(grant.reload).not_to be_requires_existing_password
+    get "/patient/activate", params: { kind: "staff", token: token }
+    expect(response).to have_http_status(:not_found)
+  end
 end

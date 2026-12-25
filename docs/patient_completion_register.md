@@ -68,3 +68,9 @@ Starting revision: `39169eb` (clean tree; Inventory approved). Ending implementa
 ### Sequential approval gate
 
 Patient implementation and local verification are complete, with the limitations above documented. Inventory remains preserved. **Smart Property feature development has not started. Pause here and obtain the user's explicit approval before Workstream 3**, as required by the user's sequential implementation clarification. Property's current baseline must not be described as the requested completed Manager/Tenant application.
+
+## Integrated-suite follow-up — 25 December 2026
+
+Property verification exposed a matching pre-existing Patient invitation-resend defect. Two focused reproducers failed: a newly provisioned but never activated patient was asked for its unreachable generated password after resend, and a pending staff invite could not be renewed because of the existing unique membership. The small correction recognizes only same-clinic, never-activated provisioned identities with no established access elsewhere, reuses inactive staff memberships and invalidates old links. Established/shared credentials still require their existing password; active memberships cannot be silently replaced. No clinical feature, role grant or data model was expanded.
+
+After the correction, 15 combined Patient/Property access examples passed, followed by full **490 SQLite / 494 PostgreSQL** examples with zero failures. The original Patient workstream start/end evidence above is preserved; this later corrective commit is recorded in the consolidated suite register.

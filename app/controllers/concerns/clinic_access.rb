@@ -62,6 +62,16 @@ module ClinicAccess
     require_clinic_access
   end
 
+  def clinic_invitation_requires_existing_password?(user)
+    return false unless user
+    provisioned_here = PatientAccess.where(account: clinic_account, user: user, requires_existing_password: false, activated_at: nil).exists? ||
+      ClinicMembership.where(account: clinic_account, user: user, requires_existing_password: false, activated_at: nil).exists?
+    used_identity = user.account_memberships.exists? || user.property_memberships.exists? || user.tenant_accesses.exists? ||
+      user.clinic_memberships.active.exists? || user.patient_accesses.active.exists? ||
+      user.clinic_memberships.where.not(activated_at: nil).exists? || user.patient_accesses.where.not(activated_at: nil).exists?
+    !provisioned_here || used_identity
+  end
+
   def require_clinic_permission(permission)
     head :forbidden unless clinic_can?(permission)
   end
