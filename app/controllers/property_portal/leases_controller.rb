@@ -33,7 +33,8 @@ module PropertyPortal
     private
     def persist
       PropertyLease.transaction do
-        data = params.require(:property_lease).permit(:property_id, :previous_id, :start_date, :end_date, :monthly_rent, :security_deposit, :rent_due_day, :status, :released_to_tenants, :notes, :lock_version)
+        data = params.require(:property_lease).permit(:property_id, :previous_id, :start_date, :end_date, :monthly_rent, :security_deposit, :rent_due_day, :status, :released_to_tenants, :notes, :lock_version, tenant_ids: [])
+        data.delete(:tenant_ids)
         data.delete(:property_id) if @lease.persisted?
         @lease.assign_attributes(data)
         @lease.property = Property.where(account: property_account).find(data[:property_id]) if data[:property_id].present?

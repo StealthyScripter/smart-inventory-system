@@ -34,7 +34,7 @@ module PropertyPortal
     def save_record
       @record.class.transaction do
         if @record.save
-          AuditLog.record!(actor: current_user, auditable: @record, action: "property_record_saved", details: { changes: @record.previous_changes })
+          AuditLog.record!(actor: current_user, auditable: @record, action: "property_record_saved", details: { changes: @record.previous_changes, reason: (@record.receipt_reason if @record.respond_to?(:receipt_reason)) })
           redirect_to @collection_path, notice: "Saved.", status: :see_other
         else
           render "property_portal/records/form", status: :unprocessable_content

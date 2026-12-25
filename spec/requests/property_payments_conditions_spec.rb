@@ -44,6 +44,9 @@ RSpec.describe "Property manual payments and historical conditions", type: :requ
     expect do
       PropertyPaymentEvent.transaction(requires_new: true) { charge.property_payment_events.update_all(amount: 1) }
     end.to raise_error(ActiveRecord::StatementInvalid, /append-only/)
+    patch property_rent_entry_path(charge), params: { rent_entry: { amount_due: "450", lock_version: charge.lock_version, receipt_reason: "Correct documented initial charge" } }
+    expect(charge.reload.balance).to eq(200)
+    expect(AuditLog.where(auditable: charge).order(:id).last.parsed_details["reason"]).to eq("Correct documented initial charge")
     login(resident)
     get "/property/tenant/payments/#{charge.id}"
     expect(response.body).to include("250.0", "Fictional cash")

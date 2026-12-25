@@ -1,5 +1,19 @@
 module PropertyPortal
   class RentEntriesController < RecordsController
+    def index
+      @charges = records.includes(:tenant, :property).order(period: :desc, id: :desc)
+      if params[:q].present?
+        @charges = @charges.joins(:tenant).where("LOWER(tenants.name) LIKE ?", "%#{Tenant.sanitize_sql_like(params[:q].downcase)}%")
+      end
+      case params[:status]
+      when "paid" then @charges = @charges.where("amount_paid = amount_due")
+      when "overdue" then @charges = @charges.where(due_on: ...Date.current).where("amount_paid < amount_due")
+      when "partially_paid", "unpaid"
+        @charges = @charges.where("due_on IS NULL OR due_on >= ?", Date.current).where("amount_paid < amount_due")
+        @charges = params[:status] == "unpaid" ? @charges.where(amount_paid: 0) : @charges.where("amount_paid > 0")
+      end
+      @charges = @charges.offset(([params[:page].to_i, 1].max - 1) * 25).limit(25)
+    end
     def show
       @charge = records.includes(:tenant, :property_payment_events).find(params[:id])
     end

@@ -23,6 +23,10 @@ RSpec.describe "Property leases, documents and maintenance", type: :request do
       monthly_rent: "500.00", security_deposit: "500.00", rent_due_day: 1, status: "active", released_to_tenants: "1", notes: "Private lease notes" }.merge(extra)
   end
   it "retains lease relationships and authorized documents while blocking public/signed URL bypasses" do
+    [new_property_lease_path, new_property_maintenance_request_path, new_property_condition_path].each do |path|
+      get path
+      expect(response.body).to include('enctype="multipart/form-data"')
+    end
     roommate = Tenant.create!(account: account, property: property, name: "Fictional roommate")
     post property_leases_path, params: { property_lease: lease_params(tenant_ids: [tenant.id, roommate.id]), files: [pdf] }
     expect(response).to have_http_status(:see_other)

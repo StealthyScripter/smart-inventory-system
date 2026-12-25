@@ -22,7 +22,11 @@ class RentEntry < ApplicationRecord
   validates :amount_due, numericality: { greater_than_or_equal_to: 0, less_than: 10_000_000_000 }
   validates :amount_paid, numericality: { greater_than_or_equal_to: 0, less_than_or_equal_to: :amount_due }
   validates :charge_type, inclusion: { in: %w[rent security_deposit] }
+  validates :receipt_reason, length: { maximum: 2000 }
   validate do
+    if property_recorder && persisted? && (will_save_change_to_amount_due? || will_save_change_to_amount_paid?) && receipt_reason.to_s.strip.length < 5
+      errors.add(:receipt_reason, "must explain the financial correction")
+    end
     if persisted? && (will_save_change_to_tenant_id? || will_save_change_to_period? || will_save_change_to_charge_type?)
       errors.add(:base, "Tenant, period and charge type cannot change after recording")
     end
@@ -33,7 +37,6 @@ class RentEntry < ApplicationRecord
     end
     if property_recorder && will_save_change_to_amount_paid? && amount_paid != amount_paid_in_database.to_d
       errors.add(:received_on, "is required and cannot be future") if received_on.blank? || received_on > Date.current
-      errors.add(:receipt_reason, "must explain the correction") if persisted? && receipt_reason.to_s.strip.length < 5
     end
     errors.add(:due_on, "must be valid") if due_on_before_type_cast.present? && due_on.nil?
   end

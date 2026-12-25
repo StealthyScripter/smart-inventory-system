@@ -42,7 +42,7 @@ RSpec.describe "Explicit Property roles", type: :request do
     user = create_authenticated_user(role: "guest")
     login(manager)
     post property_invitations_path, params: { tenant_id: tenant.id, email: user.email }
-    expect(response).to have_http_status(:ok)
+    expect(response).to have_http_status(:created)
     access = TenantAccess.sole
     token = access.generate_token_for(:activation)
     post "/property/activate", params: { kind: "tenant", token: token, password: "ForgedPassword123!", password_confirmation: "ForgedPassword123!" }
@@ -66,5 +66,52 @@ RSpec.describe "Explicit Property roles", type: :request do
     post property_tenants_path, params: { tenant: { property_id: property.id, name: "Invalid" } }
     expect(response).to have_http_status(:not_found)
     expect(Tenant.count).to eq(1)
+  end
+  it "can resend an unactivated new-account invitation without requiring an unreachable generated password" do
+    PropertyMembership.create!(account: account, user: manager)
+    login(manager)
+    post property_invitations_path, params: { tenant_id: tenant.id, email: "pending-property@example.org" }
+    first = TenantAccess.sole
+    old_token = first.generate_token_for(:activation)
+    post property_invitations_path, params: { tenant_id: tenant.id, email: "pending-property@example.org" }
+    replacement = TenantAccess.order(:id).last
+    expect(replacement).not_to be_requires_existing_password
+    get "/property/activate", params: { kind: "tenant", token: old_token }
+    expect(response).to have_http_status(:not_found)
+    post "/property/activate", params: { kind: "tenant", token: replacement.generate_token_for(:activation), password: "FictionalReplacement123!", password_confirmation: "FictionalReplacement123!" }
+    expect(replacement.reload).to be_active
+  end
+  it "switches only explicitly authorized roles and never falls back after tenancy revocation" do
+    manager_grant = PropertyMembership.create!(account: account, user: manager)
+    tenant_grant = TenantAccess.create!(account: account, tenant: tenant, user: manager, active: true)
+    login(manager)
+    get property_root_path
+    expect(response).to redirect_to(property_workspace_path)
+    patch property_workspace_path, params: { kind: "tenant", grant_id: tenant_grant.id }
+    get property_root_path
+    expect(response.body).to include("My tenancy overview")
+    get property_properties_path
+    expect(response).to have_http_status(:forbidden)
+    tenant_grant.update!(active: false)
+    get property_root_path
+    expect(response).to have_http_status(:forbidden)
+    patch property_workspace_path, params: { kind: "manager", grant_id: manager_grant.id }
+    get property_properties_path
+    expect(response).to have_http_status(:ok)
+  end
+
+  it "supports one-use recovery and invalidates old Property sessions" do
+    PropertyMembership.create!(account: account, user: manager)
+    login(manager)
+    token = manager.generate_token_for(:property_password_reset)
+    expect do
+      post "/property/password", params: { email: manager.email }
+    end.to change { ActionMailer::Base.deliveries.size }.by(1)
+    patch "/property/password", params: { token: token, password: "FictionalRecovered123!", password_confirmation: "FictionalRecovered123!" }
+    expect(manager.reload.authenticate("FictionalRecovered123!")).to eq(manager)
+    get property_root_path
+    expect(response).to redirect_to("/property/sign_in")
+    patch "/property/password", params: { token: token, password: "FictionalOther123!", password_confirmation: "FictionalOther123!" }
+    expect(response).to have_http_status(:not_found)
   end
 end
