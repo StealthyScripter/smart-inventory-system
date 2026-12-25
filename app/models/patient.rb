@@ -1,5 +1,6 @@
 class Patient < ApplicationRecord
   belongs_to :account
+  has_many :patient_invoices, dependent: :restrict_with_error
   has_many :treatment_plans, dependent: :restrict_with_error
   has_many :medication_records, dependent: :restrict_with_error
   has_many :appointments, dependent: :restrict_with_error

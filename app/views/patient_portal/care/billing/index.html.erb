@@ -1,0 +1,3 @@
+<h1>My statements and recorded payments</h1><p>Your clinic records payments here; this portal does not collect money.</p>
+<% @invoices.reject { |i| i.status == "void" }.group_by(&:currency).each do |currency,invoices| %><p><%= currency %> · Outstanding <%= invoices.sum(&:balance) %></p><% end %>
+<table><thead><tr><th>Statement</th><th>Date</th><th>Charges</th><th>Balance</th><th>Status</th></tr></thead><tbody><% @invoices.each do |invoice| %><tr><td><%= link_to invoice.identifier, patient_care_billing_path(invoice) %></td><td><%= invoice.invoice_date %></td><td><%= invoice.total %> <%= invoice.currency %></td><td><%= invoice.balance %></td><td><%= invoice.display_status.humanize %></td></tr><% end %></tbody></table>

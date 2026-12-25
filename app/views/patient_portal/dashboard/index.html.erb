@@ -4,3 +4,5 @@
 <div class="actions"><%= link_to "Register patient", "/patient/patients/new", class: "btn btn-primary" if clinic_can?(:demographics) %><%= link_to "Schedule appointment", "/patient/appointments/new", class: "btn" if clinic_can?(:appointments) %><%= link_to "Waiting queue", "/patient/reception", class: "btn" if clinic_can?(:appointments) %></div>
 <% if clinic_can?(:appointments) %><h2><%= clinic_role == "physician" ? "Your assigned appointments" : "Upcoming appointments" %></h2><p class="muted">Dates and times use UTC. Up to 20 upcoming appointments.</p><% if @appointments.empty? %><p>No assigned upcoming appointments.</p><% end %>
 <% @appointments.each do |entry| %><article class="clinic-card"><%= entry.starts_at %> · <%= link_to entry.patient.name, patient_patient_path(entry.patient) %> · <%= entry.practitioner %> · <span class="badge"><%= entry.status.humanize %></span></article><% end %><% end %>
+
+<% if clinic_can?(:analytics) %><%= link_to "Open administrative analytics", patient_analytics_path, class: "btn btn-primary" %><% end %>

@@ -3,7 +3,14 @@ module PatientPortal
     before_action -> { require_clinic_permission(:appointments) }
 
     def index
-      @records = records.includes(:patient, :physician).order(starts_at: :desc).offset((helpers.page_number - 1) * 25).limit(25)
+      scope = records.includes(:patient, :physician)
+      scope = scope.where(starts_at: Date.iso8601(params[:from]).beginning_of_day..) if params[:from].present?
+      scope = scope.where(starts_at: ..Date.iso8601(params[:to]).end_of_day) if params[:to].present?
+      scope = scope.where(physician_id: params[:physician_id]) if params[:physician_id].present?
+      scope = scope.where(status: params[:status]) if params[:status].present?
+      @records = scope.order(starts_at: :desc).offset((helpers.page_number - 1) * 25).limit(25)
+    rescue Date::Error
+      redirect_to patient_appointments_path, alert: "Enter valid filter dates."
     end
 
     private

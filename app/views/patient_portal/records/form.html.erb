@@ -14,6 +14,8 @@
 <% elsif type.in?([:datetime,:optional_datetime]) %><%= f.datetime_local_field field, required: type == :datetime, class: "form-input" %>
 <% elsif type.in?([:textarea,:optional_textarea]) %><%= f.text_area field, required: type == :textarea, class: "form-input" %>
 <% elsif type == :status %><% statuses = clinic_role == "physician" ? Appointment::STATUSES : clinic_role == "triage" ? %w[checked_in in_triage ready] : %w[requested scheduled checked_in ready cancelled no_show] %><%= f.select field, statuses.map { |s| [s.humanize,s] }, {}, class: "form-input" %>
+<% elsif type == :currency %><%= f.select field, ClinicService::CURRENCIES %>
+<% elsif type == :boolean %><%= f.check_box field %>
 <% elsif type == :plan_status %><%= f.select field, TreatmentPlan::STATUSES %>
 <% elsif type == :medication_status %><%= f.select field, MedicationRecord::STATUSES %>
 <% elsif type == :encounter_status %><%= f.select field, %w[draft completed], {}, class: "form-input" %>
@@ -24,4 +26,5 @@
   <%= f.check_box :duplicate_acknowledged %><%= f.label :duplicate_acknowledged, "I verified this is a distinct patient" %><%= f.label :duplicate_reason, "Reason for creating a distinct record" %><%= f.text_area :duplicate_reason %>
 <% end %>
 <% if @record.is_a?(TreatmentPlan) || @record.is_a?(MedicationRecord) %><%= f.label :change_reason, "Reason for change (required on edits)" %><%= f.text_area :change_reason, required: @record.persisted? %><% end %>
+<% if @record.is_a?(PatientInvoice) %><%= f.label :financial_reason, "Reason for change" %><%= f.text_field :financial_reason, required: @record.persisted? %><p>Tax rate is an explicitly configured percentage for this invoice; zero is allowed. Confirm applicable charges with your practice.</p><% end %>
 <%= f.submit "Save", class: "btn btn-primary" %><%= link_to "Cancel", @collection_path, class: "btn" %><% end %>

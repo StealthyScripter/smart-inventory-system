@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_060000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_070000) do
   create_table "account_memberships", force: :cascade do |t|
     t.integer "account_id", null: false
     t.boolean "active", default: true, null: false
@@ -156,6 +156,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_060000) do
     t.index ["account_id", "user_id"], name: "index_clinic_memberships_on_account_id_and_user_id", unique: true
     t.index ["account_id"], name: "index_clinic_memberships_on_account_id"
     t.index ["user_id"], name: "index_clinic_memberships_on_user_id"
+  end
+
+  create_table "clinic_services", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.boolean "active", default: true, null: false
+    t.string "billing_code"
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.string "currency", null: false
+    t.text "description"
+    t.date "effective_date", null: false
+    t.string "identifier", null: false
+    t.integer "lock_version", default: 0, null: false
+    t.string "name", null: false
+    t.decimal "price", precision: 14, scale: 2, null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "identifier"], name: "index_clinic_services_on_account_id_and_identifier", unique: true
+    t.index ["account_id"], name: "index_clinic_services_on_account_id"
   end
 
   create_table "clinical_releases", force: :cascade do |t|
@@ -473,6 +491,33 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_060000) do
     t.index ["user_id"], name: "index_patient_accesses_on_user_id"
   end
 
+  create_table "patient_financial_entries", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.decimal "amount", precision: 14, scale: 2, null: false
+    t.datetime "created_at", null: false
+    t.string "currency", null: false
+    t.date "entry_date", null: false
+    t.string "entry_type", null: false
+    t.text "internal_notes"
+    t.integer "patient_id", null: false
+    t.integer "patient_invoice_id", null: false
+    t.string "payment_method"
+    t.text "reason", null: false
+    t.integer "recorder_id", null: false
+    t.string "reference"
+    t.integer "reversal_of_id"
+    t.string "submission_token", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "submission_token"], name: "index_clinic_financial_retry", unique: true
+    t.index ["account_id"], name: "index_patient_financial_entries_on_account_id"
+    t.index ["patient_id"], name: "index_patient_financial_entries_on_patient_id"
+    t.index ["patient_invoice_id"], name: "index_patient_financial_entries_on_patient_invoice_id"
+    t.index ["recorder_id"], name: "index_patient_financial_entries_on_recorder_id"
+    t.index ["reversal_of_id"], name: "index_clinic_single_reversal", unique: true, where: "reversal_of_id IS NOT NULL"
+    t.index ["reversal_of_id"], name: "index_patient_financial_entries_on_reversal_of_id"
+    t.check_constraint "amount > 0", name: "clinical_financial_amount_positive"
+  end
+
   create_table "patient_intakes", force: :cascade do |t|
     t.integer "account_id", null: false
     t.integer "appointment_id", null: false
@@ -489,6 +534,52 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_060000) do
     t.index ["appointment_id"], name: "index_patient_intakes_on_appointment_id"
     t.index ["patient_id"], name: "index_patient_intakes_on_patient_id"
     t.index ["recorder_id"], name: "index_patient_intakes_on_recorder_id"
+  end
+
+  create_table "patient_invoice_lines", force: :cascade do |t|
+    t.decimal "amount", precision: 14, scale: 2, null: false
+    t.integer "clinic_service_id"
+    t.datetime "created_at", null: false
+    t.string "description", null: false
+    t.integer "patient_invoice_id", null: false
+    t.decimal "quantity", precision: 12, scale: 4, null: false
+    t.decimal "unit_price", precision: 14, scale: 4, null: false
+    t.datetime "updated_at", null: false
+    t.index ["clinic_service_id"], name: "index_patient_invoice_lines_on_clinic_service_id"
+    t.index ["patient_invoice_id"], name: "index_patient_invoice_lines_on_patient_invoice_id"
+  end
+
+  create_table "patient_invoices", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.integer "appointment_id"
+    t.integer "consultation_id"
+    t.datetime "created_at", null: false
+    t.string "currency", null: false
+    t.decimal "discount", precision: 14, scale: 2, default: "0.0", null: false
+    t.date "due_date", null: false
+    t.string "identifier", null: false
+    t.text "internal_notes"
+    t.date "invoice_date", null: false
+    t.datetime "issued_at"
+    t.integer "lock_version", default: 0, null: false
+    t.integer "patient_id", null: false
+    t.text "patient_notes"
+    t.integer "recorder_id", null: false
+    t.string "status", default: "draft", null: false
+    t.decimal "subtotal", precision: 14, scale: 2, default: "0.0", null: false
+    t.decimal "tax_amount", precision: 14, scale: 2, default: "0.0", null: false
+    t.decimal "tax_rate", precision: 7, scale: 4, default: "0.0", null: false
+    t.decimal "total", precision: 14, scale: 2, default: "0.0", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "voided_at"
+    t.index ["account_id"], name: "index_patient_invoices_on_account_id"
+    t.index ["appointment_id"], name: "index_patient_invoices_on_appointment_id"
+    t.index ["consultation_id"], name: "index_patient_invoices_on_consultation_id"
+    t.index ["id", "patient_id", "account_id"], name: "index_invoice_patient_owner", unique: true
+    t.index ["identifier"], name: "index_patient_invoices_on_identifier", unique: true
+    t.index ["patient_id"], name: "index_patient_invoices_on_patient_id"
+    t.index ["recorder_id"], name: "index_patient_invoices_on_recorder_id"
+    t.check_constraint "discount >= 0 AND tax_rate >= 0 AND tax_rate <= 100 AND total >= 0", name: "clinical_invoice_nonnegative"
   end
 
   create_table "patient_observations", force: :cascade do |t|
@@ -1074,6 +1165,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_060000) do
   add_foreign_key "carts", "users"
   add_foreign_key "clinic_memberships", "accounts"
   add_foreign_key "clinic_memberships", "users"
+  add_foreign_key "clinic_services", "accounts"
   add_foreign_key "clinical_releases", "accounts"
   add_foreign_key "clinical_releases", "patients"
   add_foreign_key "clinical_releases", "patients", column: ["patient_id", "account_id"], primary_key: ["id", "account_id"]
@@ -1134,12 +1226,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_060000) do
   add_foreign_key "patient_accesses", "patients"
   add_foreign_key "patient_accesses", "patients", column: ["patient_id", "account_id"], primary_key: ["id", "account_id"]
   add_foreign_key "patient_accesses", "users"
+  add_foreign_key "patient_financial_entries", "accounts"
+  add_foreign_key "patient_financial_entries", "patient_financial_entries", column: "reversal_of_id"
+  add_foreign_key "patient_financial_entries", "patient_invoices"
+  add_foreign_key "patient_financial_entries", "patient_invoices", column: ["patient_invoice_id", "patient_id", "account_id"], primary_key: ["id", "patient_id", "account_id"]
+  add_foreign_key "patient_financial_entries", "patients"
+  add_foreign_key "patient_financial_entries", "users", column: "recorder_id"
   add_foreign_key "patient_intakes", "accounts"
   add_foreign_key "patient_intakes", "appointments"
   add_foreign_key "patient_intakes", "appointments", column: ["appointment_id", "patient_id", "account_id"], primary_key: ["id", "patient_id", "account_id"]
   add_foreign_key "patient_intakes", "patients"
   add_foreign_key "patient_intakes", "patients", column: ["patient_id", "account_id"], primary_key: ["id", "account_id"]
   add_foreign_key "patient_intakes", "users", column: "recorder_id"
+  add_foreign_key "patient_invoice_lines", "clinic_services"
+  add_foreign_key "patient_invoice_lines", "patient_invoices"
+  add_foreign_key "patient_invoices", "accounts"
+  add_foreign_key "patient_invoices", "appointments"
+  add_foreign_key "patient_invoices", "consultations"
+  add_foreign_key "patient_invoices", "patients"
+  add_foreign_key "patient_invoices", "patients", column: ["patient_id", "account_id"], primary_key: ["id", "account_id"]
+  add_foreign_key "patient_invoices", "users", column: "recorder_id"
   add_foreign_key "patient_observations", "accounts"
   add_foreign_key "patient_observations", "appointments"
   add_foreign_key "patient_observations", "appointments", column: ["appointment_id", "patient_id", "account_id"], primary_key: ["id", "patient_id", "account_id"]

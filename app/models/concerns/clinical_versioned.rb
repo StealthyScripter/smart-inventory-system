@@ -15,6 +15,9 @@ module ClinicalVersioned
   end
 
   def clinical_change_authorized
+    self.class.columns.select { |column| column.type == :date }.each do |column|
+      errors.add(column.name, "must be a valid date") if public_send("#{column.name}_before_type_cast").present? && public_send(column.name).nil?
+    end
     membership = ClinicMembership.active.find_by(account_id: account_id, user_id: change_actor&.id)
     errors.add(:base, "An authorized physician must record changes") unless membership&.allows?("physician", :plans)
     errors.add(:change_reason, "is required for changes") if persisted? && change_reason.to_s.strip.length < 5

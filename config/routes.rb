@@ -32,7 +32,9 @@ Rails.application.routes.draw do
     namespace :care, path: "portal" do
       root "summary#index"
       resources :observations, only: [:index, :new, :create]
+      resources :appointments, only: [:index, :create]
       resources :treatments, only: [:index, :create]
+      resources :billing, only: [:index, :show], controller: "billing"
       resource :identity, only: [:show, :update], controller: "identities"
     end
     root "dashboard#index"
@@ -48,6 +50,14 @@ Rails.application.routes.draw do
     resources :clinical_releases, only: [:create]
     get "measurement_catalog", to: "measurement_catalog#index"
     resources :consultations, only: [:index, :new, :create]
+    get "analytics", to: "analytics#index"
+    resources :clinic_services, except: [:show, :destroy]
+    resources :patient_invoices, except: [:destroy] do
+      post :issue, on: :member
+      post :void, on: :member
+    end
+    resources :invoice_lines, only: [:create, :destroy]
+    resources :financial_entries, only: [:create]
     resources :treatment_plans, except: [:destroy]
     resources :treatment_goals, only: [:create, :update]
     resources :treatment_activities, only: [:create, :update]

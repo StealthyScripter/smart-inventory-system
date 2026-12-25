@@ -13,3 +13,5 @@
 
 <% if clinic_can?(:plans) %><%= link_to "Treatment plans", patient_treatment_plans_path(patient_id: @patient.id) %><% end %>
 <% if clinic_can?(:medications) %><%= link_to "Medication history and reconciliation", patient_medication_records_path(patient_id: @patient.id) %><% end %>
+
+<% if clinic_can?(:billing) %><%= link_to "Patient billing statement", patient_patient_invoices_path(patient_id: @patient.id) %><% end %>

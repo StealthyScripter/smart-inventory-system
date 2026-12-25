@@ -1,0 +1,3 @@
+<h1>My appointments</h1><p>Requests await confirmation by your clinic. Times are displayed in UTC.</p>
+<%= form_with url: patient_care_appointments_path do |f| %><%= f.label :starts_at, "Requested date and time (UTC)" %><%= f.datetime_local_field :starts_at, required: true %><%= f.submit "Request appointment" %><% end %>
+<table><thead><tr><th>Date / time</th><th>Provider</th><th>Status</th></tr></thead><tbody><% @appointments.each do |appointment| %><tr><td><%= appointment.starts_at %></td><td><%= appointment.practitioner %></td><td><%= appointment.status.humanize %></td></tr><% end %></tbody></table><%= pagination_controls(@appointments) %>

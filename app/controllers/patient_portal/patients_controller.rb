@@ -25,7 +25,7 @@ module PatientPortal
 
     def load_definition
       @record_class = Patient
-      @fields = { name: :text, date_of_birth: :date, phone: :text }
+      @fields = { name: :text, date_of_birth: :date, phone: :text, active: :boolean }
       @collection_path = "/patient/patients"
     end
   end
