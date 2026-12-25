@@ -1,0 +1,11 @@
+<h1>Report health information</h1><p>These reports are identified as patient-reported and sent for clinical review.</p>
+<% @observation.errors.full_messages.each do |message| %><p role="alert"><%= message %></p><% end %>
+<%= form_with model: @observation, url: patient_care_observations_path do |f| %>
+<%= f.hidden_field :previous_id %><%= f.label :measurement_type %><%= f.select :measurement_type, PatientMeasurements::PATIENT_TYPES.map { |t| [t.humanize, t] } %>
+<%= f.label :value %><%= f.text_field :value, required: true, maxlength: 2000 %>
+<%= f.label :unit %><%= f.select :unit, PatientMeasurements::PATIENT_TYPES.flat_map { |t| PatientMeasurements.units(t) }.uniq %>
+<%= f.label :observed_at, "Date and time (UTC)" %><%= f.datetime_local_field :observed_at, required: true %>
+<%= f.label :notes %><%= f.text_area :notes %>
+<% if @observation.previous_id %><%= f.label :correction_reason %><%= f.text_area :correction_reason, required: true %><% end %>
+<p>Structured adherence uses JSON with scheduled_doses, taken_doses, period_start and period_end. Ask your clinic if you need help recording this information.</p>
+<%= f.submit "Submit for review" %><% end %>

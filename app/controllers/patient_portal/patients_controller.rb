@@ -19,6 +19,10 @@ module PatientPortal
 
     private
 
+    def record_params
+      super.merge(params.require(:patient).permit(:duplicate_acknowledged, :duplicate_reason))
+    end
+
     def load_definition
       @record_class = Patient
       @fields = { name: :text, date_of_birth: :date, phone: :text }

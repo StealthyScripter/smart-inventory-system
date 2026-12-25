@@ -31,6 +31,7 @@ Rails.application.routes.draw do
   namespace :patient_portal, path: "patient", as: :patient do
     namespace :care, path: "portal" do
       root "summary#index"
+      resources :observations, only: [:index, :new, :create]
       resource :identity, only: [:show, :update], controller: "identities"
     end
     root "dashboard#index"
@@ -42,6 +43,9 @@ Rails.application.routes.draw do
     get "reception", to: "reception#index"
     resources :intakes, only: [:create]
     resources :observations, only: [:index, :new, :create]
+    resources :observation_reviews, only: [:create]
+    resources :clinical_releases, only: [:create]
+    get "measurement_catalog", to: "measurement_catalog#index"
     resources :consultations, only: [:index, :new, :create]
   end
   get "up" => "rails/health#show", as: :rails_health_check

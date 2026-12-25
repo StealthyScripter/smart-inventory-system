@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_040000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_050000) do
   create_table "account_memberships", force: :cascade do |t|
     t.integer "account_id", null: false
     t.boolean "active", default: true, null: false
@@ -83,6 +83,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_040000) do
     t.datetime "updated_at", null: false
     t.index ["account_id"], name: "index_appointments_on_account_id"
     t.index ["follow_up_of_id"], name: "index_appointments_on_follow_up_of_id"
+    t.index ["id", "patient_id", "account_id"], name: "index_appointment_patient_owner", unique: true
     t.index ["patient_id"], name: "index_appointments_on_patient_id"
     t.index ["physician_id"], name: "index_appointments_on_physician_id"
     t.index ["requested_by_id"], name: "index_appointments_on_requested_by_id"
@@ -157,6 +158,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_040000) do
     t.index ["user_id"], name: "index_clinic_memberships_on_user_id"
   end
 
+  create_table "clinical_releases", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.integer "actor_id", null: false
+    t.datetime "created_at", null: false
+    t.string "decision", null: false
+    t.integer "patient_id", null: false
+    t.text "reason"
+    t.integer "record_id", null: false
+    t.string "record_type", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_clinical_releases_on_account_id"
+    t.index ["actor_id"], name: "index_clinical_releases_on_actor_id"
+    t.index ["patient_id"], name: "index_clinical_releases_on_patient_id"
+    t.index ["record_type", "record_id"], name: "index_clinical_releases_on_record"
+  end
+
   create_table "consultations", force: :cascade do |t|
     t.integer "account_id", null: false
     t.integer "appointment_id"
@@ -178,8 +195,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_040000) do
     t.index ["account_id"], name: "index_consultations_on_account_id"
     t.index ["appointment_id"], name: "index_consultations_on_appointment_id"
     t.index ["author_id"], name: "index_consultations_on_author_id"
+    t.index ["id", "patient_id", "account_id"], name: "index_encounter_patient_owner", unique: true
     t.index ["patient_id"], name: "index_consultations_on_patient_id"
     t.index ["previous_id"], name: "index_consultations_on_previous_id", unique: true
+    t.check_constraint "previous_id IS NULL OR previous_id < id", name: "consultations_acyclic_history"
   end
 
   create_table "conversations", force: :cascade do |t|
@@ -325,6 +344,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_040000) do
     t.index ["user_id"], name: "index_notifications_on_user_id"
   end
 
+  create_table "observation_reviews", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.datetime "created_at", null: false
+    t.text "notes"
+    t.integer "patient_id", null: false
+    t.integer "patient_observation_id", null: false
+    t.integer "reviewer_id", null: false
+    t.string "status", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_observation_reviews_on_account_id"
+    t.index ["patient_id"], name: "index_observation_reviews_on_patient_id"
+    t.index ["patient_observation_id"], name: "index_observation_reviews_on_patient_observation_id"
+    t.index ["reviewer_id"], name: "index_observation_reviews_on_reviewer_id"
+  end
+
   create_table "order_items", force: :cascade do |t|
     t.integer "account_id"
     t.integer "cancelled_quantity", default: 0, null: false
@@ -404,23 +438,40 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_040000) do
 
   create_table "patient_observations", force: :cascade do |t|
     t.integer "account_id", null: false
+    t.integer "appointment_id"
+    t.text "collection_context"
+    t.integer "consultation_id"
     t.text "correction_reason"
     t.datetime "created_at", null: false
+    t.string "device_method"
     t.string "measurement_type", null: false
+    t.string "normalization_method"
+    t.string "normalized_unit"
+    t.string "normalized_value"
     t.text "notes"
     t.datetime "observed_at", null: false
+    t.string "original_unit", null: false
+    t.string "original_value", null: false
     t.integer "patient_id", null: false
+    t.boolean "patient_reported", default: false, null: false
     t.integer "previous_id"
     t.integer "recorder_id", null: false
+    t.string "reference_interval"
     t.string "source", null: false
+    t.string "specimen_type"
     t.string "unit", null: false
     t.datetime "updated_at", null: false
     t.string "value", null: false
     t.index ["account_id"], name: "index_patient_observations_on_account_id"
+    t.index ["appointment_id"], name: "index_patient_observations_on_appointment_id"
+    t.index ["consultation_id"], name: "index_patient_observations_on_consultation_id"
+    t.index ["id", "patient_id", "account_id"], name: "index_observation_patient_owner", unique: true
     t.index ["patient_id", "measurement_type", "observed_at"], name: "index_patient_measurement_history"
     t.index ["patient_id"], name: "index_patient_observations_on_patient_id"
     t.index ["previous_id"], name: "index_patient_observations_on_previous_id", unique: true
     t.index ["recorder_id"], name: "index_patient_observations_on_recorder_id"
+    t.check_constraint "original_value = value AND original_unit = unit", name: "observation_original_preserved"
+    t.check_constraint "previous_id IS NULL OR previous_id < id", name: "patient_observations_acyclic_history"
   end
 
   create_table "patients", force: :cascade do |t|
@@ -438,6 +489,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_040000) do
     t.index ["account_id", "normalized_name", "date_of_birth"], name: "index_clinic_patient_duplicate_names"
     t.index ["account_id", "normalized_phone"], name: "index_clinic_patient_duplicate_phones"
     t.index ["account_id"], name: "index_patients_on_account_id"
+    t.index ["id", "account_id"], name: "index_patients_on_id_and_account_id", unique: true
     t.index ["identifier"], name: "index_patients_on_identifier", unique: true
   end
 
@@ -864,6 +916,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_040000) do
   add_foreign_key "appointments", "accounts"
   add_foreign_key "appointments", "appointments", column: "follow_up_of_id"
   add_foreign_key "appointments", "patients"
+  add_foreign_key "appointments", "patients", column: ["patient_id", "account_id"], primary_key: ["id", "account_id"]
   add_foreign_key "appointments", "users", column: "physician_id"
   add_foreign_key "appointments", "users", column: "requested_by_id"
   add_foreign_key "audit_logs", "users", column: "actor_id"
@@ -874,10 +927,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_040000) do
   add_foreign_key "carts", "users"
   add_foreign_key "clinic_memberships", "accounts"
   add_foreign_key "clinic_memberships", "users"
+  add_foreign_key "clinical_releases", "accounts"
+  add_foreign_key "clinical_releases", "patients"
+  add_foreign_key "clinical_releases", "patients", column: ["patient_id", "account_id"], primary_key: ["id", "account_id"]
+  add_foreign_key "clinical_releases", "users", column: "actor_id"
   add_foreign_key "consultations", "accounts"
   add_foreign_key "consultations", "appointments"
+  add_foreign_key "consultations", "appointments", column: ["appointment_id", "patient_id", "account_id"], primary_key: ["id", "patient_id", "account_id"]
   add_foreign_key "consultations", "consultations", column: "previous_id"
+  add_foreign_key "consultations", "consultations", column: ["previous_id", "patient_id", "account_id"], primary_key: ["id", "patient_id", "account_id"]
   add_foreign_key "consultations", "patients"
+  add_foreign_key "consultations", "patients", column: ["patient_id", "account_id"], primary_key: ["id", "account_id"]
   add_foreign_key "consultations", "users", column: "author_id"
   add_foreign_key "conversations", "accounts"
   add_foreign_key "conversations", "orders"
@@ -900,6 +960,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_040000) do
   add_foreign_key "moderation_actions", "users", column: "actor_id"
   add_foreign_key "notifications", "accounts"
   add_foreign_key "notifications", "users"
+  add_foreign_key "observation_reviews", "accounts"
+  add_foreign_key "observation_reviews", "patient_observations"
+  add_foreign_key "observation_reviews", "patient_observations", column: ["patient_observation_id", "patient_id", "account_id"], primary_key: ["id", "patient_id", "account_id"]
+  add_foreign_key "observation_reviews", "patients"
+  add_foreign_key "observation_reviews", "users", column: "reviewer_id"
   add_foreign_key "order_items", "accounts"
   add_foreign_key "order_items", "orders"
   add_foreign_key "order_items", "products"
@@ -908,14 +973,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_040000) do
   add_foreign_key "orders", "users"
   add_foreign_key "patient_accesses", "accounts"
   add_foreign_key "patient_accesses", "patients"
+  add_foreign_key "patient_accesses", "patients", column: ["patient_id", "account_id"], primary_key: ["id", "account_id"]
   add_foreign_key "patient_accesses", "users"
   add_foreign_key "patient_intakes", "accounts"
   add_foreign_key "patient_intakes", "appointments"
+  add_foreign_key "patient_intakes", "appointments", column: ["appointment_id", "patient_id", "account_id"], primary_key: ["id", "patient_id", "account_id"]
   add_foreign_key "patient_intakes", "patients"
+  add_foreign_key "patient_intakes", "patients", column: ["patient_id", "account_id"], primary_key: ["id", "account_id"]
   add_foreign_key "patient_intakes", "users", column: "recorder_id"
   add_foreign_key "patient_observations", "accounts"
+  add_foreign_key "patient_observations", "appointments"
+  add_foreign_key "patient_observations", "appointments", column: ["appointment_id", "patient_id", "account_id"], primary_key: ["id", "patient_id", "account_id"]
+  add_foreign_key "patient_observations", "consultations"
+  add_foreign_key "patient_observations", "consultations", column: ["consultation_id", "patient_id", "account_id"], primary_key: ["id", "patient_id", "account_id"]
   add_foreign_key "patient_observations", "patient_observations", column: "previous_id"
+  add_foreign_key "patient_observations", "patient_observations", column: ["previous_id", "patient_id", "account_id"], primary_key: ["id", "patient_id", "account_id"]
   add_foreign_key "patient_observations", "patients"
+  add_foreign_key "patient_observations", "patients", column: ["patient_id", "account_id"], primary_key: ["id", "account_id"]
   add_foreign_key "patient_observations", "users", column: "recorder_id"
   add_foreign_key "patients", "accounts"
   add_foreign_key "payments", "orders"
@@ -977,3 +1051,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_040000) do
   add_foreign_key "unit_conversions", "products"
   add_foreign_key "users", "locations"
 end
+
+require Rails.root.join("lib/clinic_history_protection").to_s
+ClinicHistoryProtection.install(ActiveRecord::Base.connection)

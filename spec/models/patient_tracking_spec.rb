@@ -4,6 +4,7 @@ RSpec.describe "Patient tracking", type: :model do
   let(:staff) { User.create!(first_name: "Fictional", last_name: "Staff", email: "tracking@example.org", password: "Password123!", role: "supplier") }
   let(:account) { Account.create_with_owner!(creator: staff, name: "Fictional Clinic", account_type: "enterprise_merchant") }
   let(:patient) { Patient.create!(account: account, name: "Fictional Patient", date_of_birth: "2000-06-15") }
+  before { ClinicMembership.create!(account: account, user: staff, roles: ["physician"]) }
   def record(type, value, at: 1.day.ago, **attributes)
     patient.patient_observations.create!({ account: account, recorder: staff, measurement_type: type,
       value: value, unit: PatientMeasurements.unit(type), observed_at: at, source: "clinic" }.merge(attributes))
@@ -35,7 +36,7 @@ RSpec.describe "Patient tracking", type: :model do
     %w[abc NaN Infinity -1 101].each do |value|
       expect { record("oxygen_saturation", value) }.to raise_error(ActiveRecord::RecordInvalid)
     end
-    expect { record("weight", "50", unit: "lb") }.to raise_error(ActiveRecord::RecordInvalid)
+    expect { record("weight", "50", unit: "stone") }.to raise_error(ActiveRecord::RecordInvalid)
     expect { record("weight", "50", at: 1.day.from_now) }.to raise_error(ActiveRecord::RecordInvalid)
     expect { record("symptoms", "") }.to raise_error(ActiveRecord::RecordInvalid)
   end
@@ -57,7 +58,7 @@ RSpec.describe "Patient tracking", type: :model do
     record("weight", "90", previous: original, correction_reason: "Typo")
     at = 2.hours.ago.change(usec: 0)
     record("systolic_bp", "120", at: at)
-    expect(PatientSummary.new(patient).calculations["Mean arterial pressure (mmHg)"]).to be_nil
+    expect(PatientSummary.new(patient).calculations["Mean arterial pressure estimate (mmHg)"]).to be_nil
     record("diastolic_bp", "75", at: at)
     record("hba1c", "7", at: 2.days.ago)
     record("hba1c", "6.5")
@@ -67,7 +68,7 @@ RSpec.describe "Patient tracking", type: :model do
     expect(result["BMI (kg/m²)"]).to eq(22.5)
     expect(result["Weight change (kg)"]).to eq(-10)
     expect(result["Weight change (%)"]).to eq(-10)
-    expect(result["Mean arterial pressure (mmHg)"]).to eq(90)
+    expect(result["Mean arterial pressure estimate (mmHg)"]).to eq(90)
     expect(result["Pulse pressure (mmHg)"]).to eq(45)
     expect(result["HbA1c change (percentage points)"]).to eq(-0.5)
     expect(result["Average recorded glucose (mg/dL)"]).to eq(120)

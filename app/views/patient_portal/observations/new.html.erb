@@ -1,5 +1,5 @@
 <h1><%= @observation.previous_id ? "Correct observation" : "Record observation" %></h1>
-<p><%= @patient.name %> · <%= @patient.identifier %></p><p>Dates and times use UTC. Enter the stated storage unit; units are not converted.</p>
+<p><%= @patient.name %> · <%= @patient.identifier %></p><p>Dates and times use UTC. Original values and units are preserved. Supported compatible units are normalized for comparison; unknown units are rejected.</p>
 <% @observation.errors.full_messages.each do |message| %><p role="alert"><%= message %></p><% end %>
 <% if @observation.previous %><p>Original #<%= @observation.previous_id %>: <%= @observation.previous.value %> <%= @observation.previous.unit %>. The original and correction history will be preserved.</p><% end %>
 <%= form_with model: @observation, url: patient_observations_path(patient_id: @patient.id) do |f| %>
@@ -7,9 +7,13 @@
   <%= f.label :measurement_type %>
   <%= f.select :measurement_type, (clinic_can?(:observations) ? PatientMeasurements.types : PatientMeasurements::VITAL_TYPES).map { |t| ["#{t.humanize} (#{PatientMeasurements.unit(t)})", t] }, {}, required: true %>
   <%= f.label :value %><%= f.text_field :value, required: true, maxlength: 2000 %>
-  <%= f.label :unit %><%= f.select :unit, (clinic_can?(:observations) ? PatientMeasurements.types : PatientMeasurements::VITAL_TYPES).map { |t| PatientMeasurements.unit(t) }.uniq, { include_blank: "Select matching unit" }, required: true %>
+  <%= f.label :unit %><%= f.select :unit, (clinic_can?(:observations) ? PatientMeasurements.types : PatientMeasurements::VITAL_TYPES).map { |t| PatientMeasurements.units(t) }.flatten.uniq, { include_blank: "Select matching unit" }, required: true %>
   <%= f.label :observed_at, "Observation date and time (UTC)" %><%= f.datetime_local_field :observed_at, required: true %>
   <%= f.label :source, "Source (clinic, laboratory, patient report, etc.)" %><%= f.text_field :source, required: true, maxlength: 200 %>
+  <% [:reference_interval, :collection_context, :specimen_type, :device_method].each do |field| %><%= f.label field %><%= f.text_field field %><% end %>
+  <%= f.label :appointment_id %><%= f.collection_select :appointment_id, @patient.appointments.order(starts_at: :desc), :id, :starts_at, include_blank: "No appointment" %>
+  <%= f.label :consultation_id %><%= f.collection_select :consultation_id, @patient.consultations.current.order(occurred_at: :desc), :id, :occurred_at, include_blank: "No encounter" %>
+  <p>Categories, Boolean and structured fields use the formats in the <%= link_to "measurement catalog", patient_measurement_catalog_path %>.</p>
   <%= f.label :notes %><%= f.text_area :notes %>
   <% if @observation.previous_id %><%= f.label :correction_reason %><%= f.text_area :correction_reason, required: true %><% end %>
   <p>Recorded by: <%= current_user.full_name %></p>

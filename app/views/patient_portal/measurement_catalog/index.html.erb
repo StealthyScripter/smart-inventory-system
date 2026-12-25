@@ -1,0 +1,6 @@
+<h1>Clinical measurement catalog</h1>
+<p>Entry limits validate data format; they are not reference intervals or clinical advice. Reference intervals must come from the source. Body composition and eGFR are recorded measurements, never inferred.</p>
+<p>Boolean: true or false. Structured adherence: {"scheduled_doses":10,"taken_doses":9,"period_start":"2026-01-01","period_end":"2026-01-07"}. Structured activity: {"activity":"walking","minutes":30,"days":3}.</p>
+<table><thead><tr><th>Measurement</th><th>Format</th><th>Canonical unit</th><th>Accepted units / categories</th></tr></thead><tbody>
+<% @types.each do |type| %><tr><td><%= type.humanize %></td><td><%= PatientMeasurements.kind(type) %></td><td><%= PatientMeasurements.unit(type) %></td><td><%= (PatientMeasurements::CATEGORIES[type] || PatientMeasurements.units(type)).join(", ") %></td></tr><% end %>
+</tbody></table>

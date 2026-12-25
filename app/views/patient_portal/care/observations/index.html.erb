@@ -1,0 +1,8 @@
+<h1>My measurements</h1><p>Only released clinical information and your own reports appear here. Your reports are not automatically verified.</p>
+<%= link_to "Report health information", new_patient_care_observation_path %>
+<%= form_with url: patient_care_observations_path, method: :get do |f| %><%= f.label :measurement_type %><%= f.select :measurement_type, PatientMeasurements.types.map { |t| [t.humanize,t] }, include_blank: "All" %><%= f.label :from %><%= f.date_field :from, value: params[:from] %><%= f.label :to %><%= f.date_field :to, value: params[:to] %><%= f.submit "Filter" %><% end %>
+<%= link_to "Export my filtered measurements", patient_care_observations_path(request.query_parameters.merge(format: :csv, page: nil)) %>
+<%= render "patient_portal/shared/trends", series: @trend %>
+<table><thead><tr><th>Measurement</th><th>Original value</th><th>Comparable value</th><th>Date</th><th>Status</th><th>History</th></tr></thead><tbody>
+<% @history.each do |r| %><tr><td>#<%= r.id %> <%= r.measurement_type.humanize %></td><td><%= r.value %> <%= r.unit %></td><td><%= r.normalized_value %> <%= r.normalized_unit %></td><td><%= r.observed_at %></td><td><%= r.patient_reported? ? "Your report" : "Clinical" %> · <%= r.verification_status.humanize %></td><td><% if r.previous_id %>Corrects #<%= r.previous_id %><% end %><% if r.patient_reported? && !r.correction %><%= link_to "Correct my report", new_patient_care_observation_path(previous_id: r.id) %><% end %></td></tr><% end %>
+</tbody></table><%= pagination_controls(@history) %>

@@ -17,4 +17,8 @@
 <% elsif type == :encounter_status %><%= f.select field, %w[draft completed], {}, class: "form-input" %>
 <% else %><%= f.text_field field, required: field == :name, class: "form-input" %><% end %>
 </div><% end %>
+<% if @record.is_a?(Patient) %>
+  <% if @record.potential_duplicates.any? %><p role="alert">Potential matching patients. Review before saving:</p><ul><% @record.potential_duplicates.each do |match| %><li><%= link_to "#{match.name} (#{match.identifier})", patient_patient_path(match) %></li><% end %></ul><% end %>
+  <%= f.check_box :duplicate_acknowledged %><%= f.label :duplicate_acknowledged, "I verified this is a distinct patient" %><%= f.label :duplicate_reason, "Reason for creating a distinct record" %><%= f.text_area :duplicate_reason %>
+<% end %>
 <%= f.submit "Save", class: "btn btn-primary" %><%= link_to "Cancel", @collection_path, class: "btn" %><% end %>

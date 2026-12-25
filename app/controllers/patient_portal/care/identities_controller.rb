@@ -5,8 +5,8 @@ module PatientPortal
       layout "patient_public"
       before_action do
         response.headers["Cache-Control"] = "no-store"
+        return head :not_found if ENV["APP_PRODUCT"].present? && ENV["APP_PRODUCT"] != "patient"
         redirect_to "/patient/portal/sign_in" unless session[:patient_session_version] == current_user.patient_session_version
-        head :not_found if ENV["APP_PRODUCT"].present? && ENV["APP_PRODUCT"] != "patient"
       end
 
       def show

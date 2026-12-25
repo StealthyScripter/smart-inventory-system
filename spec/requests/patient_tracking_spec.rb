@@ -84,6 +84,7 @@ RSpec.describe "Smart Patient MVP", type: :request do
     post patient_appointments_path, params: { appointment: { patient_id: other.id, starts_at: "2026-01-01T10:00", practitioner: "Example" } }
     expect(response).to have_http_status(:not_found)
     expect(Appointment.count).to eq(0)
+    ClinicMembership.create!(account: other_account, user: outsider, roles: ["physician"])
     foreign_observation = PatientObservation.create!(account: other_account, patient: other, recorder: outsider,
       measurement_type: "weight", value: "50", unit: "kg", observed_at: 1.day.ago, source: "clinic")
     expect do

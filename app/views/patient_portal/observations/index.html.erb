@@ -13,17 +13,23 @@
   </tbody></table></div>
   <h2>Calculated values</h2><p>All effective history is used, independent of the filters below. Weight and HbA1c changes compare first and latest observations. BMI uses latest weight and height, which may have different dates. Blood pressure formulas require components with identical observation times. Glucose average combines fasting and random results. These are arithmetic summaries.</p>
   <dl><% @calculations.each do |label,value| %><dt><%= label %></dt><dd><%= value.nil? ? "Unavailable" : number_with_precision(value, precision: 2, strip_insignificant_zeros: true) %></dd><% end %></dl>
+  <h2>Measurement statistics and traceability</h2>
+  <p>Effective reviewed/staff history; standard deviation uses the population formula. Unverified patient reports and rejected records are excluded. Each input retains its ID, timestamp and normalization method in history.</p>
+  <table><thead><tr><th>Measurement / unit</th><th>Count</th><th>Mean</th><th>Min / max</th><th>Population SD</th><th>Baseline → current IDs</th></tr></thead><tbody>
+  <% @latest.keys.each do |type| %><% next unless PatientMeasurements::NUMERIC.key?(type); stats = @statistics.statistics(type) %><tr><td><%= type.humanize %> (<%= PatientMeasurements.unit(type) %>)</td><td><%= stats[:count] %></td><td><%= stats[:average]&.round(3) || "Unavailable" %></td><td><%= stats[:minimum] || "Unavailable" %> / <%= stats[:maximum] || "Unavailable" %></td><td><%= stats[:standard_deviation]&.round(3) || "Unavailable" %></td><td><%= stats[:baseline_id] || "Unavailable" %> → <%= stats[:current_id] || "Unavailable" %></td></tr><% end %>
+  </tbody></table>
   <h2>History filters</h2>
   <%= form_with url: patient_observations_path, method: :get do |f| %>
     <%= f.hidden_field :patient_id, value: @patient.id %>
-    <%= f.label :measurement_type %><%= f.select :measurement_type, PatientMeasurements.types.map { |t| [t.humanize,t] }, selected: params[:measurement_type], include_blank: "All measurements" %>
+    <%= f.label :measurement_type %><%= f.select :measurement_type, (clinic_can?(:observations) ? PatientMeasurements.types : PatientMeasurements::VITAL_TYPES).map { |t| [t.humanize,t] }, selected: params[:measurement_type], include_blank: "All measurements" %>
     <%= f.label :from %><%= f.date_field :from, value: params[:from] %><%= f.label :to %><%= f.date_field :to, value: params[:to] %><%= f.submit "Filter" %>
   <% end %>
   <%= link_to "Export filtered history (CSV)", patient_observations_path(request.query_parameters.merge(patient_id: @patient.id, format: :csv, page: nil)) %>
-  <h2>Longitudinal trends</h2><p>Up to the latest 100 effective records in the selected period, grouped by measurement and unit. Chart axes show observation time (horizontal) and recorded value (vertical).</p>
-  <% @trend.group_by(&:measurement_type).each do |type,rows| %>
-    <% next unless PatientMeasurements::NUMERIC.key?(type) %>
-    <h3><%= type.humanize %> (<%= rows.first.unit %>)</h3>
+  <h2>Longitudinal trends</h2><p>All effective verified or staff-recorded numeric observations in the selected period are considered. Large series use an explicitly labelled extrema-preserving sample; full records remain accessible below and in CSV. Chart axes show observation time (horizontal) and recorded value (vertical).</p>
+  <% @trend.each do |series| %>
+    <% type = series[:type]; rows = series[:rows] %>
+    <p><%= series[:sampled] ? "Sampled #{rows.size} of #{series[:count]} observations (first, minimum, maximum and last in each sequential batch)." : "All #{series[:count]} observations." %></p>
+    <h3><%= type.humanize %> (<%= series[:unit] %>)</h3>
     <% if rows.size < 2 %><p>At least two observations are required for a trend.</p><% else %>
       <% min,max = rows.map(&:numeric_value).minmax; span = max == min ? 1 : max-min; first_time = rows.first.observed_at.to_f; duration = [rows.last.observed_at.to_f-first_time,1].max %>
       <% points = rows.map { |r| "#{40+520*(r.observed_at.to_f-first_time)/duration},#{150-120*(r.numeric_value-min)/span}" }.join(" ") %>
@@ -39,6 +45,11 @@
   <% if @history.empty? %><p>No matching records.</p><% end %>
   <div class="table-container"><table><thead><tr><th>ID / measurement</th><th>Recorded value</th><th>Observed at</th><th>Staff / source</th><th>Notes</th><th>Correction history</th></tr></thead><tbody>
   <% @history.each do |r| %><tr><td>#<%= r.id %> · <%= r.measurement_type.humanize %></td><td><%= r.value %> <%= r.unit %></td><td><%= r.observed_at %></td><td><%= r.recorder.full_name %> · <%= r.source %><br>Entered <%= r.created_at %></td><td><%= r.notes %></td><td>
+    <p>Normalized: <%= r.normalized_value %> <%= r.normalized_unit %> · <%= r.normalization_method %> · <%= r.verification_status.humanize %></p>
+    <% if clinic_can?(:observations) %>
+      <%= form_with url: patient_observation_reviews_path do |f| %><%= f.hidden_field :patient_id, value: @patient.id %><%= f.hidden_field :observation_id, value: r.id %><%= f.select :status, [["Verify", "verified"], ["Reject", "rejected"]] %><%= f.text_field :notes, placeholder: "Review notes" %><%= f.submit "Record review" %><% end %>
+      <%= form_with url: patient_clinical_releases_path do |f| %><%= f.hidden_field :patient_id, value: @patient.id %><%= f.hidden_field :record_type, value: "PatientObservation" %><%= f.hidden_field :record_id, value: r.id %><%= f.select :decision, [["Release to patient", "released"], ["Withdraw", "withdrawn"]] %><%= f.text_field :reason, placeholder: "Reason", required: true %><%= f.submit "Record visibility" %><% end %>
+    <% end %>
     <% if r.previous_id %>Corrects #<%= r.previous_id %> (<%= r.previous.measurement_type.humanize %>: <%= r.previous.value %> <%= r.previous.unit %>): <%= r.correction_reason %><br><% end %>
     <% if r.correction %>Superseded by #<%= r.correction.id %><% else %><%= link_to "Correct", new_patient_observation_path(patient_id: @patient.id, previous_id: r.id) %><% end %>
   </td></tr><% end %></tbody></table></div><%= pagination_controls(@history) %>
