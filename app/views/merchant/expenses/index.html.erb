@@ -1,4 +1,4 @@
-<div class="merchant-page-heading"><h1>Expenses</h1><%= link_to "Record expense", new_merchant_expense_path, class: "btn btn-primary" %></div>
+<div class="merchant-page-title"><h1>Expenses</h1><%= link_to "Record expense", new_merchant_expense_path, class: "btn btn-primary" %></div>
 <%= form_with url: merchant_expenses_path, method: :get, class: "merchant-filters" do |f| %>
 <%= f.search_field :q, value: params[:q], placeholder: "Search expenses", aria: { label: "Search expenses" } %>
 <%= f.select :category, @categories, { include_blank: "All categories", selected: params[:category] } %>

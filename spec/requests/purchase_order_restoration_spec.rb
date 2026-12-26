@@ -24,6 +24,11 @@ RSpec.describe "Restored supplier procurement", type: :request do
     expect(order.purchase_order_items.sole.total_cost).to eq(BigDecimal("16.25"))
     get merchant_purchase_order_path(order)
     expect(response.body).to include("Mark ordered", "Procurement fastener")
+    PurchaseOrder.where(id: order.id).update_all(account_id: nil)
+    get merchant_purchase_order_path(order)
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include(order.order_number)
+    PurchaseOrder.where(id: order.id).update_all(account_id: account.id)
     patch merchant_purchase_order_path(order), params: { operation: "order" }
     expect(order.reload.status).to eq("ordered")
     patch merchant_purchase_order_path(order), params: { operation: "receive", location_id: location.id }
@@ -132,5 +137,13 @@ RSpec.describe "Restored supplier procurement", type: :request do
     expect(StockMovement.where(reference: order).sole.signed_quantity).to eq(3)
     get purchase_order_path(order)
     expect(response.body).to include("Legacy procurement goods")
+    legacy_owner = create_authenticated_user(role: "supplier")
+    legacy_owner.suppliers << legacy_supplier
+    foreign = PurchaseOrder.create!(supplier: Supplier.create!(name: "Unrelated legacy vendor"), user: owner)
+    login_as(legacy_owner)
+    get merchant_purchase_order_path(order)
+    expect(response).to have_http_status(:ok)
+    get merchant_purchase_order_path(foreign)
+    expect(response).to have_http_status(:not_found)
   end
 end

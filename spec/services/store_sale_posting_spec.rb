@@ -23,6 +23,12 @@ RSpec.describe StoreSalePosting do
     expect(sale.sales_transactions.first.product_name).to eq("POS 0")
     expect { sale.sales_transactions.first.update!(quantity: 99) }.to raise_error(ActiveRecord::ReadOnlyRecord)
     expect { sale.update!(total_amount: 1) }.to raise_error(ActiveRecord::ReadOnlyRecord)
+    expect do
+      StoreSale.transaction(requires_new: true) { StoreSale.where(id: sale.id).update_all(total_amount: 1) }
+    end.to raise_error(ActiveRecord::StatementInvalid)
+    expect do
+      SalesTransaction.transaction(requires_new: true) { SalesTransaction.where(store_sale: sale).delete_all }
+    end.to raise_error(ActiveRecord::StatementInvalid)
     expect { complete(items: [{ product_id: products.first.id, quantity: 1 }]) }.to raise_error(StockPosting::Invalid)
   end
   it "rolls back the entire sale if any product is unavailable" do

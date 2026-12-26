@@ -55,7 +55,14 @@ module Merchant
       @order = orders.find(params[:id])
       @order.with_lock do
         if params[:operation] == "receive"
-          PurchaseOrderReceiving.call(@order, location: @locations.find(params[:location_id]), actor: current_user, quantities: params[:quantities]&.permit!&.to_h, token: params[:receipt_token])
+          quantities = params[:quantities]
+          if quantities
+            raise StockPosting::Invalid, "Enter valid receipt quantities." unless quantities.is_a?(ActionController::Parameters)
+            allowed = @order.purchase_order_items.pluck(:id).map(&:to_s)
+            raise StockPosting::Invalid, "Choose only products from this purchase." unless (quantities.keys - allowed).empty?
+            quantities = quantities.permit(*allowed).to_h
+          end
+          PurchaseOrderReceiving.call(@order, location: @locations.find(params[:location_id]), actor: current_user, quantities: quantities, token: params[:receipt_token])
         elsif params[:operation].in?(%w[order cancel])
           @order.update!(status: params[:operation] == "order" ? "ordered" : "cancelled")
           AuditLog.record!(actor: current_user, auditable: @order, action: "purchase_#{@order.status}")
@@ -82,7 +89,8 @@ module Merchant
     end
 
     def orders
-      PurchaseOrder.where(account: current_merchant_account)
+      return PurchaseOrder.where(supplier: merchant_suppliers) unless current_merchant_account
+      PurchaseOrder.where(account: current_merchant_account).or(PurchaseOrder.where(account: nil, supplier: merchant_suppliers))
     end
   end
 end

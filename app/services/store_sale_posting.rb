@@ -9,7 +9,10 @@ class StoreSalePosting
       raise StockPosting::Invalid, "Choose an active business customer"
     end
     raise StockPosting::Invalid, "Invalid submission reference" unless token.to_s.match?(/\A[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\z/)
-    lines = Array(items).map do |line|
+    unless items.is_a?(Array) && items.all? { |line| line.respond_to?(:fetch) }
+      raise StockPosting::Invalid, "Choose valid product lines"
+    end
+    lines = items.map do |line|
       [Integer(line.fetch(:product_id).to_s, 10), Integer(line.fetch(:quantity).to_s, 10)]
     end.sort
     unless lines.any? && lines.size <= 100 && lines.map(&:first).uniq.size == lines.size && lines.all? { |id, quantity| id.positive? && quantity.between?(1, 2_147_483_647) }

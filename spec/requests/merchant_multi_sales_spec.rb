@@ -32,6 +32,9 @@ RSpec.describe "Multi-product merchant sales", type: :request do
     foreign = Product.create!(account: other, category: products.first.category, name: "Foreign", sku: "FOREIGN-SALE", selling_price: 1)
     post merchant_sales_path, params: { location_id: site.id, token: SecureRandom.uuid, items: [{ product_id: foreign.id, quantity: 1 }] }
     expect(StoreSale.count).to eq(0)
+    post merchant_sales_path, params: { location_id: site.id, token: SecureRandom.uuid, items: { product_id: products.first.id, quantity: 1 } }
+    expect(response).to have_http_status(:see_other)
+    expect(StoreSale.count).to eq(0)
     employee = create_authenticated_user(role: "guest")
     account.add_member!(employee, role: "employee")
     login_as(employee)

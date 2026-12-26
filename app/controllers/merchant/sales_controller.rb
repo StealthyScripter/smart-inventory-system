@@ -31,9 +31,13 @@ module Merchant
 
     def create
       if params[:items].present?
+        submitted = params.require(:items)
+        unless submitted.is_a?(Array) && submitted.all? { |line| line.is_a?(ActionController::Parameters) }
+          raise StockPosting::Invalid, "Choose valid product lines."
+        end
         customer = MerchantCustomer.where(account: current_merchant_account, archived_at: nil).find(params[:merchant_customer_id]) if params[:merchant_customer_id].present?
         sale = StoreSalePosting.call(account: current_merchant_account, actor: current_user, location: locations.find(params[:location_id]),
-          token: params[:token], items: params.require(:items).map { |line| line.permit(:product_id, :quantity).to_h.symbolize_keys },
+          token: params[:token], items: submitted.map { |line| line.permit(:product_id, :quantity).to_h.symbolize_keys },
           customer: customer, customer_name: params[:customer_name])
         return redirect_to merchant_sale_path(sale), notice: "Sale recorded.", status: :see_other
       end

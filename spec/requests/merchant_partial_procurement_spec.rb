@@ -27,6 +27,8 @@ RSpec.describe "Merchant partial procurement", type: :request do
     expect(StockMovement.count).to eq(0)
     patch merchant_purchase_order_path(order), params: { operation: "order" }
     expect(StockMovement.count).to eq(0)
+    patch merchant_purchase_order_path(order), params: { operation: "receive", location_id: location.id, quantities: ["invalid"] }
+    expect(PurchaseReceipt.count).to eq(0)
     token = SecureRandom.uuid
     post_receipt(order, 2, token)
     expect(order.reload.status).to eq("partially_received")
