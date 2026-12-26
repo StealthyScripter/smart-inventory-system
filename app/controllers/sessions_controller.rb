@@ -50,6 +50,10 @@ class SessionsController < ApplicationController
       return merchant_accounts_path if merchant_memberships.any?
     end
 
+    if login_context.blank? && !customer? && merchant_memberships.any? { |membership| membership.role.in?(%w[owner admin manager]) }
+      session[:inventory_workspace] = "operations"
+      return current_merchant_account ? merchant_root_path : merchant_accounts_path
+    end
     session[:inventory_workspace] = "shopping" if login_context.blank? && customer?
     root_path
   end

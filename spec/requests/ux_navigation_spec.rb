@@ -21,18 +21,9 @@ RSpec.describe "UX navigation", type: :request do
     get merchant_root_path
 
     expect(response).to have_http_status(:success)
-    expect(response.body).to include('placeholder="Search marketplace"')
-    expect(response.body).to include("Dashboard")
-    expect(response.body).to include("Catalog")
-    expect(response.body).to include("Products")
-    expect(response.body).to include("Inventory")
-    expect(response.body).to include("Services")
-    expect(response.body).to include("Analytics")
-
-    bottom_nav = body_doc.at_css(".account-bottom-nav")
-    expect(bottom_nav.text).to include("Dashboard", "Catalog", "Products", "Inventory", "Profile")
-    expect(bottom_nav.text).not_to include("Search")
-    expect(response.body).to include("theme-merchant")
+    expect(body_doc.css(".merchant-primary-nav a").map { |link| link.css("span").last.text }).to eq(%w[Dashboard MyStore Transactions Contacts Messages Profile])
+    expect(body_doc.at_css(".account-bottom-nav")).to be_nil
+    expect(body_doc.at_css(".merchant-topbar")).to be_present
   end
 
   it "renders customer navigation with home and cart actions" do
@@ -76,11 +67,11 @@ RSpec.describe "UX navigation", type: :request do
     get merchant_profile_path
 
     expect(response).to have_http_status(:success)
-    expect(response.body).to include("Orders")
-    expect(response.body).to include("Bookings")
+    expect(response.body).not_to include(">Orders<")
+    expect(response.body).not_to include(">Bookings<")
     expect(response.body).to include("Team")
     expect(response.body).to include("Locations")
-    expect(response.body).to include("Access control")
+    expect(response.body).to include("Edit company profile")
     expect(response.body).to include("Settings")
     expect(response.body).to include("theme-enterprise-merchant")
     expect(response.body).to include("merchant-profile-hub")

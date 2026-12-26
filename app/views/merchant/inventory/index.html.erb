@@ -1,13 +1,7 @@
-<% content_for :page_title, "Merchant Inventory" %>
-
-<div class="table-container">
-  <div class="table-header">
-    <h3 class="table-title">Inventory</h3>
-    <%= link_to "Business settings", edit_business_path if current_merchant_account && can_manage_merchant?(:manage_account_settings) %>
-    <%= link_to "Sales", merchant_sales_path if current_merchant_account && can_manage_merchant?(:manage_orders) && can_manage_merchant?(:adjust_stock) %>
-    <%= link_to "Locations", locations_path if can_manage_locations? %>
-    <%= link_to "Physical counts", merchant_stock_counts_path if @transfer_sites.present? %>
-  </div>
+<% content_for :page_title, "Inventory" %>
+<div class="merchant-page-title"><h1>Inventory</h1><%= link_to "Physical counts", merchant_stock_counts_path, class: "btn btn-secondary" if @transfer_sites.present? %></div>
+<%= form_with url: merchant_inventory_path, method: :get, class: "merchant-filters" do |form| %><%= form.search_field :q, value: params[:q], placeholder: "Search inventory", aria: { label: "Search inventory" } %><%= form.select :visibility, [["All products", ""], ["Published", "published"], ["Local only", "local"]], selected: params[:visibility] %><%= form.submit "Apply" %><% end %>
+<p class="merchant-legend"><span class="marketplace-dot" aria-hidden="true"></span> Visible on the marketplace</p>
   <% if @transfer_sites.present? && @inventory_products.any? %>
     <details class="ui-card">
       <summary>Receive or issue stock</summary>
@@ -35,93 +29,16 @@
       <% end %>
     </details>
   <% end %>
-  <div class="section-header">
-    <h3 class="section-title">Location breakdown</h3>
-  </div>
-  <% if @stock_levels.any? %>
-    <div class="card-grid">
-      <% @stock_levels.each do |stock_level| %>
-        <article class="ui-card">
-          <h3 class="card-title"><%= stock_level.product.name %></h3>
-          <% if stock_level.location.account_id == current_merchant_account&.id %>
-            <%= link_to "Movement history", merchant_inventory_movements_path(stock_level) %>
-          <% end %>
-          <div class="card-meta">
-            <span>🏬 <%= stock_level.product.supplier&.name || "Marketplace" %></span>
-            <span>📍 <%= stock_level.location.name %></span>
-          </div>
-          <div class="card-meta">
-            <span>Current <strong><%= number_with_delimiter(stock_level.current_quantity) %></strong></span>
-            <span>Reserved <%= number_with_delimiter(stock_level.reserved_quantity) %></span>
-            <span>Available <strong><%= number_with_delimiter(stock_level.available_quantity) %></strong></span>
-          </div>
-          <% if can_manage_merchant?(:adjust_stock) %>
-            <% if current_merchant_account && stock_level.account_id == current_merchant_account.id && @transfer_sites.include?(stock_level.location) %>
-              <%= render "reservations", level: stock_level %>
-            <% end %>
-            <%= form_with model: stock_level, url: merchant_inventory_item_path(stock_level), method: :patch, local: true, class: "inline-form" do |form| %>
-              <%= form.hidden_field :token, value: SecureRandom.uuid %>
-              <%= form.hidden_field :expected_quantity, value: stock_level.current_quantity %>
-              <%= form.number_field :current_quantity, min: stock_level.reserved_quantity, required: true, class: "form-input", aria: { label: "New count" }, style: "max-width: 7rem;" %>
-              <%= form.text_field :reason, required: true, placeholder: "Reason for adjustment", aria: { label: "Reason for adjustment" }, class: "form-input" %>
-              <%= form.submit "Save", class: "btn btn-secondary" %>
-            <% end %>
-            <% if stock_level.available_quantity.positive? && @transfer_sites.many? && @transfer_sites.include?(stock_level.location) %>
-              <details class="card-body">
-                <summary>Transfer stock</summary>
-                <%= form_with url: merchant_inventory_transfer_path(stock_level), scope: nil, namespace: "transfer_#{stock_level.id}" do |form| %>
-                  <%= form.hidden_field :token, value: SecureRandom.uuid %>
-                  <%= form.label :destination_id, "Destination", class: "form-label" %>
-                  <%= form.collection_select :destination_id, @transfer_sites - [stock_level.location], :id, :name,
-                                             { prompt: "Choose a location" }, required: true, class: "form-select" %>
-                  <%= form.label :quantity, "Units to transfer", class: "form-label" %>
-                  <%= form.number_field :quantity, min: 1, max: stock_level.available_quantity, required: true, class: "form-input" %>
-                  <%= form.label :reason, "Reason", class: "form-label" %>
-                  <%= form.text_field :reason, class: "form-input" %>
-                  <%= form.submit "Transfer now", class: "btn btn-primary" %>
-                <% end %>
-              </details>
-            <% end %>
-          <% end %>
-        </article>
-      <% end %>
-    </div>
-  <% else %>
-    <div class="empty-state"><span class="empty-icon">📦</span><span>No inventory found.</span></div>
-  <% end %>
-</div>
-
-<div class="table-container">
-  <div class="table-header">
-    <h3 class="table-title">Marketplace visibility</h3>
-  </div>
-  <% if @inventory_products.any? %>
-    <div class="card-grid">
-      <% @inventory_products.each do |product| %>
-        <article class="ui-card">
-          <h3 class="card-title"><%= product.name %></h3>
-          <div class="card-meta">
-            <%= render "shared/status_badge", status: product.marketplace_status, label: "Listing #{product.marketplace_status.titleize}" %>
-            <%= render "shared/status_badge", status: product.listing_scope, label: product.listing_scope == "local" ? "Private / local stock" : "Marketplace" %>
-          </div>
-          <div class="card-actions">
-            <% if can_manage_merchant?(:publish_listings) %>
-              <%= button_to "List on marketplace", merchant_inventory_product_marketplace_path(product),
-                          method: :patch,
-                          params: { visibility_choice: "marketplace" },
-                          class: "btn btn-primary" %>
-            <% end %>
-            <% if can_manage_merchant?(:archive_listings) %>
-              <%= button_to "Keep private/local", merchant_inventory_product_marketplace_path(product),
-                          method: :patch,
-                          params: { visibility_choice: "local" },
-                          class: "btn btn-secondary" %>
-            <% end %>
-          </div>
-        </article>
-      <% end %>
-    </div>
-  <% else %>
-    <div class="empty-state"><span class="empty-icon">📦</span><span>No inventory found.</span></div>
-  <% end %>
-</div>
+<div class="merchant-table-wrap merchant-panel"><table><thead><tr><th>Product</th><th>SKU</th><th>Location</th><th>Current</th><th>Reserved</th><th>Available</th><th>Actions</th></tr></thead><tbody>
+<% @display_products.each do |product| %>
+  <% rows = @stock_levels.select { |level| level.product_id == product.id } %>
+  <% (rows.presence || [nil]).each do |stock_level| %><tr><td><% if product.publicly_listed? %><span class="marketplace-dot" role="img" aria-label="Visible on the marketplace"></span><% end %><%= product.name %></td><td><%= product.sku %></td><td><%= stock_level&.location&.name || "No assigned stock" %></td><td><%= stock_level&.current_quantity || "—" %></td><td><%= stock_level&.reserved_quantity || "—" %></td><td><%= stock_level&.available_quantity || "—" %></td><td>
+  <details><summary>Manage</summary>
+    <%= link_to "Movement history", merchant_inventory_movements_path(stock_level) if stock_level && stock_level.location.account_id == current_merchant_account&.id %>
+    <%= render "row_actions", stock_level: stock_level if stock_level %>
+    <%= link_to "Edit product", edit_merchant_product_path(product) if can_manage_merchant?(:manage_catalog) %>
+    <%= button_to "List on marketplace", merchant_inventory_product_marketplace_path(product), method: :patch, params: { visibility_choice: "marketplace" } if can_manage_merchant?(:publish_listings) %>
+    <%= button_to "Keep private/local", merchant_inventory_product_marketplace_path(product), method: :patch, params: { visibility_choice: "local" } if can_manage_merchant?(:archive_listings) %>
+  </details></td></tr><% end %>
+<% end %>
+</tbody></table><% if @display_products.empty? %><p>No inventory found.</p><% end %></div><%= merchant_table_pages(@display_products) %>

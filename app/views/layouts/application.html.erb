@@ -15,16 +15,29 @@
     <%= javascript_importmap_tags %>
     <%= render partial: "layouts/styles" %>
     <%= stylesheet_link_tag "inventory", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "merchant_workspace", "data-turbo-track": "reload" if merchant_workspace_navigation? %>
   </head>
 
-  <body class="<%= content_for?(:body_class) ? yield(:body_class) : account_theme_class %>">
+  <body class="<%= content_for?(:body_class) ? yield(:body_class) : account_theme_class %> <%= "merchant-workspace-page" if merchant_workspace_navigation? %>">
     <% if controller.is_a?(Workspace::BaseController) %>
       <main class="content-area">
         <% flash.each do |type, message| %><div class="alert flash-<%= type %>"><%= message %></div><% end %>
         <%= yield %>
       </main>
     <% elsif logged_in? %>
-      <% if account_navigation? %>
+      <% if merchant_workspace_navigation? %>
+        <div class="merchant-workspace">
+          <%= render "layouts/merchant_workspace_navigation" %>
+          <div class="merchant-workspace-body">
+            <header class="merchant-topbar"><span><%= merchant_workspace_group %></span><div><%= link_to "Switch business", merchant_accounts_path if controller.send(:merchant_memberships).many? %> <%= link_to merchant_account_label, merchant_workspace_profile_path %></div></header>
+            <main class="merchant-workspace-main">
+              <% flash.each do |type, message| %><div class="alert flash-<%= type %>"><%= message %></div><% end %>
+              <% if merchant_workspace_tabs.any? %><nav class="merchant-tabs" aria-label="<%= merchant_workspace_group %> tabs"><% merchant_workspace_tabs.each do |label, path| %><% if label == "Sign out" %><%= button_to label, path, method: :delete %><% elsif path %><%= link_to label, path, aria: { current: ("page" if merchant_workspace_tab_active?(path)) } %><% else %><span aria-disabled="true" title="Not supported by the existing MVP"><%= label %></span><% end %><% end %></nav><% end %>
+              <%= yield %>
+            </main>
+          </div>
+        </div>
+      <% elsif account_navigation? %>
         <div class="app-shell app-shell--account">
           <% unless content_for?(:hide_account_topbar) %>
             <header class="topbar topbar--account">

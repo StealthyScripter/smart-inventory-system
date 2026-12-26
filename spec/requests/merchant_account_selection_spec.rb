@@ -27,7 +27,7 @@ RSpec.describe "Merchant account selection", type: :request do
     patch "/merchant/accounts", params: { account_id: first.id }
     expect(response).to redirect_to(merchant_root_path)
     get merchant_root_path
-    expect(response.body).to include("Switch shop")
+    expect(response.body).to include("Switch business")
     get merchant_products_path
     expect(response.body).to include(a.name)
     expect(response.body).not_to include(b.name)
@@ -67,7 +67,7 @@ RSpec.describe "Merchant account selection", type: :request do
     patch "/merchant/accounts", params: { account_id: unrelated.id }
     expect(response).to have_http_status(:forbidden)
     get merchant_root_path
-    expect(response.body).to include("Today at Alpha")
+    expect(response.body).to include("Alpha")
     first.update!(status: "suspended")
     get merchant_root_path
     expect(response).to redirect_to("/merchant/accounts")
@@ -75,7 +75,7 @@ RSpec.describe "Merchant account selection", type: :request do
     expect(response).to have_http_status(:forbidden)
     patch "/merchant/accounts", params: { account_id: second.id }
     get merchant_root_path
-    expect(response.body).to include("Today at Beta")
+    expect(response.body).to include("Beta")
   end
 
   it "keeps viewer permissions on the back-office product routes" do

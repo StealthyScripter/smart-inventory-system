@@ -55,7 +55,7 @@ RSpec.describe "Inventory restoration", type: :request do
     patch workspace_path, params: { workspace: "operations" }
     expect(response).to redirect_to(merchant_root_path)
     follow_redirect!
-    expect(response.body).to include("Owner workspace", "Purchase orders")
+    expect(response.body).to include("Business owner", "Transactions")
     patch workspace_path, params: { workspace: "shopping" }
     expect(response).to redirect_to(catalog_path)
     expect(account.account_memberships.find_by!(user: customer).role).to eq("owner")
@@ -93,12 +93,14 @@ RSpec.describe "Inventory restoration", type: :request do
     expect(response).to have_http_status(:forbidden)
     membership.update!(role: "manager")
     get merchant_root_path
-    expect(response.body).to include("Manager workspace", "Purchase orders")
+    expect(response.body).to include("Manager", "Transactions")
     get merchant_members_path
     expect(response).to have_http_status(:forbidden)
     membership.update!(role: "owner")
     get merchant_root_path
-    expect(response.body).to include("Owner workspace", ">Team<")
+    expect(response.body).to include("Business owner", "Transactions")
+    get merchant_profile_path
+    expect(response.body).to include(">Team<")
     get merchant_members_path
     expect(response).to have_http_status(:ok)
   end

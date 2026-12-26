@@ -17,8 +17,9 @@ RSpec.describe "Merchant operating system dashboard", type: :request do
     get merchant_root_path
 
     expect(response).to have_http_status(:success)
-    expect(response.body).to include("Marketplace Listings")
-    expect(response.body).to include("Local Inventory")
+    expect(response.body).not_to include("Marketplace Listings")
+    expect(response.body).to include("MyStore", "Transactions")
+    expect(response.body).to include("MyStore")
     expect(response.body).not_to include(">Team<")
   end
 
@@ -29,6 +30,7 @@ RSpec.describe "Merchant operating system dashboard", type: :request do
     get merchant_root_path
 
     expect(response).to have_http_status(:success)
+    get merchant_profile_path
     expect(response.body).to include(">Team<")
     expect(response.body).to include(">Settings<")
   end

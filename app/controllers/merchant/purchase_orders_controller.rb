@@ -4,7 +4,9 @@ module Merchant
     before_action :load_purchase_context
 
     def index
-      @orders = orders.includes(:supplier).order(created_at: :desc).limit(100)
+      scope = orders.includes(:supplier)
+      scope = scope.where(status: params[:status]) if PurchaseOrder::STATUSES.include?(params[:status])
+      @orders = scope.order(created_at: :desc, id: :desc).offset(([params[:page].to_i, 1].max - 1) * 25).limit(25)
     end
 
     def show

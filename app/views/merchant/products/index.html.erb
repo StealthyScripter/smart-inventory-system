@@ -1,14 +1,9 @@
 <% content_for :page_title, "Merchant Products" %>
 
+<div class="merchant-page-title"><h1>Products</h1><%= link_to "Add Product", new_merchant_product_path, class: "btn btn-primary" %></div>
 <div class="table-container">
-  <div class="table-header">
-    <h3 class="table-title">Products</h3>
-    <div class="action-row">
-      <%= link_to "Export CSV", merchant_products_export_path(format: :csv), class: "btn btn-secondary" %>
-      <%= link_to "Add Product", new_merchant_product_path, class: "btn btn-primary" %>
-    </div>
-  </div>
-  <div class="filter-bar">
+  <details class="merchant-secondary"><summary>Import / export CSV</summary>
+    <%= link_to "Export CSV", merchant_products_export_path(format: :csv), class: "btn btn-secondary" %>
     <%= form_with url: merchant_products_import_path, method: :post, local: true, multipart: true, class: "inline-form" do |form| %>
       <div class="form-group" style="margin-bottom: 0;">
         <%= form.label :file, "Import CSV", class: "form-label" %>
@@ -16,8 +11,14 @@
       </div>
       <%= form.submit "Import", class: "btn btn-secondary" %>
     <% end %>
-  </div>
+  </details>
+  <%= form_with url: merchant_products_path, method: :get, local: true, class: "merchant-filters" do |form| %>
+    <%= form.search_field :q, value: params[:q], placeholder: "Search products", aria: { label: "Search products" } %>
+    <%= form.select :category_id, @categories.map { |category| [category.name, category.id] }, { include_blank: "All categories", selected: params[:category_id] } %>
+    <%= form.select :sort, [["Name A–Z", "name"], ["Name Z–A", "name_desc"], ["Price low to high", "price_asc"], ["Price high to low", "price_desc"]], selected: params[:sort] %><%= form.submit "Apply" %>
+  <% end %>
   <%= form_with url: merchant_product_bulk_update_path, method: :post, local: true do |form| %>
+    <details class="merchant-secondary"><summary>Bulk actions</summary>
     <div class="filter-bar">
       <div class="form-group" style="margin-bottom: 0;">
         <%= form.label :marketplace_status, "Status", class: "form-label" %>
@@ -29,33 +30,17 @@
       </div>
       <%= form.submit "Apply to Selected", class: "btn btn-secondary" %>
     </div>
-    <% if @products.any? %>
-      <div class="card-grid product-management-grid">
-        <% @products.each do |product| %>
-          <article class="ui-card product-management-card">
-            <div class="card-meta">
-              <%= check_box_tag "product_ids[]", product.id, false, id: "product_ids_#{product.id}", aria: { label: "Select #{product.name}" } %>
-              <span>SKU <strong><%= product.sku %></strong></span>
-            </div>
-            <h3 class="card-title"><%= product.name %></h3>
-            <div class="card-meta">
-              <%= render "shared/status_badge", status: product.marketplace_status, label: "Listing #{product.marketplace_status.titleize}" %>
-              <%= render "shared/status_badge", status: product.listing_scope, label: product.listing_scope == "local" ? "Private / local stock" : "Marketplace" %>
-            </div>
-            <div class="card-meta">
-              <span><%= product.supplier&.name %></span>
-              <span><%= currency(product.selling_price, product.currency) %></span>
-              <span>Stock <strong><%= number_with_delimiter(product.total_stock) %></strong></span>
-            </div>
-            <div class="card-actions">
-              <%= link_to "Edit", edit_merchant_product_path(product), class: "btn btn-secondary btn-compact" %>
-              <%= button_to "Duplicate", merchant_product_duplicate_path(product), method: :post, class: "btn btn-secondary btn-compact" %>
-            </div>
-          </article>
-        <% end %>
-      </div>
-    <% else %>
-      <%= render "shared/empty_state", title: "No products", message: "Add a product to get started." %>
-    <% end %>
+    </details>
+    <div class="merchant-table-wrap"><table class="table"><thead><tr><th>Select</th><th>Product</th><th>SKU</th><th>Category</th><th>Price</th><th>Actions</th></tr></thead><tbody>
+      <% @products.each do |product| %><tr>
+        <td><%= check_box_tag "product_ids[]", product.id, false, id: "product_ids_#{product.id}", aria: { label: "Select #{product.name}" } %></td>
+        <td><%= product.name %></td><td><%= product.sku %></td><td><%= product.category.name %></td><td><%= currency(product.selling_price, product.currency) %></td>
+        <td><%= link_to "Edit", edit_merchant_product_path(product) %> <%= button_tag "Duplicate", form: "duplicate_#{product.id}", class: "btn btn-secondary btn-compact" %></td>
+      </tr><% end %>
+    </tbody></table></div><% if @products.empty? %><p>No products found.</p><% end %>
   <% end %>
 </div>
+
+<%= merchant_table_pages(@products) %>
+
+<% @products.each do |product| %><%= form_with url: merchant_product_duplicate_path(product), id: "duplicate_#{product.id}" do %><% end %><% end %>

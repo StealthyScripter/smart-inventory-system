@@ -3,9 +3,12 @@ module Merchant
     before_action :require_sales_access
 
     def index
-      @products = products.order(:name)
+      @products = products.includes(:category).order(:name)
       @locations = locations.order(:name)
-      @sales = SalesTransaction.where(product: products, location: locations).includes(:product, :location).order(id: :desc)
+      scope = SalesTransaction.where(product: products, location: locations).includes(:product, :location)
+      scope = scope.where(product: products.search(params[:q])) if params[:q].present?
+      scope = scope.where(location_id: params[:location_id]) if params[:location_id].present?
+      @sales = scope.order(transaction_date: (params[:sort] == "oldest" ? :asc : :desc), id: :desc).offset(([params[:page].to_i, 1].max - 1) * 25).limit(25)
     end
 
     def create

@@ -4,7 +4,9 @@ module Merchant
     before_action -> { require_merchant_permission(:fulfill_orders) }, only: [:update]
 
     def index
-      @order_items = merchant_order_items.order(created_at: :desc)
+      scope = merchant_order_items.includes(:product, :supplier, order: :user)
+      scope = scope.where(fulfillment_status: params[:status]) if OrderItem::FULFILLMENT_STATUSES.include?(params[:status])
+      @order_items = scope.order(created_at: :desc, id: :desc).offset(([params[:page].to_i, 1].max - 1) * 25).limit(25)
     end
 
     def update
@@ -31,7 +33,7 @@ module Merchant
           supplier_items
         end
 
-      scoped_items.includes(:order, :product, :supplier)
+      scoped_items.includes(:product, :supplier, order: :user)
     end
 
     def tracking_params

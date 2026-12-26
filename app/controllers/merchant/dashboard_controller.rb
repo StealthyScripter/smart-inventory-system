@@ -5,21 +5,18 @@ module Merchant
       if membership && !membership.role.in?(%w[owner admin manager])
         return render "merchant/dashboard/operations"
       end
-      @can_switch_shops = merchant_memberships.many?
       @products = merchant_products.includes(:stock_levels)
       @product_count = @products.count
       @public_product_count = @products.publicly_listed.count
-      @non_public_product_count = @products.where(marketplace_status: ["draft", "private"]).count
-      @service_count = ServiceListing.where(supplier: merchant_suppliers).count
-      @public_service_count = ServiceListing.where(supplier: merchant_suppliers).publicly_listed.count
       @low_stock_products = low_stock_products
-      @sales_summary = AnalyticsSummary.for_merchant(merchant_suppliers, currency: current_merchant_account&.currency || "USD")
-      @pending_orders_count = OrderItem.where(supplier: merchant_suppliers).where.not(fulfillment_status: ["delivered", "cancelled"]).count
-      @booking_queue = ServiceBooking.where(supplier: merchant_suppliers, status: ["requested", "accepted"]).order(:created_at).limit(5)
-      @upcoming_jobs = ServiceBooking.where(supplier: merchant_suppliers, status: ["scheduled", "in_progress"])
-                                    .where("scheduled_date >= ?", Date.current)
-                                    .order(:scheduled_date, :scheduled_time)
-                                    .limit(5)
+      @pending_items = OrderItem.where(supplier: merchant_suppliers, fulfillment_status: "pending")
+      @pending_orders_count = @pending_items.distinct.count(:order_id)
+      @pending_values = @pending_items.joins(:order).group("orders.currency").sum("order_items.total_amount")
+      @pending_orders = Order.where(id: @pending_items.select(:order_id)).includes(:user).order(created_at: :desc).limit(5)
+      @today_sales = SalesTransaction.where(product: merchant_products, location: Location.where(account: current_merchant_account), transaction_date: Time.current.all_day)
+      @today_count = @today_sales.count
+      @today_value = @today_sales.where(total_amount: nil).exists? ? nil : @today_sales.sum(:total_amount)
+      @recent_activity = StockMovement.where(product: merchant_products).where(account_id: current_merchant_account&.id).includes(:product).order(movement_date: :desc, id: :desc).limit(5)
     end
 
     private

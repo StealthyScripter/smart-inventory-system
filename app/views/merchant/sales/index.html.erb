@@ -1,32 +1,14 @@
-<% content_for :page_title, "Sales" %>
-<%= link_to "Back to inventory", merchant_inventory_path %>
-<div class="table-container">
-  <h2>Record a sale (<%= current_merchant_account.currency %>)</h2>
-  <%= form_with url: merchant_sales_path do |form| %>
-    <%= form.hidden_field :token, value: SecureRandom.uuid %>
-    <div class="form-group">
-      <%= form.label :product_id, "Product and unit price", class: "form-label" %>
-    <%= form.collection_select :product_id, @products, :id, ->(p) { "#{p.name} (#{p.sku}) - #{p.selling_price || 'price missing'}" }, { prompt: true }, required: true, class: "form-select" %>
-    </div>
-    <div class="form-group">
-      <%= form.label :location_id, "Location", class: "form-label" %>
-    <%= form.collection_select :location_id, @locations, :id, :name, {}, required: true, class: "form-select" %>
-    </div>
-    <div class="form-group">
-      <%= form.label :quantity, "Units sold", class: "form-label" %>
-    <%= form.number_field :quantity, min: 1, required: true, class: "form-input" %>
-    </div>
-    <div class="form-group">
-      <%= form.label :customer_name, "Customer (optional)", class: "form-label" %>
-    <%= form.text_field :customer_name, class: "form-input" %>
-    </div>
-    <%= form.submit "Record sale", class: "btn btn-primary" %>
-  <% end %>
-  <h2>Sales history</h2>
-  <% if @sales.empty? %><p>No sales recorded.</p><% end %>
-  <% @sales.each do |sale| %>
-    <p>#<%= sale.id %> · <%= sale.transaction_date %> · <%= sale.product.name %> at <%= sale.location.name %>
-      · <%= sale.customer_name %> · <%= sale.quantity %> × <%= currency(sale.unit_price, current_merchant_account.currency) %>
-      = <%= currency(sale.total_amount, current_merchant_account.currency) %></p>
-  <% end %>
-</div>
+<% content_for :page_title, params[:view] == "completed" ? "Completed sales" : "POS" %>
+<% if params[:view] != "completed" %>
+<h1>POS</h1><div class="merchant-pos" data-controller="merchant-pos">
+<section class="merchant-panel"><% @products.group_by(&:category).each do |category, products| %><h2><%= category.name %></h2><div class="merchant-pos-products"><% products.each do |product| %><button type="button" data-action="merchant-pos#select" data-product-id="<%= product.id %>" data-price="<%= product.selling_price %>"><strong><%= product.name %></strong><span><%= currency(product.selling_price, current_merchant_account.currency) %></span></button><% end %></div><% end %></section>
+<section class="merchant-panel"><h2>Current sale</h2><%= form_with url: merchant_sales_path do |form| %><%= form.hidden_field :token, value: SecureRandom.uuid %>
+<%= form.label :product_id, "Product and unit price" %><%= form.collection_select :product_id, @products, :id, ->(p) { "#{p.name} · #{p.selling_price || 'price missing'}" }, { prompt: "Select a product" }, required: true, data: { merchant_pos_target: "product", action: "change->merchant-pos#recalculate" } %>
+<%= form.label :location_id, "Location" %><%= form.collection_select :location_id, @locations, :id, :name, { prompt: "Choose a location" }, required: true %>
+<%= form.label :quantity, "Quantity" %><%= form.number_field :quantity, value: 1, min: 1, required: true, data: { merchant_pos_target: "quantity", action: "input->merchant-pos#recalculate" } %>
+<%= form.label :customer_name, "Customer (optional)" %><%= form.text_field :customer_name %><p class="merchant-pos-total">Total: <span data-merchant-pos-target="total">0.00</span> <%= current_merchant_account.currency %></p><%= form.submit "Complete sale", class: "btn btn-primary" %>
+<% end %></section></div>
+<% else %><h1>Completed sales</h1>
+<%= form_with url: merchant_sales_path, method: :get, class: "merchant-filters" do |form| %><%= form.hidden_field :view, value: "completed" %><%= form.search_field :q, value: params[:q], placeholder: "Search sales", aria: { label: "Search sales" } %><%= form.collection_select :location_id, @locations, :id, :name, { include_blank: "All locations", selected: params[:location_id] } %><%= form.select :sort, [["Newest first", "newest"], ["Oldest first", "oldest"]], selected: params[:sort] %><%= form.submit "Apply" %><% end %>
+<% end %>
+<% if params[:view] == "completed" %><div class="merchant-table-wrap merchant-panel"><table><thead><tr><th>Sale</th><th>Date</th><th>Product</th><th>Location</th><th>Quantity</th><th>Price</th><th>Total</th><th>Action</th></tr></thead><tbody><% @sales.each do |sale| %><tr><td>#<%= sale.id %></td><td><%= sale.transaction_date.to_fs(:short) %></td><td><%= sale.product.name %></td><td><%= sale.location.name %></td><td><%= sale.quantity %></td><td><%= currency(sale.unit_price, current_merchant_account.currency) %></td><td><%= currency(sale.total_amount, current_merchant_account.currency) %></td><td><%= link_to "View", sale_path(sale) %></td></tr><% end %></tbody></table><% if @sales.empty? %><p>No sales recorded.</p><% end %></div><%= merchant_table_pages(@sales) %><% end %>

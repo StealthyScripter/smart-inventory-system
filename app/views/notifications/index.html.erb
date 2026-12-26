@@ -1,3 +1,6 @@
+<% if merchant_workspace_navigation? %>
+<%= render "merchant/conversations/notifications" %>
+<% else %>
 <% content_for :page_title, "Notifications" %>
 
 <div class="table-container">
@@ -26,3 +29,5 @@
     <div class="empty-state"><span class="empty-icon">🔔</span><span>No notifications.</span></div>
   <% end %>
 </div>
+
+<% end %>

@@ -4,7 +4,13 @@ module Merchant
     before_action :set_product, only: [:edit, :update, :add_conversion]
 
     def index
-      @products = merchant_products.includes(:category, :supplier, :stock_levels).order(:name)
+      scope = merchant_products.includes(:category, :supplier, :stock_levels, :marketplace_listing)
+      scope = scope.search(params[:q]) if params[:q].present?
+      scope = scope.where(category_id: params[:category_id]) if params[:category_id].present?
+      scope = scope.where(marketplace_status: params[:status]) if Product::MARKETPLACE_STATUSES.include?(params[:status])
+      sort = { "name_desc" => { name: :desc }, "price_asc" => { selling_price: :asc }, "price_desc" => { selling_price: :desc } }.fetch(params[:sort], { name: :asc })
+      @categories = Category.where(id: merchant_products.select(:category_id)).order(:name)
+      @products = scope.order(sort).order(:id).offset(([params[:page].to_i, 1].max - 1) * 25).limit(25)
     end
 
     def new

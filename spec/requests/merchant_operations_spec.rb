@@ -36,9 +36,9 @@ RSpec.describe "Merchant operations", type: :request do
     get merchant_root_path
 
     expect(response).to have_http_status(:success)
-    expect(response.body).to include("Sales")
-    expect(response.body).to include("Booking Queue")
-    expect(response.body).to include("Upcoming Jobs")
+    expect(response.body).to include("Today's transactions")
+    expect(response.body).to include("Pending orders")
+    expect(response.body).to include("Recent activity")
   end
 
   it "bulk archives only merchant-owned products" do

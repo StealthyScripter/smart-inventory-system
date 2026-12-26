@@ -36,7 +36,7 @@ RSpec.describe "Merchant portal", type: :request do
       get merchant_root_path
 
       expect(response).to have_http_status(:success)
-      expect(response.body).to include("Merchant Dashboard")
+      expect(response.body).to include("Dashboard")
       expect(response.body).to include(merchant_supplier.name)
     end
 
@@ -73,8 +73,8 @@ RSpec.describe "Merchant portal", type: :request do
       get merchant_root_path
 
       expect(response).to have_http_status(:success)
-      expect(response.body).to include("Merchant Dashboard")
-      expect(response.body).to include(merchant_supplier.name)
+      expect(response.body).to include("Dashboard")
+      expect(response.body).to include("Account Merchant")
     end
   end
 
@@ -219,7 +219,7 @@ RSpec.describe "Merchant portal", type: :request do
 
       expect(response).to have_http_status(:success)
       expect(response.body).to include(merchant_product.name)
-      expect(response.body).to include("Location breakdown")
+      expect(response.body).to include("Location")
       expect(response.body).to include("List on marketplace")
       expect(response.body).to include("Keep private/local")
       expect(response.body).not_to include(other_product.name)
@@ -301,11 +301,11 @@ RSpec.describe "Merchant portal", type: :request do
       expect(response.body).to include("theme-individual-merchant")
       expect(response.body).to include("Solo Shop")
       expect(response.body).to include("merchant-profile-hub")
-      expect(response.body).to include("Edit profile")
+      expect(response.body).to include("Edit company profile")
       expect(response.body).not_to include("Individual Merchant Account")
       expect(response.body).not_to include(">Team<")
-      expect(response.body).not_to include("Access control")
-      expect(response.body).not_to include(">Locations<")
+      expect(response.body).not_to include("Settings")
+      expect(response.body).to include(">Locations<")
     end
 
     it "shows enterprise tools to enterprise admins with existing permissions" do
@@ -330,7 +330,7 @@ RSpec.describe "Merchant portal", type: :request do
       expect(response.body).to include("merchant-profile-hub")
       expect(response.body).to include(">Team<")
       expect(response.body).to include(">Locations<")
-      expect(response.body).to include("Access control")
+      expect(response.body).to include("Settings")
       expect(response.body).not_to include("Enterprise Merchant Account")
     end
   end

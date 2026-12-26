@@ -24,7 +24,7 @@ RSpec.describe "Basic shop workflow", type: :request do
     expect(flash[:alert]).to be_present
     expect(product.stock_levels.sole.current_quantity).to eq(3)
     expect(product.stock_movements.sale.sole.signed_quantity).to eq(-2)
-    get "/merchant/sales"
+    get "/merchant/sales", params: { view: "completed" }
     expect(response.body).to include("Bolt", "KES", "8.50")
     expect(product.destroy).to be_falsey
   end

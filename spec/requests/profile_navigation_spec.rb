@@ -101,20 +101,19 @@ RSpec.describe "Profile navigation", type: :request do
     expect(profile.css(".profile-subtitle")).to be_empty
 
     primary_actions = profile.css(".customer-profile__primary-action")
-    expect(primary_actions.map { |action| action.at_css("span").text.strip }).to eq(["Orders", "Bookings"])
+    expect(primary_actions.map { |action| action.at_css("span").text.strip }).to be_empty
 
     list_labels = profile.css(".customer-profile__row-label").map { |label| label.text.strip }
     expect(list_labels).to eq(
-      ["Edit profile", "Catalog", "Products", "Inventory", "Inbox", "Notifications", "Analytics", "Settings", "Help", "Contact us", "Sign out"]
+      ["Edit company profile", "Locations", "Help", "Contact us", "Sign out"]
     )
     expect(profile.text).not_to include("Team")
-    expect(profile.text).not_to include("Locations")
+    expect(profile.text).to include("Locations")
     expect(profile.text).not_to include("Access control")
     expect(profile.css(".tabs, .tab-strip, .profile-tabs")).to be_empty
 
-    bottom_nav = doc.at_css(".account-bottom-nav")
-    expect(bottom_nav.text).to include("Dashboard", "Catalog", "Products", "Inventory", "Profile")
-    expect(bottom_nav.text).not_to include("Search")
+    expect(doc.at_css(".account-bottom-nav")).to be_nil
+    expect(doc.css(".merchant-primary-nav a").map { |link| link.css("span").last.text }).to eq(%w[Dashboard MyStore Transactions Contacts Messages Profile])
   end
 
   it "renders the merchant catalog hub without duplicate search or breadcrumb clutter" do
@@ -127,9 +126,9 @@ RSpec.describe "Profile navigation", type: :request do
     expect(response).to have_http_status(:success)
     expect(response.body).to include("Products")
     expect(response.body).to include("Services")
-    expect(response.body).to include("placeholder=\"Search marketplace\"")
+    expect(doc.css(".merchant-primary-nav")).to be_present
     expect(response.body).not_to include("Marketplace / Catalog")
-    expect(response.body.scan('placeholder="Search marketplace"').size).to eq(1)
+    expect(response.body.scan('placeholder="Search marketplace"').size).to eq(0)
   end
 
   it "exposes enterprise-only controls on the merchant profile" do
@@ -150,7 +149,7 @@ RSpec.describe "Profile navigation", type: :request do
 
     list_labels = profile.css(".customer-profile__row-label").map { |label| label.text.strip }
     expect(list_labels).to eq(
-      ["Edit company profile", "Catalog", "Products", "Inventory", "Team", "Locations", "Access control", "Inbox", "Notifications", "Analytics", "Settings", "Help", "Contact us", "Sign out"]
+      ["Edit company profile", "Team", "Locations", "Settings", "Help", "Contact us", "Sign out"]
     )
     expect(profile.css(".tabs, .tab-strip, .profile-tabs")).to be_empty
   end
@@ -192,8 +191,8 @@ RSpec.describe "Profile navigation", type: :request do
 
     expect(response).to have_http_status(:success)
     expect(doc.at_css("body")["class"]).to include("theme-individual-merchant")
-    expect(doc.at_css(".merchant-dashboard .merchant-page-header")).to be_present
-    expect(doc.css(".merchant-metric-card").size).to eq(6)
+    expect(doc.at_css(".merchant-workspace-main h1")).to be_present
+    expect(doc.css(".merchant-kpis section").size).to eq(3)
     expect(response.body).not_to include("Team")
     expect(response.body).not_to include("Settings")
 
@@ -206,7 +205,8 @@ RSpec.describe "Profile navigation", type: :request do
 
     expect(response).to have_http_status(:success)
     expect(doc.at_css("body")["class"]).to include("theme-enterprise-merchant")
-    expect(doc.at_css(".merchant-dashboard .merchant-page-header")).to be_present
+    expect(doc.at_css(".merchant-workspace-main h1")).to be_present
+    get merchant_profile_path
     expect(response.body).to include("Team")
     expect(response.body).to include("Settings")
   end
@@ -236,7 +236,7 @@ RSpec.describe "Profile navigation", type: :request do
     login_as(merchant)
 
     get merchant_profile_path
-    expect(response.body).to include("account-bottom-nav__label")
-    expect(response.body).to include("nav-icon")
+    expect(doc.css(".merchant-primary-nav a").map { |link| link.css("span").last.text }).to eq(%w[Dashboard MyStore Transactions Contacts Messages Profile])
+    expect(doc.at_css(".account-bottom-nav")).to be_nil
   end
 end

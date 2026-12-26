@@ -7,10 +7,14 @@ module Merchant
     def index
       @transfer_sites = transfer_sites.order(:name, :id).to_a if can_manage_merchant?(:adjust_stock)
       @packs = UnitConversion.where(product: merchant_products).includes(:product).current if @transfer_sites.present?
-      @stock_levels = merchant_stock_levels.preload(:active_reservations)
-      @inventory_products = merchant_products
-                            .includes(:marketplace_listing, stock_levels: :location)
-                            .order(:name)
+      products = merchant_products
+      published_ids = Product.publicly_listed.select(:id)
+      products = products.where(id: published_ids) if params[:visibility] == "published"
+      products = products.where.not(id: published_ids) if params[:visibility] == "local"
+      products = products.search(params[:q]) if params[:q].present?
+      @inventory_products = products.includes(:marketplace_listing, stock_levels: :location).order(:name, :id)
+      @display_products = @inventory_products.offset(([params[:page].to_i, 1].max - 1) * 25).limit(25)
+      @stock_levels = merchant_stock_levels.where(product: @display_products).preload(:active_reservations)
     end
 
     def movements

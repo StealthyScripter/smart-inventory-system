@@ -251,3 +251,15 @@ Appointments use UTC: future scheduling, rescheduling and cancellation remain av
 Marketplace availability and checkout count only explicitly owned, allocatable stock after holds. Unresolved historical stock remains visible internally but is not advertised as available; ask an authorized operator to resolve ownership without altering quantities. Checkout still creates a pending request and stock is deducted at confirmation.
 
 After the session-security correction everyone must sign in once. Password changes invalidate previous signed sessions; permitted contact edits do not. Inventory password recovery remains operator-assisted; no new reset screen has been added.
+
+## Simplified Inventory Owner and Manager workspace
+
+The merchant sidebar now contains Dashboard, MyStore, Transactions, Contacts, Messages and Profile. Tabs open the existing records directly. Customers continue to shop through their existing interface; employees keep their assigned operational permissions.
+
+- MyStore → POS: click a category's product, choose a location/quantity and complete the existing single-product manual sale. MyStore → Products contains Add Product, search/category/price sorting, Edit and Duplicate. Import/export and bulk status/scope changes are expandable. Completed sales have View/print only.
+- MyStore → Inventory: All products is the default. Published and Local only use actual marketplace visibility. The green dot means publicly visible. Expand Manage for movement history, count corrections/reasons, holds, transfers and publication; Receive or issue stock and physical counts retain their original forms.
+- Transactions → Completed sales shows existing manual sales. Store orders means the existing purchase/procurement workflow; Customer orders retains confirmation/packing/shipping/cancellation. Expenses is unavailable in this MVP. Pending checkout still does not deduct stock; merchant confirmation does.
+- Contacts shows authorized existing supplier records and customers from this business's orders. It does not create a vendor address book or permit editing another customer's account. Messages reuses Inbox and Notifications.
+- Profile opens company details directly; Team/Locations/Settings remain permission-controlled. Help and Contact us remain unavailable. Sign out ends the existing session. Multiple businesses use the existing selector.
+
+Dashboard counts public product listings/total products, distinct pending customer orders and pending line values, and today's existing manual-sale transactions/value (UTC). Sales movement rows and order lines are not counted a second time; unknown historical amounts show unavailable. See [the merchant UI completion register](merchant_ui_register.md) for exact scope and prototype differences.

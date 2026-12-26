@@ -1,0 +1,9 @@
+<aside class="merchant-sidebar">
+  <%= link_to "▣ Smart Inventory", merchant_root_path, class: "merchant-brand" %>
+  <div class="merchant-business"><strong><%= current_merchant_account&.name || controller.send(:merchant_compatible_suppliers).first&.name %></strong><small>Business workspace</small></div>
+  <nav aria-label="Merchant workspace" class="merchant-primary-nav">
+    <% [["Dashboard", merchant_root_path], ["MyStore", merchant_sales_path], ["Transactions", merchant_sales_path(view: "completed")], ["Contacts", merchant_contacts_path], ["Messages", merchant_conversations_path], ["Profile", merchant_workspace_profile_path]].each do |label, path| %>
+      <%= link_to path, class: ("is-current" if merchant_workspace_group == label), aria: { current: ("page" if merchant_workspace_group == label) } do %><span aria-hidden="true" class="merchant-menu-icon"><%= { "Dashboard" => "▦", "MyStore" => "▣", "Transactions" => "≡", "Contacts" => "♧", "Messages" => "✉", "Profile" => "⚙" }.fetch(label) %></span><span><%= label %></span><% end %>
+    <% end %>
+  </nav>
+</aside>

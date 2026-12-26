@@ -1,0 +1,28 @@
+          <% if can_manage_merchant?(:adjust_stock) %>
+            <% if current_merchant_account && stock_level.account_id == current_merchant_account.id && @transfer_sites.include?(stock_level.location) %>
+              <%= render "reservations", level: stock_level %>
+            <% end %>
+            <%= form_with model: stock_level, url: merchant_inventory_item_path(stock_level), method: :patch, local: true, class: "inline-form" do |form| %>
+              <%= form.hidden_field :token, value: SecureRandom.uuid %>
+              <%= form.hidden_field :expected_quantity, value: stock_level.current_quantity %>
+              <%= form.number_field :current_quantity, min: stock_level.reserved_quantity, required: true, class: "form-input", aria: { label: "New count" }, style: "max-width: 7rem;" %>
+              <%= form.text_field :reason, required: true, placeholder: "Reason for adjustment", aria: { label: "Reason for adjustment" }, class: "form-input" %>
+              <%= form.submit "Save", class: "btn btn-secondary" %>
+            <% end %>
+            <% if stock_level.available_quantity.positive? && @transfer_sites.many? && @transfer_sites.include?(stock_level.location) %>
+              <details class="card-body">
+                <summary>Transfer stock</summary>
+                <%= form_with url: merchant_inventory_transfer_path(stock_level), scope: nil, namespace: "transfer_#{stock_level.id}" do |form| %>
+                  <%= form.hidden_field :token, value: SecureRandom.uuid %>
+                  <%= form.label :destination_id, "Destination", class: "form-label" %>
+                  <%= form.collection_select :destination_id, @transfer_sites - [stock_level.location], :id, :name,
+                                             { prompt: "Choose a location" }, required: true, class: "form-select" %>
+                  <%= form.label :quantity, "Units to transfer", class: "form-label" %>
+                  <%= form.number_field :quantity, min: 1, max: stock_level.available_quantity, required: true, class: "form-input" %>
+                  <%= form.label :reason, "Reason", class: "form-label" %>
+                  <%= form.text_field :reason, class: "form-input" %>
+                  <%= form.submit "Transfer now", class: "btn btn-primary" %>
+                <% end %>
+              </details>
+            <% end %>
+          <% end %>

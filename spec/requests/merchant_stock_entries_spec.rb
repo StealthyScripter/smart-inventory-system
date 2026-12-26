@@ -219,7 +219,9 @@ RSpec.describe "Merchant receipts and issues", type: :request do
     expect(response.body).to include("No low stock items.")
     post holds, params: { quantity: 1, token: SecureRandom.uuid }
     get merchant_root_path
-    expect(response.body).to include("9 available", "100 on hand", "Reorder 10")
+    row = Nokogiri::HTML(response.body).css("tbody tr").find { |entry| entry.text.include?(product.name) }
+    expect(row.css("td").map(&:text)).to eq([product.name, "9", "10"])
+    expect(level.reload.current_quantity).to eq(100)
     patch "#{holds}/#{level.stock_reservations.order(:id).last.id}/release"
     get merchant_root_path
     expect(response.body).to include("No low stock items.")
