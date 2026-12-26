@@ -8,6 +8,10 @@ class PurchaseOrdersController < Merchant::PurchaseOrdersController
     head :forbidden unless can_manage_suppliers? && can_adjust_inventory?
   end
 
+  def orders
+    PurchaseOrder.where(supplier: @suppliers)
+  end
+
   def load_purchase_context
     @suppliers = manageable_suppliers
     @products = Product.where(supplier: @suppliers).order(:name)

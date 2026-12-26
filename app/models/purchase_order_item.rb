@@ -6,7 +6,7 @@ class PurchaseOrderItem < ApplicationRecord
   before_validation { self.total_cost = quantity.to_i * unit_cost if quantity && unit_cost }
   validates :unit_cost, presence: true, on: :create
   validate do
-    if product && purchase_order && product.supplier_id != purchase_order.supplier_id
+    if product && purchase_order && !purchase_order.supplies_product?(product)
       errors.add(:product, "must belong to the selected supplier")
     end
     if product && purchase_order && product.merchant_account&.id != purchase_order.account_id
@@ -16,6 +16,19 @@ class PurchaseOrderItem < ApplicationRecord
       errors.add(:base, "Ordered line items cannot be changed")
     end
   end
+  has_many :purchase_receipt_lines, dependent: :restrict_with_error
+  def received_quantity
+    if purchase_order.status == "received" && !purchase_order.purchase_receipts.exists?
+      quantity
+    else
+      purchase_receipt_lines.sum(:quantity)
+    end
+  end
+
+  def outstanding_quantity
+    quantity - received_quantity
+  end
+
   before_update { throw :abort unless purchase_order.status == "pending" }
   before_destroy { throw :abort }
 

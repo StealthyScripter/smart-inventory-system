@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_210000) do
   create_table "account_memberships", force: :cascade do |t|
     t.integer "account_id", null: false
     t.integer "user_id", null: false
@@ -898,6 +898,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_200000) do
     t.index ["received_location_id"], name: "index_purchase_orders_on_received_location_id"
     t.index ["supplier_id"], name: "index_purchase_orders_on_supplier_id"
     t.index ["user_id"], name: "index_purchase_orders_on_user_id"
+    t.integer "receiving_location_id"
+    t.index ["receiving_location_id"], name: "index_purchase_orders_on_receiving_location_id"
   end
 
   create_table "rent_entries", force: :cascade do |t|
@@ -1712,6 +1714,45 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_200000) do
   add_foreign_key "business_expenses", "accounts"
   add_foreign_key "business_expenses", "suppliers"
   add_foreign_key "business_expenses", "users"
+  create_table "purchase_receipt_lines", force: :cascade do |t|
+    t.integer "purchase_receipt_id", null: false
+    t.integer "purchase_order_item_id", null: false
+    t.integer "quantity", null: false
+    t.decimal "unit_cost", precision: 14, scale: 2
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["purchase_order_item_id"], name: "index_purchase_receipt_lines_on_purchase_order_item_id"
+    t.index ["purchase_receipt_id", "purchase_order_item_id"], name: "purchase_receipt_line_unique", unique: true
+    t.index ["purchase_receipt_id"], name: "index_purchase_receipt_lines_on_purchase_receipt_id"
+    t.check_constraint "quantity > 0", name: "purchase_receipt_quantity_positive"
+  end
+
+  create_table "purchase_receipts", force: :cascade do |t|
+    t.integer "purchase_order_id", null: false
+    t.integer "account_id"
+    t.integer "location_id", null: false
+    t.integer "user_id", null: false
+    t.string "reference", null: false
+    t.string "submission_token", null: false
+    t.string "request_fingerprint", null: false
+    t.datetime "received_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_purchase_receipts_on_account_id"
+    t.index ["location_id"], name: "index_purchase_receipts_on_location_id"
+    t.index ["purchase_order_id", "submission_token"], name: "purchase_receipt_retry", unique: true
+    t.index ["purchase_order_id"], name: "index_purchase_receipts_on_purchase_order_id"
+    t.index ["reference"], name: "index_purchase_receipts_on_reference", unique: true
+    t.index ["user_id"], name: "index_purchase_receipts_on_user_id"
+  end
+
+  add_foreign_key "purchase_orders", "locations", column: "receiving_location_id"
+  add_foreign_key "purchase_receipt_lines", "purchase_order_items"
+  add_foreign_key "purchase_receipt_lines", "purchase_receipts"
+  add_foreign_key "purchase_receipts", "accounts"
+  add_foreign_key "purchase_receipts", "locations"
+  add_foreign_key "purchase_receipts", "purchase_orders"
+  add_foreign_key "purchase_receipts", "users"
 end
 
 require Rails.root.join("lib/clinic_history_protection").to_s

@@ -1,7 +1,9 @@
 <h1>New purchase order</h1><p>Select products from the selected supplier. Unit costs are saved as purchase-price snapshots.</p>
 <% @order.errors.full_messages.each do |message| %><p role="alert"><%= message %></p><% end %>
 <%= form_with model: @order, url: @purchase_path do |f| %>
+<%= f.hidden_field :receipt_token %>
 <div class="form-group"><%= f.label :supplier_id %><%= f.collection_select :supplier_id, @suppliers, :id, :name, { prompt: "Select supplier" }, required: true, class: "form-input" %></div>
+<div class="form-group"><%= f.label :receiving_location_id, "Receiving location" %><%= f.collection_select :receiving_location_id, @locations, :id, :name, { prompt: "Select receiving location" }, required: true %></div>
 <div class="form-group"><%= f.label :expected_delivery_date %><%= f.date_field :expected_delivery_date, class: "form-input" %></div>
 <%= f.fields_for :purchase_order_items do |line| %>
 <fieldset class="ui-card"><legend>Product line</legend>

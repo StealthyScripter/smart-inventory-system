@@ -1,7 +1,9 @@
 class PurchaseOrder < ApplicationRecord
-  STATUSES = %w[pending ordered received cancelled].freeze
+  STATUSES = %w[pending ordered partially_received received cancelled].freeze
 
   belongs_to :account, optional: true
+  belongs_to :receiving_location, class_name: "Location", optional: true
+  has_many :purchase_receipts, dependent: :restrict_with_error
   belongs_to :received_location, class_name: "Location", optional: true
   belongs_to :supplier
   belongs_to :user
@@ -41,6 +43,16 @@ class PurchaseOrder < ApplicationRecord
   validates :status, inclusion: { in: STATUSES }
   validates :total_amount, numericality: { greater_than_or_equal_to: 0, less_than: 100_000_000 }
 
+  def supplies_product?(product)
+    product.supplier_id == supplier_id || SupplierProduct.exists?(account_id: account_id, supplier_id: supplier_id, product_id: product.id)
+  end
+
+  validate do
+    if receiving_location && receiving_location.account_id != account_id
+      errors.add(:receiving_location, "must belong to the purchase organization")
+    end
+  end
+
   private
 
   def prepare_new_order
@@ -55,7 +67,7 @@ class PurchaseOrder < ApplicationRecord
 
   def valid_transition
     return unless persisted? && will_save_change_to_status?
-    transitions = { "pending" => %w[ordered cancelled], "ordered" => %w[received cancelled], "received" => [], "cancelled" => [] }
+    transitions = { "pending" => %w[ordered cancelled], "ordered" => %w[partially_received received cancelled], "partially_received" => %w[received cancelled], "received" => [], "cancelled" => [] }
     errors.add(:status, "cannot change from #{status_in_database}") unless transitions.fetch(status_in_database).include?(status)
   end
 end

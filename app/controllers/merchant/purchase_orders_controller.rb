@@ -14,21 +14,33 @@ module Merchant
     end
 
     def new
-      @order = PurchaseOrder.new
+      @order = PurchaseOrder.new(receipt_token: SecureRandom.uuid)
       3.times { @order.purchase_order_items.build }
     end
 
     def create
-      data = params.require(:purchase_order).permit(:supplier_id, :expected_delivery_date,
+      data = params.require(:purchase_order).permit(:supplier_id, :expected_delivery_date, :receiving_location_id, :receipt_token,
         purchase_order_items_attributes: [:product_id, :quantity, :unit_cost])
       supplier = @suppliers.find(data.delete(:supplier_id))
-      @order = PurchaseOrder.new(data.merge(supplier: supplier, user: current_user))
+      @locations.find(data[:receiving_location_id]) if data[:receiving_location_id].present?
+      @order = PurchaseOrder.new(data.merge(supplier: supplier, user: current_user, account: current_merchant_account || supplier.merchant_account))
       if @order.purchase_order_items.empty?
         @order.errors.add(:base, "Add at least one product")
         return render :new, status: :unprocessable_content
       end
       saved = false
       PurchaseOrder.transaction do
+        @order.account&.lock!
+        if data[:receipt_token].present?
+          return head :bad_request unless data[:receipt_token].match?(/\A[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\z/)
+          previous = orders.find_by(receipt_token: data[:receipt_token])
+          if previous
+            original = previous.purchase_order_items.order(:product_id).map { |line| [line.product_id, line.quantity, line.unit_cost] }
+            submitted = @order.purchase_order_items.sort_by(&:product_id).map { |line| [line.product_id, line.quantity, line.unit_cost] }
+            return head :conflict unless previous.supplier_id == supplier.id && previous.receiving_location_id == @order.receiving_location_id && previous.expected_delivery_date == @order.expected_delivery_date && original == submitted
+            return redirect_to "#{@purchase_path}/#{previous.id}", status: :see_other
+          end
+        end
         saved = @order.save
         AuditLog.record!(actor: current_user, auditable: @order, action: "purchase_created") if saved
       end
@@ -43,7 +55,7 @@ module Merchant
       @order = orders.find(params[:id])
       @order.with_lock do
         if params[:operation] == "receive"
-          PurchaseOrderReceiving.call(@order, location: @locations.find(params[:location_id]), actor: current_user)
+          PurchaseOrderReceiving.call(@order, location: @locations.find(params[:location_id]), actor: current_user, quantities: params[:quantities]&.permit!&.to_h, token: params[:receipt_token])
         elsif params[:operation].in?(%w[order cancel])
           @order.update!(status: params[:operation] == "order" ? "ordered" : "cancelled")
           AuditLog.record!(actor: current_user, auditable: @order, action: "purchase_#{@order.status}")
@@ -63,14 +75,14 @@ module Merchant
     end
 
     def load_purchase_context
-      @suppliers = merchant_suppliers
+      @suppliers = Supplier.where(owner_account: current_merchant_account, contact_archived_at: nil).or(Supplier.where(id: merchant_suppliers.select(:id), contact_archived_at: nil)).order(:name)
       @products = merchant_products.order(:name)
       @locations = Location.where(account: current_merchant_account).order(:name)
       @purchase_path = "/merchant/purchase_orders"
     end
 
     def orders
-      PurchaseOrder.where(supplier: @suppliers)
+      PurchaseOrder.where(account: current_merchant_account)
     end
   end
 end
