@@ -1,0 +1,9 @@
+<div class="merchant-page-heading"><h1>Expenses</h1><%= link_to "Record expense", new_merchant_expense_path, class: "btn btn-primary" %></div>
+<%= form_with url: merchant_expenses_path, method: :get, class: "merchant-filters" do |f| %>
+<%= f.search_field :q, value: params[:q], placeholder: "Search expenses", aria: { label: "Search expenses" } %>
+<%= f.select :category, @categories, { include_blank: "All categories", selected: params[:category] } %>
+<%= f.date_field :from, value: params[:from], aria: { label: "From" } %><%= f.date_field :to, value: params[:to], aria: { label: "To" } %><%= f.submit "Apply" %><% end %>
+<p>Selected period total: <strong><%= currency(@total, current_merchant_account.currency) %></strong></p>
+<div class="merchant-table-wrap merchant-panel"><table><thead><tr><th>Reference</th><th>Date</th><th>Description</th><th>Category</th><th>Amount</th><th>Action</th></tr></thead><tbody>
+<% @expenses.each do |expense| %><tr><td><%= expense.reference %></td><td><%= expense.expense_date %></td><td><%= expense.description %></td><td><%= expense.category %></td><td><%= currency(expense.amount, expense.currency) %></td><td><%= link_to "View", merchant_expense_path(expense) %></td></tr><% end %>
+</tbody></table><% if @expenses.empty? %><p>No expenses recorded.</p><% end %></div><%= merchant_table_pages(@expenses) %>

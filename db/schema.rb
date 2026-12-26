@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_190000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_200000) do
   create_table "account_memberships", force: :cascade do |t|
     t.integer "account_id", null: false
     t.integer "user_id", null: false
@@ -1670,6 +1670,48 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_190000) do
   add_foreign_key "store_sales", "locations"
   add_foreign_key "store_sales", "merchant_customers"
   add_foreign_key "store_sales", "users"
+  create_table "business_expense_revisions", force: :cascade do |t|
+    t.integer "business_expense_id", null: false
+    t.integer "user_id", null: false
+    t.integer "version", null: false
+    t.text "snapshot", null: false
+    t.text "reason", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["business_expense_id", "version"], name: "expense_revision_version", unique: true
+    t.index ["business_expense_id"], name: "index_business_expense_revisions_on_business_expense_id"
+    t.index ["user_id"], name: "index_business_expense_revisions_on_user_id"
+  end
+
+  create_table "business_expenses", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.integer "user_id", null: false
+    t.integer "supplier_id"
+    t.string "reference", null: false
+    t.string "submission_token", null: false
+    t.date "expense_date", null: false
+    t.string "description", null: false
+    t.string "category", null: false
+    t.decimal "amount", precision: 14, scale: 2, null: false
+    t.string "currency", null: false
+    t.string "payee"
+    t.text "notes"
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "submission_token"], name: "index_business_expenses_on_account_id_and_submission_token", unique: true
+    t.index ["account_id"], name: "index_business_expenses_on_account_id"
+    t.index ["reference"], name: "index_business_expenses_on_reference", unique: true
+    t.index ["supplier_id"], name: "index_business_expenses_on_supplier_id"
+    t.index ["user_id"], name: "index_business_expenses_on_user_id"
+    t.check_constraint "amount > 0 AND amount < 100000000", name: "business_expense_amount_valid"
+  end
+
+  add_foreign_key "business_expense_revisions", "business_expenses"
+  add_foreign_key "business_expense_revisions", "users"
+  add_foreign_key "business_expenses", "accounts"
+  add_foreign_key "business_expenses", "suppliers"
+  add_foreign_key "business_expenses", "users"
 end
 
 require Rails.root.join("lib/clinic_history_protection").to_s

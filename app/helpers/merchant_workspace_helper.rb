@@ -8,7 +8,7 @@ module MerchantWorkspaceHelper
     return "Profile" if path.start_with?("/merchant/profile", "/merchant/members", "/merchant/account_settings", "/merchant/shops", "/locations")
     return "Contacts" if path.start_with?("/merchant/contacts")
     return "Messages" if path.start_with?("/merchant/conversations", "/conversations", "/notifications")
-    return "Transactions" if path.start_with?("/merchant/orders", "/merchant/purchase_orders") || (path.start_with?("/merchant/sales/") || (path == "/merchant/sales" && params[:view] == "completed"))
+    return "Transactions" if path.start_with?("/merchant/orders", "/merchant/purchase_orders", "/merchant/expenses") || (path.start_with?("/merchant/sales/") || (path == "/merchant/sales" && params[:view] == "completed"))
     return "MyStore" if path.start_with?("/merchant/products", "/merchant/inventory", "/merchant/stock_counts", "/merchant/sales")
     "Dashboard"
   end
@@ -18,7 +18,7 @@ module MerchantWorkspaceHelper
     when "MyStore"
       [["POS", merchant_sales_path], ["Products", merchant_products_path], ["Inventory", merchant_inventory_path]]
     when "Transactions"
-      [["Completed sales", merchant_sales_path(view: "completed")], ["Store orders", merchant_purchase_orders_path], ["Customer orders", merchant_orders_path], ["Expenses", nil]]
+      [["Completed sales", merchant_sales_path(view: "completed")], ["Store orders", merchant_purchase_orders_path], ["Customer orders", merchant_orders_path], ["Expenses", merchant_expenses_path]]
     when "Contacts"
       [["Suppliers", merchant_contacts_path(kind: "suppliers")], ["Customers", merchant_contacts_path(kind: "customers")]]
     when "Messages"

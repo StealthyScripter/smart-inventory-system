@@ -1,0 +1,13 @@
+<% @expense.errors.full_messages.each do |message| %><p role="alert"><%= message %></p><% end %>
+<%= form_with model: @expense, url: @expense.persisted? ? merchant_expense_path(@expense) : merchant_expenses_path, class: "merchant-panel" do |f| %>
+<%= f.hidden_field :submission_token unless @expense.persisted? %><%= f.hidden_field :lock_version %>
+<div class="form-group"><%= f.label :expense_date %><%= f.date_field :expense_date, required: true %></div>
+<div class="form-group"><%= f.label :description %><%= f.text_field :description, required: true, maxlength: 250 %></div>
+<div class="form-group"><%= f.label :category %><%= f.text_field :category, required: true, maxlength: 250 %></div>
+<div class="form-group"><%= f.label :amount, "Amount (#{current_merchant_account.currency})" %><%= f.number_field :amount, required: true, min: "0.01", step: "0.01" %></div>
+<div class="form-group"><%= f.label :supplier_id, "Supplier (optional)" %><%= f.collection_select :supplier_id, @suppliers, :id, :name, include_blank: "No supplier" %></div>
+<div class="form-group"><%= f.label :payee %><%= f.text_field :payee %></div>
+<div class="form-group"><%= f.label :notes %><%= f.text_area :notes %></div>
+<% if @expense.persisted? %><div class="form-group"><%= f.label :change_reason %><%= f.text_area :change_reason, required: true %></div><% end %>
+<%= f.submit @expense.persisted? ? "Save correction" : "Record expense", class: "btn btn-primary" %>
+<% end %>
