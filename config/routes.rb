@@ -134,7 +134,9 @@ Rails.application.routes.draw do
   resources :purchase_orders, only: [:index, :show, :new, :create, :update]
 
   namespace :merchant do
-    get "contacts", to: "contacts#index"
+    resources :contacts, except: [:destroy] do
+      patch :archive, on: :member
+    end
     resources :purchase_orders, only: [:index, :show, :new, :create, :update]
     resources :sales, only: [:index, :create]
     root "dashboard#index"

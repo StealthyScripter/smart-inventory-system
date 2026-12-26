@@ -28,7 +28,7 @@ class AccountBackfill
   end
 
   def backfill_merchant_accounts
-    Supplier.includes(:supplier_users).find_each do |supplier|
+    Supplier.where(owner_account_id: nil).includes(:supplier_users).find_each do |supplier|
       supplier_users = supplier.supplier_users.includes(:user).to_a
       creator = supplier_users.first&.user
       account = supplier.merchant_account || create_merchant_account_for(supplier, creator, supplier_users)

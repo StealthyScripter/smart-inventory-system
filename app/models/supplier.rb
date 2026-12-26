@@ -5,6 +5,16 @@ class Supplier < ApplicationRecord
 
   SHOP_STATUSES = %w[draft public paused].freeze
 
+  belongs_to :owner_account, class_name: "Account", optional: true
+  has_many :supplier_products, dependent: :restrict_with_error
+  has_many :supplied_products, through: :supplier_products, source: :product
+  attr_readonly :owner_account_id
+  alias_attribute :phone, :contact_phone
+  alias_attribute :email, :contact_email
+  validates :contact_person, length: { maximum: 200 }
+  validates :notes, :supplied_categories, length: { maximum: 5000 }
+  validates :contact_email, format: { with: URI::MailTo::EMAIL_REGEXP }, allow_blank: true, if: :owner_account_id?
+
   has_many :products, dependent: :nullify
   has_many :purchase_orders, dependent: :restrict_with_error
   has_many :supplier_users, dependent: :destroy
@@ -33,7 +43,7 @@ class Supplier < ApplicationRecord
 
   scope :open_for_public_sales, -> {
     inactive = MerchantProfile.joins(:account).where.not(accounts: { status: "active" }).where.not(supplier_id: nil).select(:supplier_id)
-    active_records.where.not(shop_status: "paused").where.not(id: inactive)
+    active_records.where(owner_account_id: nil).where.not(shop_status: "paused").where.not(id: inactive)
   }
 
   scope :search, lambda { |query|

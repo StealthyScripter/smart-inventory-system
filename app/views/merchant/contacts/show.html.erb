@@ -1,0 +1,5 @@
+<div class="merchant-page-title"><h1><%= @contact.name %></h1><%= link_to "Edit", edit_merchant_contact_path(@contact, kind: @kind), class: "btn btn-primary" %></div>
+<section class="merchant-panel"><% [:phone, :email, :address, :notes].each do |field| %><p><strong><%= field.to_s.humanize %>:</strong> <%= @contact.public_send(field).presence || "—" %></p><% end %>
+<% if @kind == "suppliers" %><p>Contact person: <%= @contact.contact_person %></p><p><%= @contact.supplied_categories %></p><p>Products: <%= @contact.supplied_products.map(&:name).join(", ") %></p><% end %>
+<% @orders.each do |order| %><p>Order <%= order.order_number %> · <%= currency(order.total_amount, order.currency) %></p><% end %>
+<p><%= button_to "Archive", archive_merchant_contact_path(@contact, kind: @kind), method: :patch, class: "btn btn-secondary" %></p></section>

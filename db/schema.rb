@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_180000) do
   create_table "account_memberships", force: :cascade do |t|
     t.integer "account_id", null: false
     t.integer "user_id", null: false
@@ -1158,6 +1158,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
     t.index ["discarded_at"], name: "index_suppliers_on_discarded_at"
     t.index ["shop_slug"], name: "index_suppliers_on_shop_slug", unique: true
     t.index ["shop_status"], name: "index_suppliers_on_shop_status"
+    t.integer "owner_account_id"
+    t.string "contact_person"
+    t.text "supplied_categories"
+    t.text "notes"
+    t.datetime "contact_archived_at"
+    t.integer "lock_version", default: 0, null: false
+    t.index ["owner_account_id"], name: "index_suppliers_on_owner_account_id"
   end
 
   create_table "taggings", force: :cascade do |t|
@@ -1595,6 +1602,41 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
   add_foreign_key "treatment_plans", "users", column: "physician_id"
   add_foreign_key "unit_conversions", "products"
   add_foreign_key "users", "locations"
+  create_table "merchant_customers", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.integer "platform_user_id"
+    t.string "name", null: false
+    t.string "phone"
+    t.string "email"
+    t.text "address"
+    t.text "notes"
+    t.datetime "archived_at"
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "email"], name: "index_merchant_customers_on_account_id_and_email", unique: true
+    t.index ["account_id"], name: "index_merchant_customers_on_account_id"
+    t.index ["platform_user_id"], name: "index_merchant_customers_on_platform_user_id"
+  end
+
+  create_table "supplier_products", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.integer "supplier_id", null: false
+    t.integer "product_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_supplier_products_on_account_id"
+    t.index ["product_id"], name: "index_supplier_products_on_product_id"
+    t.index ["supplier_id", "product_id"], name: "index_supplier_products_on_supplier_id_and_product_id", unique: true
+    t.index ["supplier_id"], name: "index_supplier_products_on_supplier_id"
+  end
+
+  add_foreign_key "merchant_customers", "accounts"
+  add_foreign_key "merchant_customers", "users", column: "platform_user_id"
+  add_foreign_key "supplier_products", "accounts"
+  add_foreign_key "supplier_products", "products"
+  add_foreign_key "supplier_products", "suppliers"
+  add_foreign_key "suppliers", "accounts", column: "owner_account_id"
 end
 
 require Rails.root.join("lib/clinic_history_protection").to_s

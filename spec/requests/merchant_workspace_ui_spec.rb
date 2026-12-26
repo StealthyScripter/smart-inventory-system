@@ -78,6 +78,7 @@ RSpec.describe "Simplified merchant workspace", type: :request do
     other = create_authenticated_user(role: "customer")
     order = Order.create!(user: buyer, total_amount: 10)
     order.order_items.create!(account: account, supplier: supplier, product: product, quantity: 1, unit_price: 10, total_amount: 10)
+    MerchantCustomer.create!(account: account, name: buyer.full_name, email: buyer.email, platform_user: buyer)
     get merchant_contacts_path, params: { kind: "customers" }
     expect(doc.css('tbody').text).to include(buyer.email)
     expect(doc.css('tbody').text).not_to include(other.email)
