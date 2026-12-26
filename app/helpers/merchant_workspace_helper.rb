@@ -8,7 +8,7 @@ module MerchantWorkspaceHelper
     return "Profile" if path.start_with?("/merchant/profile", "/merchant/members", "/merchant/account_settings", "/merchant/shops", "/locations")
     return "Contacts" if path.start_with?("/merchant/contacts")
     return "Messages" if path.start_with?("/merchant/conversations", "/conversations", "/notifications")
-    return "Transactions" if path.start_with?("/merchant/orders", "/merchant/purchase_orders") || (path == "/merchant/sales" && params[:view] == "completed")
+    return "Transactions" if path.start_with?("/merchant/orders", "/merchant/purchase_orders") || (path.start_with?("/merchant/sales/") || (path == "/merchant/sales" && params[:view] == "completed"))
     return "MyStore" if path.start_with?("/merchant/products", "/merchant/inventory", "/merchant/stock_counts", "/merchant/sales")
     "Dashboard"
   end

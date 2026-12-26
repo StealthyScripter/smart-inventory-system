@@ -92,7 +92,7 @@ class StockPosting
     end
   end
 
-  def sell!(location:, quantity:, token:, customer:)
+  def sell!(location:, quantity:, token:, customer:, sale: nil)
     validate_token!(token)
     units = count(quantity)
     raise Invalid, "Enter at least one unit." if units.zero?
@@ -109,7 +109,7 @@ class StockPosting
       raise Invalid, "Set a selling price on the product." unless price
       raise Invalid, "Sale exceeds the amount limit." if price * units >= 100_000_000
 
-      product.sales_transactions.create!(location: location, user: actor, quantity: units, unit_price: price,
+      product.sales_transactions.create!(location: location, user: actor, quantity: units, unit_price: price, store_sale: sale, product_name: product.name, product_sku: product.sku,
         total_amount: price * units, transaction_date: Time.current, customer_name: customer.to_s.strip.presence)
       post!(level, level.current_quantity - units, movement_type: "sale", operation_key: key, notes: "Counter sale")
     end

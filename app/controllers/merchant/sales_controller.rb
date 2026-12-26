@@ -5,13 +5,38 @@ module Merchant
     def index
       @products = products.includes(:category).order(:name)
       @locations = locations.order(:name)
-      scope = SalesTransaction.where(product: products, location: locations).includes(:product, :location)
-      scope = scope.where(product: products.search(params[:q])) if params[:q].present?
-      scope = scope.where(location_id: params[:location_id]) if params[:location_id].present?
-      @sales = scope.order(transaction_date: (params[:sort] == "oldest" ? :asc : :desc), id: :desc).offset(([params[:page].to_i, 1].max - 1) * 25).limit(25)
+      @customers = MerchantCustomer.where(account: current_merchant_account, archived_at: nil).order(:name)
+      legacy = SalesTransaction.where(store_sale_id: nil, product: products, location: locations).includes(:product, :location)
+      receipts = StoreSale.where(account: current_merchant_account).includes(:location, sales_transactions: :product)
+      if params[:q].present?
+        matches = products.search(params[:q])
+        legacy = legacy.where(product: matches)
+        receipts = receipts.where(id: SalesTransaction.where(product: matches).select(:store_sale_id))
+      end
+      if params[:location_id].present?
+        legacy = legacy.where(location_id: params[:location_id])
+        receipts = receipts.where(location_id: params[:location_id])
+      end
+      count = [params[:page].to_i, 1].max * 25
+      direction = params[:sort] == "oldest" ? :asc : :desc
+      rows = legacy.order(transaction_date: direction, id: direction).limit(count).to_a + receipts.order(transaction_date: direction, id: direction).limit(count).to_a
+      rows.sort_by! { |row| [row.transaction_date.to_f, row.class.name, row.id] }
+      rows.reverse! if direction == :desc
+      @sales = rows.slice(count - 25, 25) || []
+    end
+
+    def show
+      @sale = StoreSale.where(account: current_merchant_account).includes(sales_transactions: :product).find(params[:id])
     end
 
     def create
+      if params[:items].present?
+        customer = MerchantCustomer.where(account: current_merchant_account, archived_at: nil).find(params[:merchant_customer_id]) if params[:merchant_customer_id].present?
+        sale = StoreSalePosting.call(account: current_merchant_account, actor: current_user, location: locations.find(params[:location_id]),
+          token: params[:token], items: params.require(:items).map { |line| line.permit(:product_id, :quantity).to_h.symbolize_keys },
+          customer: customer, customer_name: params[:customer_name])
+        return redirect_to merchant_sale_path(sale), notice: "Sale recorded.", status: :see_other
+      end
       product = products.find(params[:product_id])
       StockPosting.new(product: product, actor: current_user).sell!(
         location: locations.find(params[:location_id]), quantity: params[:quantity],

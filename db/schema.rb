@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_190000) do
   create_table "account_memberships", force: :cascade do |t|
     t.integer "account_id", null: false
     t.integer "user_id", null: false
@@ -981,6 +981,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_180000) do
     t.index ["location_id"], name: "index_sales_transactions_on_location_id"
     t.index ["product_id"], name: "index_sales_transactions_on_product_id"
     t.index ["user_id"], name: "index_sales_transactions_on_user_id"
+    t.integer "store_sale_id"
+    t.string "product_name"
+    t.string "product_sku"
+    t.index ["store_sale_id", "product_id"], name: "index_sales_transactions_on_store_sale_id_and_product_id", unique: true
+    t.index ["store_sale_id"], name: "index_sales_transactions_on_store_sale_id"
   end
 
   create_table "service_booking_items", force: :cascade do |t|
@@ -1637,6 +1642,34 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_180000) do
   add_foreign_key "supplier_products", "products"
   add_foreign_key "supplier_products", "suppliers"
   add_foreign_key "suppliers", "accounts", column: "owner_account_id"
+  create_table "store_sales", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.integer "user_id", null: false
+    t.integer "location_id", null: false
+    t.integer "merchant_customer_id"
+    t.string "customer_name"
+    t.string "reference", null: false
+    t.string "submission_token", null: false
+    t.string "request_fingerprint", null: false
+    t.string "currency", null: false
+    t.decimal "total_amount", precision: 14, scale: 2, null: false
+    t.datetime "transaction_date", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "submission_token"], name: "index_store_sales_on_account_id_and_submission_token", unique: true
+    t.index ["account_id"], name: "index_store_sales_on_account_id"
+    t.index ["location_id"], name: "index_store_sales_on_location_id"
+    t.index ["merchant_customer_id"], name: "index_store_sales_on_merchant_customer_id"
+    t.index ["reference"], name: "index_store_sales_on_reference", unique: true
+    t.index ["user_id"], name: "index_store_sales_on_user_id"
+    t.check_constraint "total_amount >= 0 AND total_amount < 100000000", name: "store_sale_total_valid"
+  end
+
+  add_foreign_key "sales_transactions", "store_sales"
+  add_foreign_key "store_sales", "accounts"
+  add_foreign_key "store_sales", "locations"
+  add_foreign_key "store_sales", "merchant_customers"
+  add_foreign_key "store_sales", "users"
 end
 
 require Rails.root.join("lib/clinic_history_protection").to_s
@@ -1644,3 +1677,7 @@ ClinicHistoryProtection.install(ActiveRecord::Base.connection)
 
 require Rails.root.join("lib/property_history_protection").to_s
 PropertyHistoryProtection.install(ActiveRecord::Base.connection)
+
+require Rails.root.join("lib/merchant_history_protection").to_s
+
+MerchantHistoryProtection.install(ActiveRecord::Base.connection)

@@ -138,7 +138,7 @@ Rails.application.routes.draw do
       patch :archive, on: :member
     end
     resources :purchase_orders, only: [:index, :show, :new, :create, :update]
-    resources :sales, only: [:index, :create]
+    resources :sales, only: [:index, :create, :show]
     root "dashboard#index"
     get "accounts", to: "accounts#index"
     patch "accounts", to: "accounts#update"
