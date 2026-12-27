@@ -218,3 +218,9 @@ Use the [version 3 prototype](https://smart-patient-patient-portal.lightactor64.
 4. Confirm forms have labels, errors and valid nesting. Scroll the mobile flowsheet in both directions; labels/timestamps remain sticky. Navigate all chart tabs and all six own-record tabs. Retain complete CSV, reference provenance and correction history. Restart the same fictional Patient database/process, sign in again and retrieve the same records and statuses.
 
 Record browser observations separately from request tests in [the Patient workspace register](patient_workspace_register.md#final-approved-interface--27-december-2026). Deployment preparation stays unchanged.
+
+### Compact clinical spreadsheet acceptance
+
+On a fictional chart with fourteen dates and several observations at each date, confirm the first page shows twelve distinct timestamp columns and Older columns shows the remaining two. Repeat using verified, explicitly released observations in the own-patient portal. Inspect source history and confirm timestamps/values were not rewritten.
+
+Record one value with other rows blank; verify a read-only saved column and no zero substitutions. Reject an entirely empty column, cancel an unsaved entry and retry the exact token without duplicating history. Open the ⋯ unit/source dialog, cancel it, then apply a supported alternate unit and a documented confirmed sample interval. Confirm the high/low arrow uses the individual result’s validated interval. Check numerical-label trends, sticky labels/header, horizontal grid scrolling and keyboard dialog focus at 1440×900, 768×1024 and 390×844. Time-zone rendering must retain the same stored UTC instant. No Intake & Output category or imaging repository is implemented.

@@ -20,9 +20,9 @@ module PatientPortal
             @trend_records = @observations.where(measurement_type: @selected_type).reorder(:observed_at, :id)
             @trend_series = PatientTrend.series(@trend_records.calculable)
           end
-          @column_times = @observations.distinct.reorder(observed_at: :desc).offset((helpers.page_number - 1) * 12).limit(12).pluck(:observed_at)
+          @column_times = @observations.except(:includes).distinct.reorder(observed_at: :desc).offset((helpers.page_number - 1) * 12).limit(12).pluck(:observed_at)
           @grid_records = @observations.where(observed_at: @column_times).to_a.group_by { |r| [r.measurement_type, r.observed_at] }
-          @measurement_types = @observations.distinct.reorder(:measurement_type).pluck(:measurement_type)
+          @measurement_types = @observations.except(:includes).distinct.reorder(:measurement_type).pluck(:measurement_type)
         elsif @section == "medications"
           @medications = care_patient.medication_records.select(&:released_to_patient?)
         elsif @section == "visits"

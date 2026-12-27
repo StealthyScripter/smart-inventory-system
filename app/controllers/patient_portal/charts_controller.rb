@@ -65,7 +65,7 @@ module PatientPortal
         recorded_types = @chart_observations.reorder(nil).distinct.pluck(:measurement_type)
         @measurement_types = @section == "results" ? (@allowed_types & recorded_types) : (@allowed_types & (PatientMeasurements::VITAL_TYPES + recorded_types))
       end
-      @column_times = @chart_observations.distinct.reorder(observed_at: :desc).offset((helpers.page_number - 1) * 12).limit(12).pluck(:observed_at)
+      @column_times = @chart_observations.except(:includes).distinct.reorder(observed_at: :desc).offset((helpers.page_number - 1) * 12).limit(12).pluck(:observed_at)
       @grid_records = @chart_observations.where(observed_at: @column_times).to_a.group_by { |r| [r.measurement_type, r.observed_at] }
       if params[:measurement_type].present? && @allowed_types.include?(params[:measurement_type])
         @selected_type = params[:measurement_type]
