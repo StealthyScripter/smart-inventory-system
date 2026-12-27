@@ -17,3 +17,11 @@
   .app-shell--account .topbar--account .topbar-brand { width: 100%; }
   .app-shell--account .topbar--account .top-search { flex-basis: 100%; width: 100%; order: 3; }
 }
+/* Retained back-office pages must not keep a desktop-width rail on phones. */
+@media (max-width: 820px) {
+  .app-shell--admin { flex-direction: column; }
+  .app-shell--admin .sidebar--admin { flex-basis: auto; }
+  .app-shell--admin .sidebar-nav { display: flex; flex-wrap: wrap; gap: 4px; }
+  .app-shell--admin .sidebar-link { padding: 8px 10px; font-size: 13px; white-space: nowrap; }
+  .app-shell--admin .topbar { flex-wrap: wrap; }
+}
