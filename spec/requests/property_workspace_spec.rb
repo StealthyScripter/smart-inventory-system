@@ -118,4 +118,22 @@ RSpec.describe "Contextual Property Manager workspace", type: :request do
       expect(response.body).not_to include("Fictional Resident")
     end
   end
+
+  it "treats an invited co-manager as an organization-wide peer and never grants unrelated property access" do
+    peer = create_authenticated_user(role: "guest")
+    second = Property.create!(account: account, name: "Second shared workspace property")
+    post property_invitations_path, params: { email: peer.email, first_name: "Fictional", last_name: "Peer" }
+    expect(response).to have_http_status(:created)
+    invited = PropertyMembership.find_by!(account: account, user: peer)
+    post "/property/activate", params: { kind: "manager", token: invited.generate_token_for(:activation), current_password: "password123" }
+    expect(invited.reload).to be_active
+    post "/property/sign_in", params: { email: peer.email, password: "password123" }
+    get property_projects_path
+    expect(response.body).to include(property.name, second.name)
+    get property_project_path(other_property)
+    expect(response).to have_http_status(:not_found)
+    invited.update!(active: false)
+    get property_projects_path
+    expect(response).to have_http_status(:forbidden)
+  end
 end

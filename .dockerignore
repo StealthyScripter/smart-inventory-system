@@ -49,3 +49,10 @@
 # Ignore Docker-related files
 /.dockerignore
 /Dockerfile*
+
+# Installed dependencies are rebuilt for the target image, never copied from a workstation.
+/vendor/bundle/
+# Per-instance operator environments and secret directories must not enter image contexts.
+**/.env*
+**/*.env
+**/secrets/

@@ -1,0 +1,120 @@
+# One project per organization AND application. No global container/network/volume names.
+name: ${ORGANIZATION_KEY:?Set ORGANIZATION_KEY}-${APP_PRODUCT:?Set APP_PRODUCT}
+x-runtime: &runtime
+  image: ${APP_IMAGE:?Set an immutable APP_IMAGE tag or digest}
+  build:
+    context: ../..
+    dockerfile: Dockerfile
+    args:
+      RUBY_VERSION: ${PILOT_RUBY_VERSION:?Set the security-reviewed Ruby patch version}
+  restart: unless-stopped
+  init: true
+  read_only: true
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  tmpfs:
+    - /tmp:rw,nosuid,nodev,size=384m,mode=1777
+    - /rails/tmp:rw,nosuid,nodev,size=384m,uid=1000,gid=1000,mode=0700
+  environment: &environment
+    RAILS_ENV: production
+    PILOT_DEPLOYMENT: "1"
+    APP_PRODUCT: ${APP_PRODUCT:?}
+    APP_INSTANCE: ${ORGANIZATION_KEY:?}-${APP_PRODUCT:?}
+    APP_HOST: ${APP_HOST:?Set the exact external hostname}
+    APP_DATABASE_USER: ${APP_DATABASE_USER:?Set a stack-specific database role}
+    PGHOST: db
+    PGPORT: "5432"
+    PILOT_DB_PASSWORD_FILE: /run/secrets/app_db_password
+    SECRET_KEY_BASE_FILE: /run/secrets/secret_key_base
+    RAILS_MASTER_KEY_FILE: /run/secrets/rails_master_key
+    SMTP_PASSWORD_FILE: /run/secrets/smtp_password
+    SMTP_ADDRESS: ${SMTP_ADDRESS:?Set the existing SMTP server}
+    SMTP_PORT: ${SMTP_PORT:-587}
+    SMTP_DOMAIN: ${SMTP_DOMAIN:?Set SMTP_DOMAIN}
+    SMTP_TLS_MODE: ${SMTP_TLS_MODE:-starttls}
+    SMTP_USERNAME: ${SMTP_USERNAME:-}
+    MAIL_FROM: ${MAIL_FROM:?Set an authorized sender}
+    ACTIVE_STORAGE_SERVICE: local
+    ACTIVE_STORAGE_ROOT: /rails/storage
+    RAILS_MAX_THREADS: "3"
+    JOB_CONCURRENCY: "1"
+    RAILS_LOG_LEVEL: ${RAILS_LOG_LEVEL:-info}
+    PIDFILE: /tmp/puma.pid
+    BOOTSNAP_CACHE_DIR: /tmp/bootsnap
+    INVENTORY_APP_URL: ${INVENTORY_APP_URL:-}
+    PROPERTY_APP_URL: ${PROPERTY_APP_URL:-}
+    PATIENT_APP_URL: ${PATIENT_APP_URL:-}
+  secrets: [app_db_password, secret_key_base, rails_master_key, smtp_password]
+  volumes: [attachments:/rails/storage]
+  networks: [database, egress]
+  depends_on:
+    db:
+      condition: service_healthy
+  logging:
+    driver: local
+    options:
+      max-size: "10m"
+      max-file: "3"
+services:
+  web:
+    <<: *runtime
+    command: ["./bin/rails", "server", "-b", "0.0.0.0", "-p", "3000"]
+    ports: ["127.0.0.1:${APP_PORT:?Choose an unused internal host port}:3000"]
+    mem_limit: ${WEB_MEMORY_LIMIT:-768m}
+    pids_limit: 128
+    healthcheck:
+      test: [CMD-SHELL, 'curl --fail --silent --header "Host: $$APP_HOST" http://127.0.0.1:3000/up >/dev/null']
+      interval: 30s
+      timeout: 5s
+      start_period: 45s
+      retries: 3
+  worker:
+    <<: *runtime
+    command: ["./bin/jobs"]
+    mem_limit: ${WORKER_MEMORY_LIMIT:-1g}
+    pids_limit: 256
+  db:
+    image: ${POSTGRES_IMAGE:-postgres:17-bookworm}
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_admin_password
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+      APP_DATABASE_USER: ${APP_DATABASE_USER:?}
+    secrets: [db_admin_password, app_db_password]
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - ./postgres/10-create-app-databases.sh:/docker-entrypoint-initdb.d/10-create-app-databases.sh:ro
+    networks: [database]
+    mem_limit: ${DB_MEMORY_LIMIT:-768m}
+    pids_limit: 128
+    command: [postgres, -c, max_connections=60, -c, password_encryption=scram-sha-256]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -h 127.0.0.1 -U postgres -d postgres']
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+networks:
+  database:
+    internal: true
+  egress: {}
+volumes:
+  postgres: {}
+  attachments: {}
+secrets:
+  db_admin_password:
+    file: ${DB_ADMIN_PASSWORD_FILE:?Set external secret path}
+  app_db_password:
+    file: ${APP_DB_PASSWORD_FILE:?Set external secret path}
+  secret_key_base:
+    file: ${SECRET_KEY_BASE_FILE:?Set external secret path}
+  rails_master_key:
+    file: ${RAILS_MASTER_KEY_FILE:?Set external secret path; empty file if unused}
+  smtp_password:
+    file: ${SMTP_PASSWORD_FILE:?Set external secret path; empty file only for no-auth SMTP}

@@ -6,6 +6,11 @@ if [ -z "${LD_PRELOAD+x}" ]; then
     export LD_PRELOAD
 fi
 
+# Pilot stacks load file-mounted secrets and never prepare/seed databases at web startup.
+if [ "${PILOT_DEPLOYMENT:-}" = "1" ]; then
+  exec /rails/bin/pilot-entrypoint "$@"
+fi
+
 # If running the rails server then create or migrate existing database
 if [ "${@: -2:1}" == "./bin/rails" ] && [ "${@: -1:1}" == "server" ]; then
   ./bin/rails db:prepare

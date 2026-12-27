@@ -1,0 +1,67 @@
+# Matched backup, recovery and rollback — operator procedure for review
+
+No VPS operations are authorized yet. Commands below apply only to the explicitly selected organization/application project after approval. They are not a scheduled backup service, do not install an agent, and must not be run against unrelated projects. Use the helper/configuration from [the deployment runbook](README.md).
+
+## What must be recoverable
+
+| Component | Required copy / recovery material |
+|---|---|
+| PostgreSQL | Logical custom-format dump of **primary, cache, queue and cable**, from matching quiesced state. Include schema, data, sequences, constraints, functions and clinical/property/merchant history triggers. The init script recreates the application role; never use runtime superuser credentials. |
+| Attachments | The complete project-specific Active Storage disk volume, matching the primary database metadata; preserve filenames/keys, bytes and permissions. Never expose this archive or volume publicly. |
+| Application | Approved Git revision, immutable app image/digest, PostgreSQL major/digest and retained prior image. |
+| Configuration | Per-instance non-secret environment file, reviewed proxy vhost/certificate renewal references, project/volume names and operator runbook. |
+| Secrets | Separately protected, encrypted recovery copies of Rails secret/master key where used, database credentials and SMTP credentials, with recovery access independent of the VPS. Plain file-backed Compose secrets are not encrypted backups. |
+| Operations | Existing IONOS backup-plan identifier, encryption/recovery access, retention, last successful recovery exercise, owner and agreed RPO/RTO. An agent success notification is not proof of PostgreSQL + blob consistency. |
+
+**Do not copy live PostgreSQL data-directory files with ordinary tar as the logical backup.** A provider's whole-server snapshot may be useful for disaster recovery, but it is not automatically an application-consistent database/attachment restore point. The application bundle below supplements the existing service; no new paid service is proposed.
+
+## Quiesced application bundle
+
+Schedule the brief outage for **one selected project**. Use an existing approved backup directory with restrictive permissions, enough space and encrypted IONOS coverage. Example operator commands:
+
+```bash
+umask 077
+BACKUP_DIR=/var/backups/smart-suite/SELECTED-PROJECT/APPROVED-TIMESTAMP
+mkdir -p "$BACKUP_DIR"
+compose stop web worker
+compose ps
+# Confirm both web and worker are stopped and no maintenance/upload writer remains.
+for database in primary cache queue cable; do
+  compose exec -T db pg_dump -U postgres -d "$database" --format=custom --no-owner --no-privileges > "$BACKUP_DIR/$database.dump"
+done
+compose run --rm --no-deps --entrypoint tar web -C /rails/storage -czf - . > "$BACKUP_DIR/attachments.tar.gz"
+compose config > "$BACKUP_DIR/compose-resolved.yml"
+compose images > "$BACKUP_DIR/images.txt"
+cp "$ENV_FILE" "$BACKUP_DIR/instance.env"
+(cd "$BACKUP_DIR" && sha256sum *.dump attachments.tar.gz instance.env compose-resolved.yml images.txt > SHA256SUMS)
+compose up -d web worker
+```
+
+Check **every** command's exit status and archive size; stop on errors and investigate before declaring success. The dump loop is not a transactional shell wrapper. Do not continue to tar/start or publish an incomplete bundle after a failure. No passwords belong in process arguments or pg_dump command lines; execution as the trusted operator inside the database container uses its local administration connection. Record actual stop/resume times, image digest, configured database role and backup completion. Only publish a completion marker after checksum/archive checks pass. Do not list or store secret contents in the manifest.
+
+Configure the **existing** IONOS plan to include completed bundles and separately encrypted configuration/secret recovery material. Confirm its exact product, encryption, retention, coverage, destination and restore behavior; no access was supplied during preparation. Proposed initial decision points: daily consistent bundles and before releases; 7 daily/4 weekly/3 monthly generations if existing quota permits; target daily-data RPO and an agreed measured RTO. These are proposals, not verified service guarantees. More frequent recovery points require an approved backup schedule/capacity policy; no PITR/WAL infrastructure is introduced here.
+
+## Restore rehearsal into an isolated project
+
+1. Obtain an authorized completed bundle through the existing IONOS recovery/export mechanism. Verify checksums and inspect archive paths. Keep it private. Do not restore over a live project or reuse its volumes. Record the actual source recovery point.
+2. Create a **new project name, unused loopback port and fresh volumes**. Use the recorded PostgreSQL major and app image. Configure the matching app secret/master key for recoverable encrypted data; use a fresh authorized database password/SMTP configuration where required. Do not point it at a production hostname or deliver real queued emails. Restrict network access and route SMTP to an approved test sink during rehearsal.
+3. Start only the new database container so its empty-volume init creates the application role and four empty databases. Confirm all four are empty before restore. Do not run application migrations, the auxiliary initializer, schema-load tasks or seeds on top of the backup.
+4. For each database, run the matching restore. Substitute the actual configured application role; `APP_DATABASE_USER` is non-secret. **No --clean, --create, drop or DISABLE_DATABASE_ENVIRONMENT_CHECK is required.**
+
+   ```bash
+   for database in primary cache queue cable; do
+     compose exec -T db pg_restore -U postgres --dbname "$database" --role ACTUAL_APP_DATABASE_ROLE --no-owner --no-privileges --exit-on-error --single-transaction < "$BACKUP_DIR/$database.dump"
+   done
+   compose run --rm --no-deps -T --entrypoint tar web -C /rails/storage -xzf - < "$BACKUP_DIR/attachments.tar.gz"
+   ```
+
+   Stop on the first error. Preserve the failed isolated target for investigation; never infer a successful restore from partial output. Avoid extracting an untrusted archive; verify it has only relative Active Storage paths and no traversal entries. Verify restored ownership/readability by the image UID 1000.
+5. Verify exact row counts and representative stored values, all blob/file checksums, foreign keys, sequences, history trigger definitions and guard behavior. Authenticate afresh and test public Inventory browsing and image retrieval, Property manager/tenant own records and private lease PDF, Patient staff/own-record access and corrected observation history. Verify cross-patient/tenant/organization denial. A matching row count alone is insufficient.
+6. Start the isolated web service and exercise writes using fictional records, then restart it and retrieve them again. Test the worker against the controlled mail sink, inspect pending/retry state and ensure no duplicate stock/receipt effects. Do not start a restored worker against live SMTP without reviewing pending jobs; recovery may replay external email even though database state is consistent.
+7. Record adapter/server/client versions, backup and restore duration, counts/checksums, functional/auth checks, RPO/RTO achieved and failures. Download/restore through IONOS must be separately witnessed on the authorized infrastructure. A local rehearsal does not certify the provider's recovery service or the proposed Docker/PostgreSQL 17 runtime.
+
+## Rollback
+
+- For unchanged/backward-compatible schemas, restore the recorded previous app image in that project and recreate only web/worker. Keep database and attachment volumes. Do not restore stale data for a code-only rollback.
+- If the previous code cannot read the migrated schema, leave the affected project offline. Restore the matched backup to a **new** isolated project, verify it, obtain the explicit recovery-point/data-loss decision, then change only its proxy upstream. Never automatically reverse migrations or merge old/new financial/clinical histories.
+- Preserve the failed/newer database and attachments until the recovery decision and retention policy authorize disposal. Never run `docker compose down -v` or global prune as a rollback shortcut.

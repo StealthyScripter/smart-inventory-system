@@ -1,0 +1,28 @@
+# Alternative ONLY if the existing VPS uses Apache. Merge new vhosts after review.
+# Substitute placeholders, preserve existing TLS/ACME setup and verify required proxy/SSL modules.
+<VirtualHost *:80>
+    ServerName __APP_HOST__
+    Redirect permanent / https://__APP_HOST__/
+</VirtualHost>
+<VirtualHost *:443>
+    ServerName __APP_HOST__
+    SSLEngine on
+    SSLCertificateFile __EXISTING_CERTIFICATE_CHAIN__
+    SSLCertificateKeyFile __EXISTING_PRIVATE_KEY_PATH__
+    ErrorLog ${APACHE_LOG_DIR}/__INSTANCE__-error.log
+    CustomLog ${APACHE_LOG_DIR}/__INSTANCE__-access.log "%h %t \"%m %U %H\" %>s %b %D"
+    LimitRequestBody 115343360
+    ProxyRequests Off
+    ProxyPreserveHost On
+    RequestHeader unset X-Forwarded-Host
+    RequestHeader set X-Forwarded-Proto "https"
+    <LocationMatch "^/(signup|merchants/sign_up|inventory/sign_up|property/sign_up|patient/sign_up)(\.[a-zA-Z0-9_-]+)?/?$">
+        Require all denied
+    </LocationMatch>
+    <LocationMatch "^/rails/active_storage/direct_uploads(\.[a-zA-Z0-9_-]+)?/?$">
+        Require all denied
+    </LocationMatch>
+    ProxyPass / http://127.0.0.1:__APP_PORT__/ timeout=60
+    ProxyPassReverse / http://127.0.0.1:__APP_PORT__/
+    # No Alias to uploads or attachment volumes. Disable any inherited cache for this vhost.
+</VirtualHost>

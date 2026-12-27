@@ -1,43 +1,52 @@
-# Production Readiness Checklist
+# Pilot production readiness checklist
 
-## Code Quality
+Status: **not approved for production**. Feature development is frozen. See the [deployment assessment](pilot_deployment_preparation.md), [Docker runbook](../deploy/pilot/README.md) and [matched backup/restore procedure](../deploy/pilot/backup_restore.md). Checkboxes below are actual VPS acceptance gates, not assertions inferred from local tests.
 
-- RSpec passes.
-- RuboCop passes.
-- Zeitwerk check passes.
-- Brakeman has no active warnings.
-- CI runs tests, lint, autoload, and security scans.
+## Before any VPS operation
 
-## Database
+- [ ] Connection details and explicit authorization supplied; intended Docker context verified.
+- [ ] Existing websites, listeners, proxy/certificates, Docker projects/volumes, backups and free capacity inventoried without changes.
+- [ ] Review approved immutable revision/image and rollback point; clean build excludes unrelated schema working diff.
+- [ ] One unique organization/application project, secret directory, loopback port, database/attachment volumes and hostname per stack.
+- [ ] First-organization/additional-organization scope accepted; no automatic provisioning or cross-instance marketplace assumed.
 
-- Migrations are up.
-- `rails accounts:backfill` has been run after legacy imports or seed refreshes.
-- Backups are configured.
-- Restore has been tested.
-- PostgreSQL migration is planned before marketplace scale.
+## Image, database and storage
 
-## Environment
+- [ ] Legacy Ruby 3.4.4 replaced in the pilot image by reviewed patched 3.4.13 (or later reviewed 3.4 patch); full image regressions pass.
+- [ ] Approved app image builds and precompiles assets; image/dependency security results accepted.
+- [ ] PostgreSQL **17** image/digest approved; fresh container init, app role restrictions and cross-project denial tested.
+- [ ] All four effective adapters PostgreSQL; complete primary migration chain verified on intended runtime.
+- [ ] Empty-only auxiliary bootstrap tested; no db:prepare/db:setup/db:seed or destructive production schema-load shortcut.
+- [ ] No demo credentials/UAT data imported; authorized initial organization/identities created securely.
+- [ ] Read-only app/worker roots, writable private project attachment volume, secret mount readability and restart persistence tested.
+- [ ] DB/worker ports unpublished; web only loopback; actual external firewall/Docker binding probe passes.
+- [ ] Existing valid/imported records preserved; ambiguous ownership not inferred or silently remapped.
 
-- `SECRET_KEY_BASE` is set.
-- `RAILS_MASTER_KEY` is set when credentials are used.
-- `MANUAL_PAYMENT_WEBHOOK_SECRET` is set if payment webhooks are enabled.
-- No secrets are committed.
+## Proxy, authentication and confidentiality
 
-## Operations
+- [ ] New vhost diff approved, syntax-tested and gracefully added without replacing existing services/sites.
+- [ ] Existing HTTPS/certificates/renewal work; Rails receives trusted fixed Host/scheme; unexpected hosts rejected.
+- [ ] Exact application hostname, unique Rails key and host-only Secure/HttpOnly/SameSite cookie verified across subdomains/organizations.
+- [ ] Organization creation aliases closed after controlled bootstrap for dedicated instances; invitations/recovery/customer shopping remain supported.
+- [ ] Public Inventory access works; private merchant, Property and Patient records/files remain scoped and non-cacheable.
+- [ ] Co-manager invitation scope understood: all properties in the active organization; no granular assignment implied.
+- [ ] Tenant/patient isolation, revocation and clinical release/version restrictions verified; no privileges inferred across applications.
+- [ ] Unsupported anonymous direct-upload metadata endpoint returns 404 in pilot mode; existing multipart uploads and public Inventory images still work.
+- [ ] Production error responses reveal no stack traces; query/cookie/referrer access logging avoided; restricted error-log retention reviewed.
+- [ ] Real clinical data explicitly authorized only after applicable security/privacy/retention requirements are satisfied.
 
-- SSL is configured.
-- Mailer settings are configured.
-- Solid Queue worker is running.
-- Active Storage is persistent and backed up.
-- Monitoring and error reporting are active.
-- Demo seeds are not run against production unless intentional.
+## Workers, mail and recovery
 
-## Marketplace Safety
+- [ ] Exactly one intended worker topology; no embedded Puma worker duplication; actual queue work succeeds after restart.
+- [ ] Existing SMTP TLS/peer verification, authorized sender and real delivery tested, including recovery and queued mail.
+- [ ] Inventory's operator-assisted recovery procedure accepted; no self-service route falsely represented as implemented.
+- [ ] IONOS backup product/plan/encryption/retention/operator coverage verified without purchasing/replacing services.
+- [ ] Completed matched primary/cache/queue/cable dumps + attachments + release/config metadata covered by backup.
+- [ ] Secret/master-key recovery separately protected and available after VPS loss.
+- [ ] Restore through provider export/recovery to a new isolated project completed; exact rows/files/history guards, sign-in and writes checked.
+- [ ] RPO/RTO measured and accepted; replay of pending email/jobs controlled; data-loss decision required for stale-point recovery.
+- [ ] Code rollback and schema-incompatible recovery rehearsed without volume deletion or unrelated service interruption.
 
-- Public catalog exposes only visible marketplace listings.
-- Merchant data is account-scoped with supplier compatibility.
-- Customer data is customer-account/user scoped.
-- Individual merchant accounts have only one active membership.
-- Enterprise member roles and permissions are tested.
-- Admin governance is admin-only.
-- Local/private inventory is protected from public views.
+## Local preparation evidence
+
+The assessment's verification gate records local SQLite/PostgreSQL tests, production-mode fictional recovery/worker checks, Compose resolution and security scans separately. These do **not** check off actual VPS, Docker-image, PostgreSQL-17-container, HTTPS, SMTP or IONOS restore gates above. No production deployment has occurred.

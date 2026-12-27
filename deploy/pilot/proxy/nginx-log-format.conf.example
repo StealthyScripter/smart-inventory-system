@@ -1,0 +1,5 @@
+# Define ONCE in the existing http{} context, before the new suite vhosts.
+# The URI path is retained; query strings, referrers and cookies are deliberately omitted.
+log_format smart_suite_private escape=json
+    '$remote_addr $time_iso8601 "$request_method $uri $server_protocol" '
+    '$status $body_bytes_sent $request_time';

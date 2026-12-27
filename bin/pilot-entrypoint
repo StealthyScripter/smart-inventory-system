@@ -1,0 +1,29 @@
+#!/usr/bin/env ruby
+# Container-only configuration adapter. No provisioning, migrations or seed execution.
+require "uri"
+
+def mounted_secret(name, required: false)
+  path = ENV["#{name}_FILE"]
+  value = path && File.read(path).chomp
+  abort "Missing required mounted secret: #{name}" if required && value.to_s.empty?
+  ENV[name] = value unless value.to_s.empty?
+rescue SystemCallError
+  abort "Cannot read mounted secret: #{name}"
+end
+
+mounted_secret("SECRET_KEY_BASE", required: true)
+mounted_secret("PILOT_DB_PASSWORD", required: true)
+mounted_secret("RAILS_MASTER_KEY")
+mounted_secret("SMTP_PASSWORD")
+escape = ->(value) { URI.encode_www_form_component(value).gsub("+", "%20") }
+user = escape.call(ENV.fetch("APP_DATABASE_USER"))
+password = escape.call(ENV.fetch("PILOT_DB_PASSWORD"))
+host = ENV.fetch("PGHOST", "db")
+port = Integer(ENV.fetch("PGPORT", "5432"))
+abort "Invalid PostgreSQL hostname" unless host.match?(/\A[a-zA-Z0-9.-]+\z/)
+{ "DATABASE_URL" => "primary", "CACHE_DATABASE_URL" => "cache", "QUEUE_DATABASE_URL" => "queue", "CABLE_DATABASE_URL" => "cable" }.each do |name, database|
+  ENV[name] = "postgresql://#{user}:#{password}@#{host}:#{port}/#{database}"
+end
+ENV.delete("PILOT_DB_PASSWORD")
+abort "Supply a container command" if ARGV.empty?
+exec(*ARGV)

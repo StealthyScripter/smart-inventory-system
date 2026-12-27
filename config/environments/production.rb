@@ -40,6 +40,7 @@ Rails.application.configure do
 
   # Change to "debug" to log everything (including potentially personally-identifiable information!)
   config.log_level = ENV.fetch("RAILS_LOG_LEVEL", "info")
+  config.filter_parameters += [:blob]
 
   # Prevent health checks from clogging up the logs.
   config.silence_healthcheck_path = "/up"
@@ -51,6 +52,7 @@ Rails.application.configure do
   config.cache_store = :solid_cache_store
 
   # Replace the default in-process and non-durable queuing backend for Active Job.
+  config.active_job.log_arguments = false
   config.active_job.queue_adapter = :solid_queue
   config.solid_queue.connects_to = { database: { writing: :queue } }
 
@@ -59,7 +61,25 @@ Rails.application.configure do
   # config.action_mailer.raise_delivery_errors = false
 
   # Set host to be used by links generated in mailer templates.
-  config.action_mailer.default_url_options = { host: "example.com" }
+  config.action_mailer.default_url_options = { host: ENV.fetch("APP_HOST", "example.com"), protocol: "https" }
+  if ENV["APP_HOST"].present?
+    config.hosts = [ENV.fetch("APP_HOST")]
+    config.action_controller.default_url_options = { host: ENV.fetch("APP_HOST"), protocol: "https" }
+  end
+
+  if ENV["SMTP_ADDRESS"].present?
+    config.action_mailer.delivery_method = :smtp
+    config.action_mailer.raise_delivery_errors = true
+    config.action_mailer.smtp_settings = {
+      address: ENV.fetch("SMTP_ADDRESS"), port: Integer(ENV.fetch("SMTP_PORT", "587")),
+      domain: ENV.fetch("SMTP_DOMAIN"), openssl_verify_mode: "peer",
+      enable_starttls: ENV.fetch("SMTP_TLS_MODE", "starttls") == "starttls",
+      ssl: ENV.fetch("SMTP_TLS_MODE", "starttls") == "tls"
+    }
+    if ENV["SMTP_USERNAME"].present?
+      config.action_mailer.smtp_settings.merge!(user_name: ENV.fetch("SMTP_USERNAME"), password: ENV.fetch("SMTP_PASSWORD"), authentication: :plain)
+    end
+  end
 
   # Specify outgoing SMTP server. Remember to add smtp/* credentials via rails credentials:edit.
   # config.action_mailer.smtp_settings = {
