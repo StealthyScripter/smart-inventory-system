@@ -2,6 +2,8 @@
 
 Use the [user workflows](user_guide.md) to reproduce a problem, the [coverage audit](feature_inventory.md) to distinguish missing functionality from regressions, and [manual checks](manual_test_scripts.md) to verify the fix.
 
+The current frozen-pilot production runtime is Ruby **3.4.13**, as recorded in `.ruby-version`. Older installation-version references below describe historical workstation setup; use the current lockfile/runtime for release checks. See [final acceptance evidence](acceptance_review_register.md) and the existing deployment runbook for current results.
+
 ## Local development
 
 Work from the directory containing `Gemfile`. This checkout runs directly with Ruby 3.4.4, Bundler 2.6.7, SQLite and native build tools. The repository contains a Dockerfile but no standalone Compose project. No outer workspace or JavaScript build command is required for the normal importmap workflow.

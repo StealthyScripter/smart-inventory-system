@@ -1,6 +1,8 @@
 # Smart Business Suite — pilot deployment preparation
 
-Status: **actual production image and local three-application rehearsals verified; no VPS access or production deployment**. [Section 11](#11-final-production-image-verification--27-december-2026) is the current PASS/FAIL/NOT VERIFIED report and supersedes the earlier local-build/runtime limitations below. Sections 1–10 retain preparation history. Functional feature baseline: `c47ca34`. Feature development remains frozen. The user's later explicit Docker instruction supersedes the earlier preference to avoid introducing Docker: this preparation uses the repository's existing Dockerfile and independent Compose projects per organization/application. It does not automatically create live instances or move organizations into containers.
+**Current handoff:** the final interface/runtime image is `smart-suite:14eb55f-ruby3.4.13`. See section 12 and [the consolidated acceptance register](acceptance_review_register.md) for current evidence and explicit remaining gates; earlier revision/image results below are historical.
+
+Status: **actual production image and local three-application rehearsals verified; no VPS access or production deployment**. [Section 12](#12-final-interface-acceptance-and-rebuilt-image--27-december-2026) is the current PASS/FAIL/NOT VERIFIED report and supersedes the earlier local-build/runtime limitations below. Sections 1–10 retain preparation history. Functional feature baseline: `c47ca34`. Feature development remains frozen. The user's later explicit Docker instruction supersedes the earlier preference to avoid introducing Docker: this preparation uses the repository's existing Dockerfile and independent Compose projects per organization/application. It does not automatically create live instances or move organizations into containers.
 
 ## 1. Existing application deployment assessment
 
@@ -214,3 +216,28 @@ Measured local idle/startup memory was approximately **150–190 MiB per web**, 
 **Confirmed deployment-code blockers fixed:** vulnerable default interpreter/bundled Thruster; worker pool too small to start. **Genuine remaining admission gates:** residual vulnerability review under the operator's security policy; actual VPS capacity/architecture/coexistence, authorized hostname/proxy/TLS/firewall, real SMTP and IONOS recovery coverage. **Nonblocking functional follow-ups:** existing unsupported image variants emit warnings but raw uploads/downloads work; Bundler's non-writable-home notice uses private tmp storage; broad load/accessibility/other-architecture testing and existing feature backlog remain outside this frozen pilot task.
 
 The archive and runbooks are ready for the subsequent authorized infrastructure step, subject to those admission gates. No VPS deployment, data splitting, provider purchase, unrelated Docker cleanup or feature development was performed. Task-created rehearsal services were stopped after evidence collection; their containers/volumes and all pre-existing resources are retained. Do not deploy the fictional data or treat the local timings as provider recovery guarantees.
+
+## 12. Final interface acceptance and rebuilt image — 27 December 2026
+
+The final runtime-changing `main` revision is **`14eb55f22d5aafdfc3ef088d9c0313246fdf9b2d`**. Corrections are limited to the authorized compact Patient spreadsheet, distinct timestamp pagination (a reproduced history-access blocker), and demonstrated responsive spacing/table defects. No models/services, business transitions, grants, migrations, dependencies or deployment architecture changed. The consolidated [acceptance register](acceptance_review_register.md) contains exact page/role coverage, named workflows, resolved/outstanding findings, local preview/gallery instructions and explicit limitations.
+
+| Current check | Result |
+|---|---|
+| Identified page rendering | **PASS: 224/224 pages; 959/959 authorized desktop page-role cases**; 672 distinct layout/viewport captures |
+| Complete exhaustive browser interactions | **NOT VERIFIED**: named workflows passed, but every action/CRUD permutation for every page/role was not executed |
+| Full SQLite/PostgreSQL regressions, exact final revision | **PASS: 569 / 575 examples, zero failures**, Ruby 3.4.13 |
+| Static/loading checks | **PASS:** 482 Ruby files with no lint offenses, Zeitwerk, configured Brakeman, importmap audit |
+| Rebuilt production image | **PASS:** existing production Dockerfile; assets/runtime/startup, dedicated PostgreSQL projects, separate workers |
+| Actual-image real-browser verification | **PASS:** 51 desktop/tablet/mobile smoke cases including all three Patient views; local HTTPS proxy only |
+| Recovery, persistence, isolation | **PASS:** all three applications; matched four-database/attachment restores and restart checks; foreign cookie/password/network access denied |
+| Vulnerability scan execution | **PASS:** final image scanned with Trivy 0.77.0; existing PostgreSQL digest scan retained |
+| Vulnerability-free image | **FAIL:** upstream OS/default-gem findings remain; existing context triage in section 11 still applies |
+| Final security admission / actual VPS readiness | **NOT VERIFIED:** no security waiver, VPS access, external DNS/proxy/TLS/SMTP or offsite recovery certification |
+
+Final image: **`smart-suite:14eb55f-ruby3.4.13`**, linux/amd64, local image/config digest **`sha256:9e88c1b5b6470d5b3276945b41ee10ece95125efdf87ca92f8c19427e7b127ff`**. This is not a registry manifest digest. Archive `tmp/acceptance-review/smart-suite-14eb55f-ruby3.4.13-amd64.tar.gz` is **194,198,704 bytes**, SHA256 **`7044eb6a9fcd951254b8a6aebb8027455865042badfd64f741943504dbb4cb18`**, with a portable sibling `.sha256`. Use the updated existing [build/transfer/start/update/rollback runbook](../deploy/pilot/README.md) and unchanged [matched backup/restore procedure](../deploy/pilot/backup_restore.md). Do not deploy the older image or transfer fictional databases/secrets.
+
+The actual final application scan retains **1 critical, 126 high, 303 medium, 410 low and 120 unknown OS findings**, plus installed default-gem metadata (one low, one medium, three unknown). `libxml2` CVE-2026-6653 has no fixed Debian package reported. Ruby 3.4.13 remains the latest 3.4 patch on the official [release list](https://www.ruby-lang.org/en/downloads/releases/) and 3.4 is in [normal maintenance](https://www.ruby-lang.org/en/downloads/branches/), checked for this review. No upgrade to a new Ruby major or broad dependency refactor was introduced. Residual security admission remains a genuine gate before real pilot data.
+
+The gallery/evidence directory is `tmp/acceptance-review/evidence/index.html`. Generated screenshots, data and private orchestration are excluded from Git. The three fictional SQLite previews remain available on loopback 3370–3372; production rehearsal services were stopped with all images/containers/networks/volumes/databases retained. Docker's local automatic address pool exhaustion was handled through ignored recovery-only overrides using unused explicit subnets; no production Compose network configuration changed. Current operator capacity planning remains **6–8 GiB available RAM / 2–4 vCPU / 30–50 GiB free disk plus existing-service, upload and backup headroom**; actual IONOS sizing is not verified.
+
+No VPS deployment, DNS/TLS change, external message, unrelated cleanup or new feature was performed. The original unrelated schema diff remains unchanged. Further application work remains frozen pending the user's qualified acceptance review.
