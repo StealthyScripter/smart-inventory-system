@@ -74,6 +74,7 @@ Rails.application.routes.draw do
   namespace :patient_portal, path: "patient", as: :patient do
     namespace :care, path: "portal" do
       root "summary#index"
+      get "notifications", to: "summary#notifications"
       get "record/:section", to: "records#show", as: :record
       get "profile", to: "profiles#show"
       resources :observations, only: [:index, :new, :create]
@@ -83,6 +84,7 @@ Rails.application.routes.draw do
       resource :identity, only: [:show, :update], controller: "identities"
     end
     root "dashboard#index"
+    get "reports", to: "reports#index"
     resource :workspace, only: [:show, :update], controller: "workspaces"
     resources :staff, only: [:index, :create, :update]
     resources :portal_invitations, only: [:create, :destroy]

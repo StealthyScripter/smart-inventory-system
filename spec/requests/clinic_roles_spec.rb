@@ -24,12 +24,12 @@ RSpec.describe "Explicit healthcare workspaces", type: :request do
     expect(response).to redirect_to(patient_workspace_path)
     patch patient_workspace_path, params: { membership_id: grant.id, role: "administrator" }
     get patient_root_path
-    expect(response.body).to include("Practice administration")
+    expect(response.body).to include("Registration and front desk", "Administrator workspace")
     get patient_consultations_path
     expect(response).to have_http_status(:forbidden)
     patch patient_workspace_path, params: { membership_id: grant.id, role: "physician" }
     get patient_root_path
-    expect(response.body).to include("Physician dashboard")
+    expect(response.body).to include("Clinical workspace", "Patients awaiting review")
   end
 
   it "connects reception check-in, triage intake/vitals and physician documentation to the same patient" do
@@ -74,6 +74,8 @@ RSpec.describe "Explicit healthcare workspaces", type: :request do
     access = PatientAccess.create!(account: account, patient: patient, user: user, active: true, activated_at: Time.current)
     sign_in(user, portal: true)
     get patient_care_root_path, params: { patient_id: 999 }
+    expect(response.body).to include(patient.name.split.first, "Your updates")
+    get patient_care_record_path(section: "information")
     expect(response.body).to include(patient.name, patient.identifier)
     expect(user.account_memberships).to be_empty
     expect(user.clinic_memberships).to be_empty

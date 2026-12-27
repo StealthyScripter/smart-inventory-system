@@ -11,15 +11,22 @@ module PatientPortal
       end
       raise ActionController::BadRequest if params[:status].present? && !Appointment::STATUSES.include?(params[:status])
       @report = ClinicAnalytics.new(clinic_account, from: first, to: last, physician_id: params[:physician_id], status: params[:status])
+      @metrics = @report.metrics.slice("Total registered patients", "Active patients", "New registrations",
+        "Patients with upcoming appointments", "Today's appointments", "Appointment volume", "Checked-in patients",
+        "Recognized revenue", "Provider utilization (%)", "Completion rate (%)", "Cancellation rate (%)", "No-show rate (%)",
+        *Appointment::STATUSES.map { |state| "#{state.humanize} appointments" })
+      @definitions = @report.definitions.slice("Active patients", "Rates", "Financial reporting", "Revenue")
+      @definitions["Period"] = "Inclusive UTC #{first} through #{last}. Status and provider filters apply to appointment counts only. Registrations and financial totals are clinic-wide."
+      @definitions["Provider utilization"] = "Unavailable: no availability schedule is recorded; appointment counts do not measure performance."
       if request.format.csv?
         csv = CSV.generate do |out|
           out << %w[section metric value period_start period_end]
-          @report.metrics.each { |key, value| out << ["Practice", key, value.nil? ? "Unavailable" : value, first, last] }
+          @metrics.each { |key, value| out << ["Practice", key, value.nil? ? "Unavailable" : value, first, last] }
           @report.finances.each do |currency, values|
             values.except("aging").each { |key, value| out << [currency, key, value.nil? ? "Unavailable" : value, first, last] }
             values["aging"].each { |key, value| out << [currency, "Aging #{key}", value, first, last] }
           end
-          @report.definitions.each { |key, value| out << ["Definition", key, value, first, last] }
+          @definitions.each { |key, value| out << ["Definition", key, value, first, last] }
         end
         send_data csv, type: "text/csv", filename: "practice-summary.csv"
       end

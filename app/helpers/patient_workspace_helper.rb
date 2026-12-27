@@ -1,6 +1,7 @@
 module PatientWorkspaceHelper
   CHART_LABELS = { "information" => "Patient information", "flowsheets" => "Flowsheets", "results" => "Results", "mar" => "MAR", "notes" => "Notes", "visits" => "Visits", "prevention" => "Prevention" }.freeze
   def chart_patient
+    return nil if controller_name.in?(%w[dashboard reports analytics profiles measurement_catalog])
     return @workspace_chart_patient if defined?(@workspace_chart_patient)
     candidate = @patient || (@record if @record.is_a?(Patient)) || @record&.try(:patient) || @plan&.patient || @medication&.patient || @observation&.patient
     candidate ||= Patient.where(account: clinic_account).find(params[:patient_id]) if params[:patient_id].present?
@@ -52,11 +53,33 @@ module PatientWorkspaceHelper
   def care_navigation_link(label, path, group:)
     active = case group
     when :home then request.path == patient_care_root_path
+    when :notifications then request.path == patient_care_notifications_path
     when :record then controller_name.in?(%w[records observations treatments])
     when :appointments then controller_name == "appointments"
     when :profile then controller_name.in?(%w[profiles identities billing])
     end
-    link_to label, path, aria: { current: ("page" if active) }
+    link_to workspace_navigation_label(label), path, aria: { current: ("page" if active) }
+  end
+
+  def patient_status_class(status)
+    color = case status
+    when "completed", "active", "verified" then "green"
+    when "requested", "checked_in", "draft" then "amber"
+    when "cancelled", "no_show", "rejected" then "red"
+    else "blue"
+    end
+    "badge badge-#{color}"
+  end
+
+  def patient_workspace_label(role)
+    { "physician" => "Provider", "administrator" => "Administrator", "receptionist" => "Administrator · Front desk access",
+      "triage" => "Administrator · Vital signs access", "billing" => "Administrator · Billing access" }.fetch(role)
+  end
+
+  def workspace_navigation_label(label)
+    icon, text = label.split("  ", 2)
+    return label unless text
+    safe_join([content_tag(:span, icon, class: "workspace-nav-icon", aria: { hidden: true }), text], " ")
   end
 
   def clinical_stamp(time)
