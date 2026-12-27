@@ -7,8 +7,8 @@
 
 # For a containerized dev environment, see Dev Containers: https://guides.rubyonrails.org/getting_started_with_devcontainer.html
 
-# Legacy default follows .ruby-version; pilot Compose requires an explicit security-reviewed patch version.
-ARG RUBY_VERSION=3.4.4
+# Default follows the security-reviewed .ruby-version; pilot Compose also requires an explicit patch version.
+ARG RUBY_VERSION=3.4.13
 FROM docker.io/library/ruby:$RUBY_VERSION-slim AS base
 
 # Rails app lives here
