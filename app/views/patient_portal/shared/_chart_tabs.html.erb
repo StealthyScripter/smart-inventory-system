@@ -1,0 +1,1 @@
+<nav class="patient-chart-tabs" aria-label="Patient chart"><% chart_tabs.each do |label,path| %><%= link_to label, path, aria: { current: ("page" if PatientWorkspaceHelper::CHART_LABELS[chart_active_section] == label) } %><% end %></nav>

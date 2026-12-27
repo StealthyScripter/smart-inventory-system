@@ -11,10 +11,10 @@ RSpec.describe "Smart Patient MVP", type: :request do
 
   it "renders dashboard, profile and tracking navigation and finds patient by identifier" do
     [patient_root_path, patient_patient_path(patient), patient_observations_path,
-      new_patient_observation_path(patient_id: patient.id), new_patient_appointment_path(patient_id: patient.id)].each do |path|
+      patient_chart_path(patient, section: "flowsheets", record: "1"), new_patient_appointment_path(patient_id: patient.id)].each do |path|
       get path
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("Patient Information Tracking")
+      expect(response.body).to include("Dashboard", "Patients", "Profile")
       expect(response.headers["Cache-Control"]).to include("no-store")
     end
     get patient_patients_path, params: { q: patient.identifier }

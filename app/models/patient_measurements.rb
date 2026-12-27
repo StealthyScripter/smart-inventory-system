@@ -91,7 +91,7 @@ module PatientMeasurements
     "basophil_count" => ["10^9/L", 0, 1000000000000],
     "basophil_percentage" => ["%", 0, 100]
   }.freeze
-  TEXT = %w[smoking alcohol_consumption sleep_quality nutrition stress_level medication_adherence symptoms quality_of_life medication_side_effects treatment_progress].freeze
+  TEXT = %w[flowsheet_note smoking alcohol_consumption sleep_quality nutrition stress_level medication_adherence symptoms quality_of_life medication_side_effects treatment_progress].freeze
   CATEGORIES = { "smoking_status" => %w[never former current unknown], "sleep_quality_rating" => %w[poor fair good restful not_reported] }.freeze
   ORDINAL = %w[pain_score pain_rating stress_rating fatigue_level].freeze
   BOOLEAN = %w[fasting_status].freeze

@@ -66,8 +66,11 @@ class PatientObservation < ApplicationRecord
       errors.add(:measurement_type, "is not available for patient reporting") unless PatientMeasurements::PATIENT_TYPES.include?(measurement_type)
     else
       membership = ClinicMembership.active.find_by(account_id: account_id, user_id: recorder_id)
-      allowed = membership&.allows?("physician", :observations) || (PatientMeasurements::VITAL_TYPES.include?(measurement_type) && membership&.allows?("triage", :vital_signs))
+      allowed = membership&.allows?("physician", :observations) || (PatientMeasurements::VITAL_TYPES.include?(measurement_type) && (membership&.allows?("triage", :vital_signs) || membership&.allows?("administrator", :vital_signs)))
       errors.add(:recorder, "must be authorized clinical staff in this practice") unless allowed
+      if PatientReferenceRange.for(self) && !membership&.allows?("physician", :observations)
+        errors.add(:reference_interval, "requires an authorized provider's source confirmation")
+      end
     end
     return unless previous
     errors.add(:correction_reason, "is required") if correction_reason.blank?

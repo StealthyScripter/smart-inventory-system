@@ -175,3 +175,20 @@ Use fictional records and an isolated database; sign in as an authorized Owner o
 | Persistence | Record identifiers, stock balances and totals; stop/restart only the intended local application using the same database. Sign in anew and retrieve contacts, receipt lines, stock, expense corrections and purchase receipt history. |
 
 Actual automated and Chrome results, limitations and milestone commits are recorded in [the business workflow register](business_workflows_register.md). Ignored local browser artifacts are evidence, not fixtures or source-controlled customer data.
+
+## Simplified Patient chart acceptance
+
+Use the dedicated fictional Patient database and separate real Provider, clinic Administrator and Patient logins. Do not use the prototype's simulated role selector as authentication. Compare the approved reference with actual 390/768/1440px rendering.
+
+| Workflow | Manual checks |
+|---|---|
+| Provider shell | Exactly Dashboard/Patients/Appointments/Reports/Profile. Open one patient; identity, DOB/age, truthful missing sex/allergy state and seven horizontal tabs remain consistent. Existing notes/plans, MAR reconciliation and visits open within that patient. |
+| Administrator | Register/edit a fictional patient, book and check in an appointment, save a basic vital. Only information/flowsheets/visits tabs appear. Notes, labs, prescriptions, release and MAR routes must return denial. Reception without triage permission cannot record observations. |
+| Direct recording | Record one weight, then a timestamp-matched BP pair and another vital. Blank rows are not saved. Provider notes-only recording works; empty saves fail. Cancel discards input. Retry the identical submitted token without duplicating records; a changed retry is rejected. |
+| History/trends | Newest timestamp first, labels sticky on horizontal scroll and date headers sticky vertically. Date filters and older-column paging retain complete access. Label clicks show numeric charts or qualitative chronology in the same chart; missing values stay absent. Full CSV and correction history remain available. |
+| References/results | Enter a fictional source-confirmed interval for a selected lab/vital. Verify high red/up, low red/down, normal text within, and neutral unavailable/legacy/incompatible intervals. Source confirmation is patient/sample/context-specific. Observe entry/verification time separately from sample/observation time. |
+| Existing care | Complete and amend a fictional consultation: original/reason remain. Reconcile a medication with its change reason/version history, without fabricating administration events. Review/verify and explicitly release one result; portal shows only that released result. |
+| Patient | Home/My record/Appointments/Profile, with six own-record tabs. Verify only own released records, own labelled reports, released medication/plan versions, summaries and education. A different patient ID must not change identity. Unreleased notes, other patients and internal financial notes remain hidden. |
+| Persistence | Record identifiers and exact values, restart only the Patient process using the same database, sign in anew and retrieve observations, source flags, amended notes, reconciliation history and appointment statuses. |
+
+Unsupported prototype fields/modules and actual results are documented in [the Patient workspace register](patient_workspace_register.md). No production deployment or external health/payment integration is part of this work.

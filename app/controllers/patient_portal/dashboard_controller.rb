@@ -12,6 +12,9 @@ module PatientPortal
         all_appointments = all_appointments.where(physician_id: current_user.id)
         visits = visits.where(author: current_user)
       end
+      @workspace_cards = { "Today's appointments" => all_appointments.where(starts_at: Time.current.all_day).count,
+        "Checked in" => all_appointments.where(starts_at: Time.current.all_day, status: %w[checked_in in_triage ready]).count,
+        "Completed visits" => all_appointments.where(starts_at: Time.current.all_day, status: "completed").count }
       @dashboard_cards = if clinic_role == "physician"
         { "Today's appointments" => all_appointments.where(starts_at: Time.current.all_day).count,
           "Draft encounters" => visits.where(status: "draft").count,

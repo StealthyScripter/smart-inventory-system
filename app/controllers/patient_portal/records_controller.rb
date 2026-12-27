@@ -48,7 +48,13 @@ module PatientPortal
           AuditLog.record!(actor: current_user, auditable: @record,
             action: @record.previously_new_record? ? "patient_domain_created" : "patient_domain_updated",
             details: { changes: @record.previous_changes, duplicate_review: params.dig(:patient, :duplicate_reason) })
-          redirect_to @collection_path, notice: "Saved.", status: :see_other
+          destination = @collection_path
+          if params[:chart_context] == "1"
+            patient = @record.is_a?(Patient) ? @record : @record.try(:patient)
+            section = { "Patient" => "information", "Appointment" => "visits", "Consultation" => "notes", "TreatmentPlan" => "notes", "MedicationRecord" => "mar" }[@record.class.name]
+            destination = patient_chart_path(patient, section: section) if patient && section
+          end
+          redirect_to destination, notice: "Saved.", status: :see_other
         else
           render "patient_portal/records/form", status: :unprocessable_content
         end

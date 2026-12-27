@@ -34,10 +34,11 @@ module PatientPortal
 
     def new
       return redirect_to patient_observations_path unless @patient
+      return redirect_to patient_chart_path(@patient, section: "flowsheets", record: "1"), status: :see_other unless params[:previous_id].present?
       @observation = @patient.patient_observations.new(observed_at: Time.current.change(sec: 0), source: "clinic")
       if params[:previous_id].present?
         original = visible_observations.current.find(params[:previous_id])
-        @observation.assign_attributes(original.attributes.slice("measurement_type", "value", "unit", "observed_at", "source", "notes"))
+        @observation.assign_attributes(original.attributes.slice("measurement_type", "value", "unit", "observed_at", "source", "notes", "reference_interval", "collection_context"))
         @observation.previous = original
       end
     end

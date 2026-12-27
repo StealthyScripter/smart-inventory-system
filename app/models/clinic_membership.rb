@@ -5,7 +5,7 @@ class ClinicMembership < ApplicationRecord
     "receptionist" => %i[directory demographics appointments intake],
     "triage" => %i[directory appointments intake vital_signs],
     "billing" => %i[directory billing],
-    "administrator" => %i[directory demographics appointments administration analytics billing]
+    "administrator" => %i[directory demographics appointments vital_signs administration analytics billing]
   }.freeze
   belongs_to :account
   belongs_to :user

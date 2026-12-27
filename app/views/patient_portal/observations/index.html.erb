@@ -4,7 +4,7 @@
 <% end %>
 <% if @patient %>
   <h2><%= link_to @patient.name, patient_patient_path(@patient) %></h2><p><%= @patient.identifier %> · Dates and times use UTC.</p>
-  <%= link_to "Record observation", new_patient_observation_path(patient_id: @patient.id), class: "btn btn-primary" %>
+  <%= link_to "Record observations", patient_chart_path(@patient, section: "flowsheets", record: "1"), class: "btn btn-primary" %>
   <h2>Latest recorded observations and comparison</h2>
   <p>Corrected originals are excluded from latest values, comparisons, charts and calculations.</p>
   <% if @latest.empty? %><p>No observations recorded.</p><% end %>
