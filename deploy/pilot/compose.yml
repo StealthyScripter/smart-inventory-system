@@ -70,6 +70,10 @@ services:
       retries: 3
   worker:
     <<: *runtime
+    # Three job threads plus Solid Queue's two connection-management threads.
+    environment:
+      <<: *environment
+      RAILS_MAX_THREADS: "5"
     command: ["./bin/jobs"]
     mem_limit: ${WORKER_MEMORY_LIMIT:-1g}
     pids_limit: 256
