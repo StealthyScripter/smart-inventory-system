@@ -32,3 +32,21 @@ There are no universal clinical normal-range presets. Catalog entry-validation l
 ## Verification evidence
 
 Final automated/browser/persistence/static results and source commit are recorded below after the completion gate. Ignored scripts/results/screenshots are in `tmp/patient-workspace`; fictional UAT records remain in the dedicated Patient UAT database. They are not production data or source-controlled artifacts.
+
+### Completion gate — 27 December 2026
+
+Implementation commit: `d08dd0e` (starting commit `b57911e`). Final documentation/traceability is committed immediately afterwards; see Git history. Feature work stops at this authorized scope.
+
+| Verification | Actual result |
+|---|---|
+| Full suites | **542 SQLite / 548 PostgreSQL examples, zero failures**, retaining Inventory/Property/customer regressions. Baseline SQLite was 527; 15 new chart/portal/reference examples were added. Existing privacy/history tests were retained, with only obsolete navigation expectations updated. |
+| Functional coverage | Partial and multiple measurements, notes alone, empty refusal, rollback, exact retry/conflict, original units/staff, future-time refusal, non-UTC configured-zone parsing, 12-column paging/full trend access, high/low/within/unavailable/incompatible ranges and provider-only source confirmation. |
+| Authorization | Provider, Administrator, receptionist denial, foreign-organization denial, exact own-patient identity, current release/withdrawal, draft-note privacy, no staff account membership for portal users, and immutable originals. |
+| Chrome workflows | Administrator registration, appointment booking/check-in with chart return, single/multiple vitals and cancel; Provider notes-only/qualitative/lab columns, all three reference states, trends/date filters, completed encounter and append-only amendment with original/reason, medication reconciliation/version privacy, existing verification and explicit patient release. |
+| Responsive fidelity | 64 role/page/viewport checks at 390/768/1440px, plus targeted record-column/trend/Home screens. Desktop/mobile approved prototype and actual Rails screenshots inspected. Tablet sticky-cell paint overflow was reproduced and corrected with a scoped scroll-frame rule. Sticky labels and timestamp headers were measured in the actual scrolled mobile grid. |
+| Persistence/data preservation | A real Patient preview stop/start retained exact values across 17 clinical/administrative tables. Fresh Provider/Administrator/Patient sign-ins retrieved grids, reference provenance, original/amended notes, reconciliation history, appointment statuses and released own results. Every original append-only clinical/financial row matched the pre-walkthrough backup; integrity and foreign-key checks passed. |
+| Static/security | 472 Ruby files lint clean; eager loading and diff checks pass. Default Brakeman has zero warnings/errors with the unchanged existing ignore. All-checks retains only two existing environment-variable-name findings in the untouched Stripe stub. Importmap audit reports no vulnerable packages. No dependency change or new suppression. |
+| Documentation | User/developer/agent guides, manual walkthroughs, Patient completion/MVP registers and four explicit traceability entries updated. No real credentials, databases, screenshots, logs or generated dependencies are committed. |
+| Schema and deployment | No schema migration is required; the initial `db/schema.rb` bytes were preserved exactly and remain uncommitted. No Inventory/Property implementation or production deployment was changed. Ruby package audit tooling is not installed in the application bundle and was not rerun; no Ruby dependencies changed. |
+
+Browser-test selector/escaping mistakes were corrected and their affected checks resumed against the saved fictional records, without reseeding or resetting the dataset. These were test-harness errors, not application defects. No known blocking failure remains in the authorized workflows. Production hosting/secrets/HTTPS/delivery/storage/backup certification and exhaustive accessibility/load testing remain outside this local acceptance gate; the prototype discrepancies above remain explicit, not simulated implementations.
