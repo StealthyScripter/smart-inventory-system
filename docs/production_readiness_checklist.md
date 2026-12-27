@@ -1,6 +1,6 @@
 # Pilot production readiness checklist
 
-Status: **not approved for production**. Feature development is frozen. See the [deployment assessment](pilot_deployment_preparation.md), [Docker runbook](../deploy/pilot/README.md) and [matched backup/restore procedure](../deploy/pilot/backup_restore.md). Checkboxes below are actual VPS acceptance gates, not assertions inferred from local tests.
+Status: **local production-image verification complete; actual VPS rollout/security acceptance not yet approved**. Feature development is frozen. See the [deployment assessment](pilot_deployment_preparation.md), [Docker runbook](../deploy/pilot/README.md) and [matched backup/restore procedure](../deploy/pilot/backup_restore.md). Checkboxes below are actual VPS acceptance gates, not assertions inferred from local tests.
 
 ## Before any VPS operation
 
@@ -12,7 +12,7 @@ Status: **not approved for production**. Feature development is frozen. See the 
 
 ## Image, database and storage
 
-- [ ] Legacy Ruby 3.4.4 replaced in the pilot image by reviewed patched 3.4.13 (or later reviewed 3.4 patch); full image regressions pass.
+- [ ] On the intended VPS, load the verified Ruby 3.4.13 / Thruster 0.1.30 image by recorded ID/archive checksum; local full regressions are complete.
 - [ ] Approved app image builds and precompiles assets; image/dependency security results accepted.
 - [ ] PostgreSQL **17** image/digest approved; fresh container init, app role restrictions and cross-project denial tested.
 - [ ] All four effective adapters PostgreSQL; complete primary migration chain verified on intended runtime.
@@ -49,4 +49,4 @@ Status: **not approved for production**. Feature development is frozen. See the 
 
 ## Local preparation evidence
 
-The assessment's verification gate records local SQLite/PostgreSQL tests, production-mode fictional recovery/worker checks, Compose resolution and security scans separately. These do **not** check off actual VPS, Docker-image, PostgreSQL-17-container, HTTPS, SMTP or IONOS restore gates above. No production deployment has occurred.
+The assessment's verification gate records local SQLite/PostgreSQL tests, production-mode fictional recovery/worker checks, Compose resolution and security scans separately. The actual Docker image, PostgreSQL 17.12 containers, workers, isolated restoration and full updated-runtime regressions are now locally verified in [the final report](pilot_deployment_preparation.md#11-final-production-image-verification--27-december-2026). These do **not** check off actual VPS, security-risk acceptance, HTTPS, SMTP or IONOS restore gates above. No production deployment has occurred.

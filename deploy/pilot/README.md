@@ -1,4 +1,4 @@
-# Organization/application Docker pilot — proposed, not deployed
+# Organization/application Docker pilot — locally verified, not deployed
 
 Feature development is frozen. This package follows the user's explicit Docker clarification: **one Compose project per organization AND application**. A project runs the existing Rails image as web + Solid Queue worker, with a dedicated PostgreSQL container and private attachment volume. It does not provision organizations automatically, move existing records, implement granular assignments or create a shared marketplace across independent databases.
 
@@ -43,7 +43,7 @@ Inspect the resolved project name, host/port, networks, volume names and secret 
 
 ## Initial deployment sequence (for review)
 
-1. **Security gate:** the legacy Ruby 3.4.4 default is affected by current upstream advisories. PILOT_RUBY_VERSION proposes 3.4.13 in the template; build/scan and full regression-test that patched image before deployment. Existing local regression results use 3.4.4 and do not approve it for production.
+1. **Security gate:** the default and PILOT_RUBY_VERSION are now **3.4.13**. The verified image below passed 565 SQLite / 571 PostgreSQL examples and all three production-image/worker/recovery rehearsals. Thruster is patched to 0.1.30. Scans still report upstream OS/default-gem findings; read the explicit assessment and acceptance boundary in [the final report](../../docs/pilot_deployment_preparation.md#11-final-production-image-verification--27-december-2026). Do not deploy the older 3.4.4 runtime or treat a successful build as a clean security scan.
 2. Inventory existing sites, listeners, Docker projects/volumes, proxy configs, certificates, firewall, free disk/RAM and backup agent. Obtain approval for the selected unused ports and new vhosts. Never use global Docker cleanup, replace an existing service or modify an unrelated volume.
 3. Record the approved release, image digest, each instance's non-secret configuration and rollback image. In a clean source checkout, `compose build web`; verify runtime Ruby/gems, asset precompilation and image vulnerability results. Transfer/load the image through the existing mechanism if build capacity is limited. No registry purchase is necessary.
 4. Start only this project's database: `compose up -d db`. Wait for its health check and inspect bootstrap success. The init script creates four databases and a non-superuser/non-createdb application role only on a new volume. If initialization fails partway, stop and investigate that new volume; do not retry against or delete an existing production volume blindly. App runtime never receives the PostgreSQL administrator secret.
@@ -57,7 +57,7 @@ Inspect the resolved project name, host/port, networks, volume names and secret 
 
    The primary runs the complete migration chain. Neither `db:prepare`, `db:setup`, `db:seed` nor `db:schema:load` is part of this procedure. Rails' general schema-load protection is not disabled. The pilot entrypoint refuses missing settings and never migrates/seeds on web or worker startup. The existing non-pilot Docker startup is unchanged.
 6. Confirm all four effective adapters are PostgreSQL and that new primary User/Account counts are zero. **Never import UAT/development databases or run demo seeds.** Existing imported production data requires a separate, explicitly reviewed preservation/mapping decision; do not delete it or infer organization ownership.
-7. Start `compose up -d web worker`. Web publishes only `127.0.0.1:APP_PORT`; worker and database have no published ports. Verify `/up` using the configured Host header and check actual application entry/sign-in, not just boot health. Confirm worker registration and successful queue processing. `SOLID_QUEUE_IN_PUMA` is intentionally absent so jobs are not processed twice. Logs are per-container, rotated and restricted to operators.
+7. Start `compose up -d --no-build --pull never web worker`. Web publishes only `127.0.0.1:APP_PORT`; worker and database have no published ports. Verify `/up` using the configured Host header and check actual application entry/sign-in, not just boot health. Confirm worker registration and successful queue processing. `SOLID_QUEUE_IN_PUMA` is intentionally absent so jobs are not processed twice. Logs are per-container, rotated and restricted to operators.
 8. Bootstrap the one intended organization using its existing signup workflow from an operator-only route before external users are admitted. Then apply the dedicated-vhost organization-signup denials in the proxy template. Keep invitation activation/recovery and Inventory **customer** registration available. The pilot profile also refuses the unused anonymous Active Storage direct-upload metadata endpoint; existing authenticated multipart forms remain supported. The application still supports multiple organizations; dedicated-instance placement is an operator-controlled deployment policy, not an automatic provisioning system. Co-manager invitations grant the whole existing Property workspace, not selected properties.
 9. Add new vhosts to the existing proxy using its existing HTTPS/certificate renewal mechanism. Adapt the Nginx **or** Apache example, not both. Preserve other sites and ACME behavior. Syntax-test and inspect the diff before a graceful reload; no global overwrite/restart is part of this plan. Internal ports must remain inaccessible externally. Docker versions before 28 have documented localhost publication caveats; verify the existing daemon/firewall behavior. TLS must be enforced by the public proxy because Rails assumes SSL termination there.
 10. Confirm external HTTPS, exact Host allowlist, host-only Secure/HttpOnly/SameSite cookies, separate keys, private Property files and Patient confidentiality, organization/tenant/patient denial cases, recovery SMTP and worker mail delivery. Do not alias attachment volumes into a public document root or enable page caching for private routes. Define the query-free Nginx log format once before the vhosts, or use the Apache inline path-only format. Proxy examples allow 110 MiB request bodies to accommodate existing Property batches of up to ten 10 MiB files; approve limits/temporary-memory capacity before use. Larger Inventory image batches must be submitted in smaller existing edit operations. Job arguments and raw blob metadata are filtered from production logs. `/up` proves application boot only; also check database/queue/storage/SMTP workflows.
@@ -70,3 +70,99 @@ Back up the selected project before upgrades. Stop its web/worker writers, apply
 For a code-only rollback compatible with the current schema, set APP_IMAGE to the recorded prior digest and recreate web/worker. If schema compatibility is uncertain or data restoration is needed, keep the instance offline and restore a matched database/attachment/configuration bundle into a **new project**, verify it, then switch only that vhost. Restoring old data can lose later writes; obtain an explicit recovery-point decision first. Other organizations/applications and existing VPS websites remain untouched.
 
 A later domain move changes APP_HOST, cross-app URLs, SMTP sender/domain if applicable, DNS/certificates and the corresponding proxy vhost configuration. Recreate web/worker. No application code change is needed. Old host-only sessions do not transfer to the new domain; old absolute invitation/recovery links need reissue through existing mechanisms. Do not broadly share cookies to avoid that reauthentication.
+
+## Verified production image and exact build/transfer commands
+
+The tested **linux/amd64** image is `smart-suite:b788ac3-ruby3.4.13`, built from clean committed `main` at `b788ac3681e07693f68626c543f43fa6df510d8b`. Runtime: Ruby 3.4.13; Thruster 0.1.30. Local Docker image/config digest: **`sha256:6905655dad18f3f1ea930a8a2b3cc6f8184e5df92e4615691ac5e3be656921aa`**. This is a local image ID, **not a registry pull/manifest reference**; do not write `smart-suite@<image-ID>`. No registry publication is required for the archive workflow.
+
+The verified archive is `smart-suite-b788ac3-ruby3.4.13-amd64.tar.gz` (**211,153,052 bytes**), SHA-256 **`9ec113cf46efe9b0c3a85ec3a44188b9b78ef8292f7adeed19130d7d3c92a0bb`**. Its matching `.sha256` file uses the portable archive basename. The local evidence/archive directory is `tmp/production-image-verification` in the original verification checkout; these generated artifacts and all fictional data are excluded from Git. Transfer only the application image, checksum and reviewed source/configuration, **never the rehearsal databases, volumes, backups or secrets**.
+
+To reproduce a **new candidate** from the reviewed source in a new clean directory (not the dirty working tree):
+
+```bash
+set -euo pipefail
+VERIFIED_COMMIT=b788ac3681e07693f68626c543f43fa6df510d8b
+# In a fresh authorized checkout; do not change another working checkout.
+git checkout --detach "$VERIFIED_COMMIT"
+test -z "$(git status --porcelain)"
+df -h .
+docker buildx build --pull --platform linux/amd64 \
+  --build-arg RUBY_VERSION=3.4.13 \
+  --label "org.opencontainers.image.revision=$VERIFIED_COMMIT" \
+  --label org.opencontainers.image.source=https://github.com/StealthyScripter/smart-inventory-system \
+  --tag smart-suite:b788ac3-ruby3.4.13-candidate --load \
+  --metadata-file /tmp/smart-suite-build-metadata.json .
+docker image inspect smart-suite:b788ac3-ruby3.4.13-candidate \
+  --format '{{.Id}} {{index .Config.Labels "org.opencontainers.image.revision"}}'
+```
+
+Rebuilding later can produce a different image because base packages and build metadata change. Scan and test that candidate; it does not inherit this release's verification merely by using the same source or tag. The recorded Ruby base index was `ruby:3.4.13-slim@sha256:99bc83f8c9df265e93b92afda71c3a01af9e826b51208383c48619c1e57ef109`. The verified PostgreSQL 17.12 image is pinned in the environment template.
+
+The shortest path to the **exact tested image** is to transfer its archive/checksum using the existing authorized transfer mechanism. On the VPS **only after separate access/deployment approval**, in their staging directory:
+
+```bash
+set -euo pipefail
+sha256sum -c smart-suite-b788ac3-ruby3.4.13-amd64.tar.gz.sha256
+docker load --input smart-suite-b788ac3-ruby3.4.13-amd64.tar.gz
+test "$(docker image inspect smart-suite:b788ac3-ruby3.4.13 --format '{{.Id}}')" = \
+  sha256:6905655dad18f3f1ea930a8a2b3cc6f8184e5df92e4615691ac5e3be656921aa
+docker pull postgres:17-bookworm@sha256:b05ed042e6779f57c6a9b67eb475035c254a7ac8b6dfb1280491aa5bd83da3b8
+```
+
+Use the existing reviewed `deploy/pilot` files from `main`; the later verification-report/template commit changes no runtime application logic. Confirm `uname -m` is x86_64/amd64; another architecture requires its own image and verification.
+
+## Per-instance environment and startup
+
+Repeat this for each product with its **own** organization/application directory. These commands are instructions, not permission to operate the VPS. Fill the external instance file with the approved organization key, product, exact subdomain, unused loopback port, SMTP settings, sender and absolute secret-file paths. The `.invalid` hostname and SMTP placeholders intentionally cannot serve a real deployment.
+
+In an authorized dedicated operator shell, with appropriate existing filesystem permissions:
+
+```bash
+set -euo pipefail
+INSTANCE_DIR=/etc/smart-suite/APPROVED-ORGANIZATION-inventory
+ENV_FILE="$INSTANCE_DIR/instance.env"
+# Create only a NEW instance; refuse configuration or secret overwrite.
+test ! -e "$INSTANCE_DIR"
+install -d -m 0700 "$INSTANCE_DIR/secrets"
+install -m 0600 deploy/pilot/instance.env.example "$ENV_FILE"
+umask 077
+for name in db_admin_password app_db_password secret_key_base; do
+  openssl rand -hex 64 > "$INSTANCE_DIR/secrets/$name"
+  chmod 0444 "$INSTANCE_DIR/secrets/$name"
+done
+# Provision rails_master_key and smtp_password through the existing secure
+# operator mechanism. Only the Rails key may be empty when credentials are unused;
+# SMTP password may be empty solely for an authorized no-auth relay.
+# Edit the NON-SECRET instance.env; do not put passwords into it.
+COMPOSE_FILE=/path/to/reviewed-release/deploy/pilot/compose.yml
+compose() { docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" "$@"; }
+compose config --quiet
+compose up -d --wait db
+compose run --rm --no-deps web ./bin/rails runner deploy/pilot/initialize_auxiliary.rb
+compose run --rm --no-deps web ./bin/rails db:migrate:primary
+compose run --rm --no-deps web ./bin/rails db:migrate:status:primary
+compose up -d --wait --no-build --pull never web worker
+compose ps
+# Substitute that instance's configured values; this is an INTERNAL check.
+curl --fail --header 'Host: inventory.APPROVED-DOMAIN' http://127.0.0.1:3100/up
+```
+
+Ensure all five secret files exist and are readable by their intended container UID before startup. Parent directory permissions remain restrictive. Use property/patient and 3101/3102 only after verifying those ports are unused; generate entirely new secrets for each. Web uses three threads; worker uses a five-connection pool for three job threads plus Solid Queue overhead. Worker and database publish no ports. This sequence was exercised with the actual image against new empty volumes. Never rerun the auxiliary initializer on an existing instance or seed any pilot installation.
+
+Create the intended organization's first authorized identity using its existing signup flow under operator-only access. Apply the dedicated-instance signup denials afterwards; preserve Inventory customer signup and existing invitation/recovery paths. Configure DNS A/AAAA records for each approved subdomain, then merge the **existing** Nginx or Apache template into new vhosts on the VPS's current proxy. Preserve its certificate/ACME mechanism and other sites. Syntax-test (`nginx -t` or `apachectl configtest`) and gracefully reload only the actual proxy after reviewing the diff. Publish only HTTPS/HTTP on the proxy, never application/DB/worker ports. Verify external HTTPS, certificate renewal, Host/scheme forwarding, cookies, private files and real SMTP after infrastructure approval; local loopback checks do not verify those external services.
+
+## Exact update and rollback sequence
+
+Use the same `compose` helper and immutable approved image. Take and validate the matched backup described in [backup_restore.md](backup_restore.md) **before** changing this selected project. Retain the currently verified image and configuration. After loading/scanning/testing the next image, update only APP_IMAGE/PILOT_RUBY_VERSION in the selected external environment file:
+
+```bash
+set -euo pipefail
+compose stop web worker
+compose run --rm --no-deps web ./bin/rails db:migrate:primary
+compose run --rm --no-deps web ./bin/rails db:migrate:status:primary
+compose up -d --wait --no-build --pull never web worker
+compose ps
+# Then verify /up, sign-in, a domain workflow, worker completion and private files.
+```
+
+For a code-only rollback compatible with the current schema, restore that instance's recorded **security-reviewed** prior APP_IMAGE and recreate only web/worker with the same final `compose up` command; retain volumes. Do not roll back to the vulnerable Thruster/Ruby candidates from this rehearsal. If schema compatibility is uncertain, keep the instance offline and follow the matched restore procedure into a new project, verify it, then switch only its proxy upstream after an explicit recovery-point decision. Never use db:rollback, `down -v`, global prune or data overwrites as a shortcut. The prior image must be retained and verified separately for each later release.

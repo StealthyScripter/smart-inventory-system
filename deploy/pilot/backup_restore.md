@@ -20,8 +20,10 @@ No VPS operations are authorized yet. Commands below apply only to the explicitl
 Schedule the brief outage for **one selected project**. Use an existing approved backup directory with restrictive permissions, enough space and encrypted IONOS coverage. Example operator commands:
 
 ```bash
+set -euo pipefail
 umask 077
 BACKUP_DIR=/var/backups/smart-suite/SELECTED-PROJECT/APPROVED-TIMESTAMP
+test ! -e "$BACKUP_DIR"
 mkdir -p "$BACKUP_DIR"
 compose stop web worker
 compose ps
@@ -37,7 +39,7 @@ cp "$ENV_FILE" "$BACKUP_DIR/instance.env"
 compose up -d web worker
 ```
 
-Check **every** command's exit status and archive size; stop on errors and investigate before declaring success. The dump loop is not a transactional shell wrapper. Do not continue to tar/start or publish an incomplete bundle after a failure. No passwords belong in process arguments or pg_dump command lines; execution as the trusted operator inside the database container uses its local administration connection. Record actual stop/resume times, image digest, configured database role and backup completion. Only publish a completion marker after checksum/archive checks pass. Do not list or store secret contents in the manifest.
+Check **every** command's exit status and archive size; stop on errors and investigate before declaring success. The dedicated shell uses fail-fast settings; the dump loop is not a multi-database transaction. Do not continue to tar/start or publish an incomplete bundle after a failure. No passwords belong in process arguments or pg_dump command lines; execution as the trusted operator inside the database container uses its local administration connection. Record actual stop/resume times, image digest, configured database role and backup completion. Only publish a completion marker after checksum/archive checks pass. Do not list or store secret contents in the manifest.
 
 Configure the **existing** IONOS plan to include completed bundles and separately encrypted configuration/secret recovery material. Confirm its exact product, encryption, retention, coverage, destination and restore behavior; no access was supplied during preparation. Proposed initial decision points: daily consistent bundles and before releases; 7 daily/4 weekly/3 monthly generations if existing quota permits; target daily-data RPO and an agreed measured RTO. These are proposals, not verified service guarantees. More frequent recovery points require an approved backup schedule/capacity policy; no PITR/WAL infrastructure is introduced here.
 
@@ -58,7 +60,7 @@ Configure the **existing** IONOS plan to include completed bundles and separatel
    Stop on the first error. Preserve the failed isolated target for investigation; never infer a successful restore from partial output. Avoid extracting an untrusted archive; verify it has only relative Active Storage paths and no traversal entries. Verify restored ownership/readability by the image UID 1000.
 5. Verify exact row counts and representative stored values, all blob/file checksums, foreign keys, sequences, history trigger definitions and guard behavior. Authenticate afresh and test public Inventory browsing and image retrieval, Property manager/tenant own records and private lease PDF, Patient staff/own-record access and corrected observation history. Verify cross-patient/tenant/organization denial. A matching row count alone is insufficient.
 6. Start the isolated web service and exercise writes using fictional records, then restart it and retrieve them again. Test the worker against the controlled mail sink, inspect pending/retry state and ensure no duplicate stock/receipt effects. Do not start a restored worker against live SMTP without reviewing pending jobs; recovery may replay external email even though database state is consistent.
-7. Record adapter/server/client versions, backup and restore duration, counts/checksums, functional/auth checks, RPO/RTO achieved and failures. Download/restore through IONOS must be separately witnessed on the authorized infrastructure. A local rehearsal does not certify the provider's recovery service or the proposed Docker/PostgreSQL 17 runtime.
+7. Record adapter/server/client versions, backup and restore duration, counts/checksums, functional/auth checks, RPO/RTO achieved and failures. Download/restore through IONOS must be separately witnessed on the authorized infrastructure. The actual Docker/PostgreSQL 17.12 and production-image rehearsal is now recorded in [the final verification report](../../docs/pilot_deployment_preparation.md#11-final-production-image-verification--27-december-2026). It does not certify the provider's recovery service.
 
 ## Rollback
 
