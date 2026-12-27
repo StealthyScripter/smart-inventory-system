@@ -1,0 +1,14 @@
+<% if @workspace_level == "property" %>
+  <% if @section == "profile" %><%= render "profile" %>
+  <% elsif @section == "units" %><%= render "units" %>
+  <% elsif @section == "maintenance" %><%= render "maintenance" %>
+  <% elsif @section == "payments" %><%= render "payments" %>
+  <% end %>
+<% else %>
+  <% if @section == "tenants" %><%= render "unit_tenants" %>
+  <% elsif @section == "condition" %><%= render "unit_condition" %>
+  <% elsif @section == "lease" %><%= render "unit_lease" %>
+  <% elsif @section == "payments" %><%= render "unit_payments" %>
+  <% elsif @section == "maintenance" %><%= render "unit_maintenance" %>
+  <% end %>
+<% end %>

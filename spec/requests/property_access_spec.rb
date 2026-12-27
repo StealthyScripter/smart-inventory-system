@@ -15,7 +15,9 @@ RSpec.describe "Explicit Property roles", type: :request do
     expect(response).to have_http_status(:forbidden)
     PropertyMembership.create!(account: account, user: manager)
     get property_root_path
-    expect(response.body).to include("Property Manager", "Property overview")
+    expect(response).to redirect_to(property_projects_path)
+    follow_redirect!
+    expect(response.body).to include("Projects", "Fictional house")
     get property_properties_path
     expect(response.body).to include("Fictional house")
   end

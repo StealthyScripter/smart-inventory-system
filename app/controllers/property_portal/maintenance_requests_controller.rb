@@ -10,6 +10,7 @@ module PropertyPortal
     end
     def new
       @request = MaintenanceRequest.new(reported_on: Date.current, contact_channel: property_manager? ? "phone" : "tenant_workspace")
+      @request.property = Property.where(account: property_account).find(params[:property_id]) if property_manager? && params[:property_id].present?
     end
     def edit
       return head :forbidden unless property_manager?
@@ -56,7 +57,7 @@ module PropertyPortal
       render :new, status: :conflict
     end
     def destination(record)
-      property_manager? ? property_maintenance_request_path(record) : "/property/tenant/maintenance_requests/#{record.id}"
+      property_manager? ? property_maintenance_request_path(record, **manager_record_context_options(record)) : "/property/tenant/maintenance_requests/#{record.id}"
     end
     helper_method :destination
   end

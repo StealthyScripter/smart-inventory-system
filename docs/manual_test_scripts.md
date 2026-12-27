@@ -192,3 +192,18 @@ Use the dedicated fictional Patient database and separate real Provider, clinic 
 | Persistence | Record identifiers and exact values, restart only the Patient process using the same database, sign in anew and retrieve observations, source flags, amended notes, reconciliation history and appointment statuses. |
 
 Unsupported prototype fields/modules and actual results are documented in [the Patient workspace register](patient_workspace_register.md). No production deployment or external health/payment integration is part of this work.
+
+## Contextual Property Manager workspace
+
+Use fictional data and an explicitly authorized Property Manager, another organization's manager and a Tenant. Never reset a working database to prepare this walkthrough.
+
+1. Sign in as Manager; confirm Projects (or explicit authorized workspace selection), only Projects/Profile primary navigation, three accurate summary cards, search, labelled archived records and Add Property. Compare 390/768/1440px rendering with the approved prototype structure.
+2. Open a card; confirm property identity, four tabs, current-period outstanding rent and immediately visible submitted requests. Edit property details and return to its profile. Verify another organization's IDs and forged context parameters return 404.
+3. Open Units; test All/Occupied/Vacant and unit/tenant search. Unknown occupancy must not match Vacant. Open Unit and confirm its five tabs, parent breadcrumb and same existing property identity. This installation has one rental record per Property; independent Add Unit is unsupported.
+4. Open a tenant's name; review current/history contact details, edit permitted fields and save back to the unit. Add another fictional tenant using the scoped form. Preserve legacy co-tenant lease links and historical move-out/status information.
+5. Open Lease; create an existing-style lease with an uploaded fictional PDF, view/download through the private document route, review/edit supported fields, open linked renewal and use existing termination/status controls. Finalized dates/documents must remain retained. Foreign tenants must not download the file.
+6. Record a condition with a synthetic photo; review it and append a correction/repair follow-up with a reason. Confirm the original and file remain intact. Tenant release remains explicit and tied to tenancy/lease authorization.
+7. Create maintenance from the unit. Confirm the same request ID appears in the property log and profile's New section. Filter/search, add communication, advance existing statuses, record resolution notes and inspect manager-only status/work history. Tenant views must exclude private notes/messages/audit details.
+8. Open Payments; choose an obligation period, review tenant/unit rent and separate deposit rows. Record an obligation through the existing form, then a partial manual receipt. Confirm balances at property and unit levels agree; exact retries must not add a second receipt. Open/print existing history. No online collection or automatic charges occur.
+9. Open Profile, inspect identity/organization, workspace/recovery links and existing manager invitation controls; preserve last-manager protection. Sign out. Sign in as Tenant and verify the unchanged own-tenancy interface, released files/history and denied manager routes.
+10. Restart only the test preview against the same isolated database, sign in afresh, retrieve records/files and confirm exact balances/history. Run full SQLite/PostgreSQL suites to cover Inventory and Patient regressions. Record browser observations separately from automated results.

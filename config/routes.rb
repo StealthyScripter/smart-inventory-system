@@ -42,6 +42,10 @@ Rails.application.routes.draw do
   patch "property/password", to: "property_portal/passwords#update"
   namespace :property_portal, path: "property", as: :property do
     root "overview#index"
+    get "projects", to: "manager_workspace#index", as: :projects
+    get "projects/:property_id/unit(/:section)", to: "manager_workspace#unit", as: :unit_workspace
+    get "projects/:property_id(/:section)", to: "manager_workspace#show", as: :project
+    get "profile", to: "manager_workspace#profile", as: :profile
     get "tenant", to: "tenancy#show"
     patch "tenant", to: "tenancy#update"
     resource :workspace, only: [:show, :update], controller: "workspaces"

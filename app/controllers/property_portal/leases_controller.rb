@@ -52,7 +52,7 @@ module PropertyPortal
         PropertyUploads.attach!(@lease, params[:files], actor: current_user)
         AuditLog.record!(actor: current_user, auditable: @lease, action: "property_lease_saved", details: { changes: @lease.previous_changes, tenants: ids })
       end
-      redirect_to property_lease_path(@lease), notice: "Lease saved; existing documents retained.", status: :see_other
+      redirect_to property_lease_path(@lease, **manager_record_context_options(@lease)), notice: "Lease saved; existing documents retained.", status: :see_other
     rescue ActiveRecord::RecordInvalid, ArgumentError => error
       @lease.errors.add(:base, error.message) if @lease.errors.empty?
       render :new, status: :unprocessable_content

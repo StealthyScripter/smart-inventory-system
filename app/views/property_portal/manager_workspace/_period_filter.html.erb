@@ -1,0 +1,1 @@
+<%= form_with url: property_workspace_path_for(@section), method: :get, class: "property-toolbar" do |f| %><%= f.label :period, "Rent period" %><%= f.select :period, [["All periods", "all"], *@period_options.map { |period| [Date.strptime(period, "%Y-%m").strftime("%B %Y"), period] }], selected: @period %><%= f.submit "Apply" %><% end %>

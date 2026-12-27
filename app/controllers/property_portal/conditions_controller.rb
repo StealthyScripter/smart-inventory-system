@@ -12,6 +12,7 @@ module PropertyPortal
     end
     def new
       @condition = PropertyCondition.new(inspection_date: Date.current, record_type: property_manager? ? "move_in" : "damage")
+      @condition.property = Property.where(account: property_account).find(params[:property_id]) if property_manager? && params[:property_id].present?
       if params[:previous_id].present? && property_manager?
         @condition.previous = scope.find(params[:previous_id])
         @condition.assign_attributes(@condition.previous.attributes.slice("property_id", "tenant_id", "property_lease_id", "area", "item"))
@@ -47,7 +48,7 @@ module PropertyPortal
       property_manager? ? records : records.where(property: property_tenant.property)
     end
     def destination(record)
-      property_manager? ? property_condition_path(record) : "/property/tenant/conditions/#{record.id}"
+      property_manager? ? property_condition_path(record, **manager_record_context_options(record)) : "/property/tenant/conditions/#{record.id}"
     end
     helper_method :destination
   end
