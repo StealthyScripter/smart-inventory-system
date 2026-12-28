@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_210000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_160000) do
   create_table "account_memberships", force: :cascade do |t|
     t.integer "account_id", null: false
     t.integer "user_id", null: false
@@ -214,6 +214,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_210000) do
     t.index ["account_id"], name: "index_clinic_services_on_account_id"
   end
 
+  create_table "clinical_measurement_settings", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.string "measurement_type", null: false
+    t.string "display_name", null: false
+    t.string "category", null: false
+    t.string "preferred_unit", null: false
+    t.decimal "lower_limit", precision: 24, scale: 8
+    t.decimal "upper_limit", precision: 24, scale: 8
+    t.string "reference_source"
+    t.string "reference_context"
+    t.boolean "available", default: true, null: false
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "measurement_type"], name: "practice_measurement_identity", unique: true
+    t.index ["account_id"], name: "index_clinical_measurement_settings_on_account_id"
+    t.check_constraint "(lower_limit IS NULL AND upper_limit IS NULL) OR (lower_limit IS NOT NULL AND upper_limit IS NOT NULL AND lower_limit <= upper_limit)", name: "practice_reference_order"
+  end
+
   create_table "clinical_releases", force: :cascade do |t|
     t.integer "account_id", null: false
     t.integer "patient_id", null: false
@@ -360,9 +379,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_210000) do
     t.integer "lock_version", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "property_unit_id"
     t.index ["account_id"], name: "index_maintenance_requests_on_account_id"
     t.index ["id", "property_id", "account_id"], name: "index_maintenance_property_owner", unique: true
     t.index ["property_id"], name: "index_maintenance_requests_on_property_id"
+    t.index ["property_unit_id"], name: "index_maintenance_requests_on_property_unit_id"
     t.index ["reporter_id"], name: "index_maintenance_requests_on_reporter_id"
     t.index ["responsible_user_id"], name: "index_maintenance_requests_on_responsible_user_id"
     t.index ["tenant_id"], name: "index_maintenance_requests_on_tenant_id"
@@ -823,11 +844,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_210000) do
     t.text "follow_up_reason"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "property_unit_id"
     t.index ["account_id"], name: "index_property_conditions_on_account_id"
     t.index ["id", "property_id", "account_id"], name: "index_property_condition_owner", unique: true
     t.index ["previous_id"], name: "index_property_conditions_on_previous_id"
     t.index ["property_id"], name: "index_property_conditions_on_property_id"
     t.index ["property_lease_id"], name: "index_property_conditions_on_property_lease_id"
+    t.index ["property_unit_id"], name: "index_property_conditions_on_property_unit_id"
     t.index ["reporter_id"], name: "index_property_conditions_on_reporter_id"
     t.index ["tenant_id"], name: "index_property_conditions_on_tenant_id"
     t.check_constraint "previous_id IS NULL OR previous_id < id", name: "property_condition_acyclic"
@@ -875,11 +898,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_210000) do
     t.integer "lock_version", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "property_unit_id"
     t.index ["account_id"], name: "index_property_leases_on_account_id"
     t.index ["id", "property_id", "account_id"], name: "index_lease_property_owner", unique: true
     t.index ["identifier"], name: "index_property_leases_on_identifier", unique: true
     t.index ["previous_id"], name: "index_property_leases_on_previous_id"
     t.index ["property_id"], name: "index_property_leases_on_property_id"
+    t.index ["property_unit_id"], name: "index_property_leases_on_property_unit_id"
   end
 
   create_table "property_memberships", force: :cascade do |t|
@@ -918,6 +943,28 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_210000) do
     t.index ["recorder_id"], name: "index_property_payment_events_on_recorder_id"
     t.index ["rent_entry_id"], name: "index_property_payment_events_on_rent_entry_id"
     t.index ["tenant_id"], name: "index_property_payment_events_on_tenant_id"
+  end
+
+  create_table "property_units", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.integer "property_id", null: false
+    t.string "identifier", null: false
+    t.string "name", null: false
+    t.string "occupancy_status", default: "unknown", null: false
+    t.decimal "rental_amount", precision: 12, scale: 2
+    t.boolean "standalone", default: false, null: false
+    t.boolean "default_unit", default: false, null: false
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_property_units_on_account_id"
+    t.index ["id", "property_id", "account_id"], name: "property_unit_identity", unique: true
+    t.index ["identifier"], name: "index_property_units_on_identifier", unique: true
+    t.index ["property_id", "name"], name: "index_property_units_on_property_id_and_name", unique: true
+    t.index ["property_id"], name: "index_property_units_on_property_id"
+    t.index ["property_id"], name: "one_default_property_unit", unique: true, where: "default_unit = true"
+    t.check_constraint "occupancy_status IN ('occupied','vacant','unknown')", name: "unit_occupancy_valid"
+    t.check_constraint "rental_amount IS NULL OR (rental_amount >= 0 AND rental_amount < 10000000000)", name: "unit_rent_valid"
   end
 
   create_table "purchase_order_items", force: :cascade do |t|
@@ -1003,10 +1050,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_210000) do
     t.string "currency", null: false
     t.date "due_on"
     t.text "notes"
+    t.integer "property_unit_id"
     t.index ["account_id"], name: "index_rent_entries_on_account_id"
     t.index ["id", "tenant_id", "account_id", "property_id"], name: "index_rent_entry_owner", unique: true
     t.index ["property_id"], name: "index_rent_entries_on_property_id"
     t.index ["property_lease_id"], name: "index_rent_entries_on_property_lease_id"
+    t.index ["property_unit_id"], name: "index_rent_entries_on_property_unit_id"
     t.index ["tenant_id", "period", "charge_type"], name: "index_property_charge_period", unique: true
     t.index ["tenant_id"], name: "index_rent_entries_on_tenant_id"
     t.check_constraint "amount_due >= 0 AND amount_paid >= 0 AND amount_paid <= amount_due", name: "rent_valid_amounts"
@@ -1353,9 +1402,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_210000) do
     t.date "move_out_date"
     t.string "status", default: "active", null: false
     t.text "notes"
+    t.integer "property_unit_id"
     t.index ["account_id"], name: "index_tenants_on_account_id"
     t.index ["id", "account_id"], name: "index_tenants_on_id_and_account_id", unique: true
     t.index ["property_id"], name: "index_tenants_on_property_id"
+    t.index ["property_unit_id"], name: "index_tenants_on_property_unit_id"
   end
 
   create_table "treatment_activities", force: :cascade do |t|
@@ -1511,6 +1562,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_210000) do
   add_foreign_key "clinic_memberships", "accounts"
   add_foreign_key "clinic_memberships", "users"
   add_foreign_key "clinic_services", "accounts"
+  add_foreign_key "clinical_measurement_settings", "accounts"
   add_foreign_key "clinical_releases", "accounts"
   add_foreign_key "clinical_releases", "patients"
   add_foreign_key "clinical_releases", "patients", column: ["patient_id", "account_id"], primary_key: ["id", "account_id"]
@@ -1544,6 +1596,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_210000) do
   add_foreign_key "maintenance_requests", "accounts"
   add_foreign_key "maintenance_requests", "properties"
   add_foreign_key "maintenance_requests", "properties", column: ["property_id", "account_id"], primary_key: ["id", "account_id"]
+  add_foreign_key "maintenance_requests", "property_units", column: ["property_unit_id", "property_id", "account_id"], primary_key: ["id", "property_id", "account_id"]
   add_foreign_key "maintenance_requests", "tenants"
   add_foreign_key "maintenance_requests", "tenants", column: ["tenant_id", "account_id"], primary_key: ["id", "account_id"]
   add_foreign_key "maintenance_requests", "users", column: "reporter_id"
@@ -1627,6 +1680,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_210000) do
   add_foreign_key "property_conditions", "property_conditions", column: ["previous_id", "property_id", "account_id"], primary_key: ["id", "property_id", "account_id"]
   add_foreign_key "property_conditions", "property_leases"
   add_foreign_key "property_conditions", "property_leases", column: ["property_lease_id", "property_id", "account_id"], primary_key: ["id", "property_id", "account_id"]
+  add_foreign_key "property_conditions", "property_units", column: ["property_unit_id", "property_id", "account_id"], primary_key: ["id", "property_id", "account_id"]
   add_foreign_key "property_conditions", "tenants"
   add_foreign_key "property_conditions", "tenants", column: ["tenant_id", "account_id"], primary_key: ["id", "account_id"]
   add_foreign_key "property_conditions", "users", column: "reporter_id"
@@ -1640,6 +1694,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_210000) do
   add_foreign_key "property_leases", "properties"
   add_foreign_key "property_leases", "properties", column: ["property_id", "account_id"], primary_key: ["id", "account_id"]
   add_foreign_key "property_leases", "property_leases", column: "previous_id"
+  add_foreign_key "property_leases", "property_units", column: ["property_unit_id", "property_id", "account_id"], primary_key: ["id", "property_id", "account_id"]
   add_foreign_key "property_memberships", "accounts"
   add_foreign_key "property_memberships", "users"
   add_foreign_key "property_payment_events", "accounts"
@@ -1648,6 +1703,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_210000) do
   add_foreign_key "property_payment_events", "rent_entries", column: ["rent_entry_id", "tenant_id", "account_id", "property_id"], primary_key: ["id", "tenant_id", "account_id", "property_id"]
   add_foreign_key "property_payment_events", "tenants"
   add_foreign_key "property_payment_events", "users", column: "recorder_id"
+  add_foreign_key "property_units", "accounts"
+  add_foreign_key "property_units", "properties", column: ["property_id", "account_id"], primary_key: ["id", "account_id"]
   add_foreign_key "purchase_order_items", "products"
   add_foreign_key "purchase_order_items", "purchase_orders"
   add_foreign_key "purchase_orders", "accounts"
@@ -1666,6 +1723,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_210000) do
   add_foreign_key "rent_entries", "properties", column: ["property_id", "account_id"], primary_key: ["id", "account_id"]
   add_foreign_key "rent_entries", "property_leases"
   add_foreign_key "rent_entries", "property_leases", column: ["property_lease_id", "property_id", "account_id"], primary_key: ["id", "property_id", "account_id"]
+  add_foreign_key "rent_entries", "property_units", column: ["property_unit_id", "property_id", "account_id"], primary_key: ["id", "property_id", "account_id"]
   add_foreign_key "rent_entries", "tenants"
   add_foreign_key "rent_entries", "tenants", column: ["tenant_id", "account_id"], primary_key: ["id", "account_id"]
   add_foreign_key "reports", "accounts"
@@ -1725,6 +1783,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_210000) do
   add_foreign_key "tenants", "accounts"
   add_foreign_key "tenants", "properties"
   add_foreign_key "tenants", "properties", column: ["property_id", "account_id"], primary_key: ["id", "account_id"]
+  add_foreign_key "tenants", "property_units", column: ["property_unit_id", "property_id", "account_id"], primary_key: ["id", "property_id", "account_id"]
   add_foreign_key "treatment_activities", "accounts"
   add_foreign_key "treatment_activities", "appointments"
   add_foreign_key "treatment_activities", "medication_records"
@@ -1760,6 +1819,8 @@ ClinicHistoryProtection.install(ActiveRecord::Base.connection)
 
 require Rails.root.join("lib/merchant_history_protection").to_s
 MerchantHistoryProtection.install(ActiveRecord::Base.connection)
+require Rails.root.join("lib/property_unit_protection").to_s
+PropertyUnitProtection.install(ActiveRecord::Base.connection)
 
 require Rails.root.join("lib/property_history_protection").to_s
 PropertyHistoryProtection.install(ActiveRecord::Base.connection)

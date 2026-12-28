@@ -33,16 +33,19 @@ RSpec.describe "Concurrent property manual receipt recording" do
         ActiveRecord::Base.transaction do
           connection = ActiveRecord::Base.connection
           connection.execute "ALTER TABLE property_payment_events DISABLE TRIGGER USER"
+          connection.execute "ALTER TABLE property_units DISABLE TRIGGER USER"
           begin
             AuditLog.where(actor: user).delete_all
             PropertyPaymentEvent.where(account: account).delete_all
             RentEntry.where(account: account).delete_all
             Tenant.where(account: account).delete_all
+            PropertyUnit.where(account: account).delete_all
             Property.where(account: account).delete_all
             PropertyMembership.where(account: account).delete_all
             account.destroy!
             user.destroy!
           ensure
+            connection.execute "ALTER TABLE property_units ENABLE TRIGGER USER"
             connection.execute "ALTER TABLE property_payment_events ENABLE TRIGGER USER"
           end
         end

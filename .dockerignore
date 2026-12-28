@@ -56,3 +56,12 @@
 **/.env*
 **/*.env
 **/secrets/
+
+# Production pilot images contain runtime code, not test fixtures or demo credentials.
+/spec/
+/test/
+/docs/
+/AGENTS.md
+/README.md
+/db/seeds.rb
+/app/services/demo_marketplace_seed.rb

@@ -1,15 +1,15 @@
 <h1>Patient Information Tracking</h1>
 <%= form_with url: patient_observations_path, method: :get do |f| %>
-  <%= f.label :patient_id, "Select patient" %><%= f.select :patient_id, @patients.map { |p| ["#{p.name} (#{p.identifier})", p.id] }, { selected: @patient&.id, include_blank: "Select patient" }, required: true %><%= f.submit "Open patient" %>
+  <%= f.label :patient_id, "Select patient" %><%= f.select :patient_id, @patients.map { |p| [p.name, p.id] }, { selected: @patient&.id, include_blank: "Select patient" }, required: true %><%= f.submit "Open patient" %>
 <% end %>
 <% if @patient %>
-  <h2><%= link_to @patient.name, patient_patient_path(@patient) %></h2><p><%= @patient.identifier %> · Dates and times use UTC.</p>
+  <h2><%= link_to @patient.name, patient_patient_path(@patient) %></h2><p>Times · Africa/Nairobi (EAT).</p>
   <%= link_to "Record observations", patient_chart_path(@patient, section: "flowsheets", record: "1"), class: "btn btn-primary" %>
   <h2>Latest recorded observations and comparison</h2>
   <p>Corrected originals are excluded from latest values, comparisons, charts and calculations.</p>
   <% if @latest.empty? %><p>No observations recorded.</p><% end %>
   <div class="table-container"><table><thead><tr><th>Measurement</th><th>Current</th><th>Previous</th><th>Change</th><th>Observed at</th></tr></thead><tbody>
-  <% @latest.each do |type,rows| %><% current, previous = rows.first(2) %><tr><td><%= type.humanize %></td><td><%= current.value %> <%= current.unit %></td><td><%= previous ? "#{previous.value} #{previous.unit}" : "Unavailable" %></td><td><%= current.numeric_value && previous&.numeric_value ? (current.numeric_value - previous.numeric_value).round(2).to_s("F") : "Unavailable" %></td><td><%= current.observed_at %></td></tr><% end %>
+  <% @latest.each do |type,rows| %><% current, previous = rows.first(2) %><tr><td><%= type.humanize %></td><td><%= current.value %> <%= current.unit %></td><td><%= previous ? "#{previous.value} #{previous.unit}" : "Unavailable" %></td><td><%= current.numeric_value && previous&.numeric_value ? (current.numeric_value - previous.numeric_value).round(2).to_s("F") : "Unavailable" %></td><td><%= clinical_stamp(current.observed_at) %></td></tr><% end %>
   </tbody></table></div>
   <h2>Calculated values</h2><p>All effective history is used, independent of the filters below. Weight and HbA1c changes compare first and latest observations. BMI uses latest weight and height, which may have different dates. Blood pressure formulas require components with identical observation times. Glucose average combines fasting and random results. These are arithmetic summaries.</p>
   <dl><% @calculations.each do |label,value| %><dt><%= label %></dt><dd><%= value.nil? ? "Unavailable" : number_with_precision(value, precision: 2, strip_insignificant_zeros: true) %></dd><% end %></dl>
@@ -44,7 +44,7 @@
   <h2>Historical observations and corrections</h2>
   <% if @history.empty? %><p>No matching records.</p><% end %>
   <div class="table-container"><table><thead><tr><th>ID / measurement</th><th>Recorded value</th><th>Observed at</th><th>Staff / source</th><th>Notes</th><th>Correction history</th></tr></thead><tbody>
-  <% @history.each do |r| %><tr><td>#<%= r.id %> · <%= r.measurement_type.humanize %></td><td><%= r.value %> <%= r.unit %></td><td><%= r.observed_at %></td><td><%= r.recorder.full_name %> · <%= r.source %><br>Entered <%= r.created_at %></td><td><%= r.notes %></td><td>
+  <% @history.each do |r| %><tr><td>#<%= r.id %> · <%= r.measurement_type.humanize %></td><td><%= r.value %> <%= r.unit %></td><td><%= clinical_stamp(r.observed_at) %></td><td><%= r.recorder.full_name %> · <%= r.source %><br>Entered <%= clinical_stamp(r.created_at) %></td><td><%= r.notes %></td><td>
     <p>Normalized: <%= r.normalized_value %> <%= r.normalized_unit %> · <%= r.normalization_method %> · <%= r.verification_status.humanize %></p>
     <% if clinic_can?(:observations) %>
       <%= form_with url: patient_observation_reviews_path do |f| %><%= f.hidden_field :patient_id, value: @patient.id %><%= f.hidden_field :observation_id, value: r.id %><%= f.select :status, [["Verify", "verified"], ["Reject", "rejected"]] %><%= f.text_field :notes, placeholder: "Review notes" %><%= f.submit "Record review" %><% end %>

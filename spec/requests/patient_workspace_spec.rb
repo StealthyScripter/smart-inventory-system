@@ -14,9 +14,9 @@ RSpec.describe "Simplified clinical workspace", type: :request do
   it "shows the requested provider navigation and consistent chart header" do
     get patient_patient_path(patient)
     expect(response).to have_http_status(:ok)
-    expect(response.body).to include("Patient information", "Flowsheets", "Results", "MAR", "Prevention", patient.identifier)
+    expect(response.body).to include("Patient information", "Flowsheets", "Results", "MAR", "Prevention", patient.name)
     get patient_chart_path(patient, section: "flowsheets", record: "1")
-    expect(response.body).to include("Observation time", "Save observations", "flowsheet[entries][weight][value]")
+    expect(response.body).to include("Date and time", "Save observations", "flowsheet[entries][weight][value]")
     expect(response.body).not_to include('required="required" name="flowsheet[entries][weight][value]"')
     get patient_profile_path
     expect(response).to have_http_status(:ok)
@@ -121,9 +121,9 @@ RSpec.describe "Simplified clinical workspace", type: :request do
       post patient_chart_path(patient, section: "flowsheets"), params: { flowsheet: { token: SecureRandom.uuid,
         observed_at: "2026-12-01T08:15", entries: { systolic_bp: { value: "120" }, diastolic_bp: { value: "80" } } } }
       expect(response).to have_http_status(:see_other)
-      expect(patient.patient_observations.pluck(:observed_at).uniq).to eq([Time.utc(2026, 12, 1, 13, 15)])
-      get patient_chart_path(patient, section: "flowsheets", record: "1")
-      expect(response.body).to include("America/New_York", "08:15")
+      expect(patient.patient_observations.pluck(:observed_at).uniq).to eq([Time.utc(2026, 12, 1, 5, 15)])
+      get patient_chart_path(patient, section: "flowsheets")
+      expect(response.body).to include("08:15 EAT")
     end
     record({ "weight" => { value: "76" } }, observed_at: 1.day.from_now.iso8601)
     expect(response).to have_http_status(:unprocessable_content)

@@ -22,8 +22,9 @@ RSpec.describe "Approved Patient interface", type: :request do
     [provider, administrator].each do |user|
       login(user)
       get patient_root_path
+      follow_redirect! if user == administrator
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("Today's schedule", "/patient/reports")
+      expect(response.body).to include(user == administrator ? "Appointments" : "Today's schedule", "/patient/reports")
       expect(response.body).not_to include("stat-card", "Appointment status (current month)", "Additional practice summaries")
     end
   end

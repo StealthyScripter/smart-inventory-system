@@ -16,7 +16,7 @@ module PatientPortal
         "Recognized revenue", "Provider utilization (%)", "Completion rate (%)", "Cancellation rate (%)", "No-show rate (%)",
         *Appointment::STATUSES.map { |state| "#{state.humanize} appointments" })
       @definitions = @report.definitions.slice("Active patients", "Rates", "Financial reporting", "Revenue")
-      @definitions["Period"] = "Inclusive UTC #{first} through #{last}. Status and provider filters apply to appointment counts only. Registrations and financial totals are clinic-wide."
+      @definitions["Period"] = "Inclusive #{Time.zone.name} #{first} through #{last}. Status and provider filters apply to appointment counts only. Registrations and financial totals are clinic-wide."
       @definitions["Provider utilization"] = "Unavailable: no availability schedule is recorded; appointment counts do not measure performance."
       if request.format.csv?
         csv = CSV.generate do |out|

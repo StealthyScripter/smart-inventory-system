@@ -1,6 +1,9 @@
 module PatientPortal
   class DashboardController < BaseController
     def index
+      if clinic_role != "physician" && clinic_can?(:appointments)
+        return redirect_to patient_appointments_path, status: :see_other
+      end
       @appointments = Appointment.where(account: clinic_account, starts_at: Time.current.all_day).includes(:patient, :physician).order(:starts_at)
       @appointments = @appointments.where(physician: current_user) if clinic_role == "physician"
       @appointments = @appointments.limit(20)

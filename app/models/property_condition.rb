@@ -1,5 +1,6 @@
 class PropertyCondition < ApplicationRecord
   include AccountOwnedLink
+  include PropertyUnitAssignment
   TYPES = %w[move_in periodic move_out damage maintenance].freeze
   CATEGORIES = %w[good fair poor damaged requires_maintenance].freeze
   belongs_to :account

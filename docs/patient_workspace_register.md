@@ -86,3 +86,21 @@ The prototype's fictional-data notice/footer, unrestricted simulated role select
 | Preserved work | `db/schema.rb` is byte-identical to the pre-existing schema snapshot (SHA-256 `36b4c2b87ecc80740ac0b373538f6e7489f58c7349ef5d220744c28d6a2b5f79`) and remains excluded from this commit. Deployment files and Inventory/Property implementation remain untouched. |
 
 Ignored evidence is under `tmp/patient-final`; no database, credentials, source-repository access token, export, screenshot, generated dependency or log is committed. A browser script quoting error was corrected before resuming form checks. An initial disposable PostgreSQL cluster used SQL_ASCII, which prevented Rails test database preparation; the final cluster explicitly uses UTF-8. One preceding PostgreSQL run hit the existing randomized test-email collision in a merchant fixture; the final complete rerun passed without altering that unrelated helper. No remaining blocking failure was observed within this approved interface scope. Exhaustive accessibility/load and additional browser engines were not tested.
+
+## Final compact-grid correction — 27 December 2026
+
+Historical values are read-only spreadsheet cells. The recording column contains compact value inputs and hidden existing metadata; one on-demand dialog edits supported units and provider-confirmed sample intervals. Notes remain the final row. Existing observation categories are grouped, including related laboratory tests; unsupported Intake & Output/imaging modules remain unavailable. Staff and released own-patient grids retain source intervals, original units, provenance and in-chart trends.
+
+Browser review exposed joined-row pagination truncating fourteen dates to two on a multi-observation chart, with no Older columns link. The focused reproducer failed before the minimal distinct-timestamp query correction. Both grids now paginate twelve distinct timestamps while retaining their original authorization/release scopes. New request coverage checks compact controls, high/low flags, staff/own-patient pagination and Nairobi display of unchanged UTC timestamps. Consolidated final acceptance evidence and release status are recorded in the suite acceptance register when complete; this correction alone is not a deployment certification.
+
+## Final release timestamp verification — 27 December 2026
+
+No clinical runtime behavior changed. A focused request regression confirms Nairobi-local midnight recording, previous-day UTC storage, same-day chart filtering and preservation after leaving the zone scope. Compact-grid/workspace specs pass 15 examples on each adapter. The actual production image still defaults to UTC; there is no per-clinic timezone field/environment setting. See section 13 of [the deployment report](pilot_deployment_preparation.md) for the operator timezone decision and security gates.
+
+## Professional presentation refinement — 28 December 2026
+
+The latest presentation/behavior requirements supersede earlier prototype column/navigation/timezone descriptions. See [the consolidated current register](acceptance_review_register.md) for the exact changes, passing regression/browser evidence, EAT request handling, preserved permissions/history and the explicit multi-unit/configurable-catalog gaps. No Inventory changes, dependencies, migrations or role changes. Ready for final manual review, not a rebuilt production-image certification.
+
+## Authorized practice catalog completion — 28 December 2026
+
+Migration `20261228160000` adds organization-scoped recording preferences for supported measurement identities. Provider-only contextual editing supports display name, existing category, validated units, availability and documented optional reference defaults. Per-patient/sample confirmation remains required; result-specific laboratory ranges take precedence. Saved observations snapshot reference source/context/version and retain original units/values independently of later settings. Historical chart groups, release, correction, audit and patient access behavior remain. No additional observation identities, decision support or custom-field engine was added. See [measurement conventions](patient_measurements.md) for usage and the consolidated acceptance/deployment reports for actual verification.

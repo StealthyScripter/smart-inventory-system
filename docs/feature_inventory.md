@@ -64,3 +64,7 @@ The [current completion register](patient_completion_register.md) records exact 
 ## Smart Property completion — supersedes the ten-module baseline
 
 Smart Property now has only Property Manager and Tenant operational experiences, explicit organization/tenancy grants, essential property/tenant metadata, multi-tenant leases and protected documents, maintenance/status/messages/photos, manual rent/deposit receipts/corrections and balances, and immutable released condition/damage history. Existing cumulative rent records and public Inventory images are preserved. Tenant backend projections and downloads exclude other tenancy/internal records. No collection gateway, enterprise analytics, liability decision, automatic late fees or legal document generation was introduced. See [Property verification](property_completion_register.md) and [the consolidated register](suite_completion_register.md).
+
+## Final frozen-pilot interface acceptance — 27 December 2026
+
+The [suite acceptance register](acceptance_review_register.md) records the complete implemented-page/role catalog, 224/224 page renders and 959/959 authorized desktop role cases, named browser workflows, full adapter regressions, compact clinical corrections, local production-image recovery/isolation evidence and explicit unverified interaction/security/VPS gates. Generated screenshots and the interactive gallery remain outside Git. Earlier verification counts in this audit are historical.

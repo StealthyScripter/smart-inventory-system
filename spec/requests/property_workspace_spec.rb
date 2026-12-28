@@ -14,20 +14,20 @@ RSpec.describe "Contextual Property Manager workspace", type: :request do
     post "/property/sign_in", params: { email: manager.email, password: "password123" }
   end
 
-  it "opens Projects with scoped cards, search and only two primary navigation links" do
+  it "opens Properties with scoped cards, search and only two primary navigation links" do
     get property_root_path
     expect(response).to redirect_to(property_projects_path)
     follow_redirect!
     expect(response).to have_http_status(:ok)
-    expect(response.body).to include("Fictional Maple", "Occupied units", "New maintenance requests")
+    expect(response.body).to include("Fictional Maple", "Occupied", "New maintenance requests")
     expect(response.body).not_to include("Restricted property")
     nav = Nokogiri::HTML(response.body).at_css(".property-primary-nav")
-    expect(nav.css("a").map(&:text)).to eq(["Projects", "Profile"])
+    expect(nav.css("a").map(&:text)).to eq(["Properties", "Profile"])
     get property_projects_path, params: { q: "no match" }
     expect(response.body).not_to include("Fictional Maple")
     get property_profile_path
     expect(response).to have_http_status(:ok)
-    expect(response.body).to include(manager.email, "Management access")
+    expect(response.body).to include(manager.email, "Team and permissions")
   end
 
   it "renders all authorized property and unit tabs without duplicating records" do
@@ -56,18 +56,18 @@ RSpec.describe "Contextual Property Manager workspace", type: :request do
       get path, params: { status: "completed" }
       expect(response.body).not_to include("Fictional leaking tap")
     end
-    get property_project_path(property)
+    get property_project_path(property, section: "maintenance")
     expect(response.body).to include("Fictional leaking tap")
   end
 
   it "uses explicit occupancy and preserves the single existing rental record" do
     get property_project_path(property, section: "units"), params: { occupancy: "vacant" }
-    expect(response.body).not_to include("Open Unit")
+    expect(response.body).not_to include("Open unit")
     get property_project_path(property, section: "units"), params: { occupancy: "occupied", q: "Resident" }
-    expect(response.body).to include("Open Unit", "Fictional Resident")
+    expect(response.body).to include("Open unit", "Fictional Resident")
     property.update!(occupancy_status: "unknown")
     get property_project_path(property, section: "units"), params: { occupancy: "vacant" }
-    expect(response.body).not_to include("Open Unit")
+    expect(response.body).not_to include("Open unit")
   end
 
   it "reports filtered rent balances without counting deposits or other organizations" do

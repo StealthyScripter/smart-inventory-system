@@ -1,6 +1,6 @@
 module PropertyWorkspaceHelper
-  PROPERTY_LABELS = { "profile" => "Property profile", "units" => "Units", "maintenance" => "Maintenance", "payments" => "Payments" }.freeze
-  UNIT_LABELS = { "tenants" => "Tenants", "condition" => "Condition", "lease" => "Lease", "payments" => "Payments", "maintenance" => "Maintenance" }.freeze
+  PROPERTY_LABELS = { "units" => "Units", "maintenance" => "Maintenance", "payments" => "Payments", "profile" => "Property profile" }.freeze
+  UNIT_LABELS = { "tenants" => "Tenants", "lease" => "Lease", "payments" => "Payments", "maintenance" => "Maintenance", "condition" => "Condition records" }.freeze
 
   def manager_property_context
     return unless property_manager?
@@ -27,8 +27,18 @@ module PropertyWorkspaceHelper
     manager_workspace_level == "unit" ? "tenants" : "profile"
   end
 
+  def manager_unit_context
+    return @workspace_unit if @workspace_unit
+    record = @record || @lease || @condition || @charge
+    record ||= @request if @request.is_a?(MaintenanceRequest)
+    return record.effective_property_unit if record&.persisted? && record.respond_to?(:effective_property_unit)
+    return manager_property_context.property_units.find(params[:context_unit_id]) if manager_property_context && params[:context_unit_id].present?
+    return record.property_unit if record&.respond_to?(:property_unit) && record.property_unit
+    manager_property_context.default_rental_unit if manager_property_context&.property_units&.count == 1
+  end
+
   def manager_context_options(level: manager_workspace_level)
-    manager_property_context ? { manager_workspace: "1", workspace_level: level, context_property_id: manager_property_context.id } : {}
+    manager_property_context ? { manager_workspace: "1", workspace_level: level, context_property_id: manager_property_context.id, context_unit_id: manager_unit_context&.id } : {}
   end
 
   def property_unit_label(record)
@@ -36,6 +46,7 @@ module PropertyWorkspaceHelper
   end
 
   def property_monthly_rent(record)
+    return property_workspace_money(record.rental_amount) if record.is_a?(PropertyUnit) && record.rental_amount
     leases = record.property_leases.where(status: "active").limit(2).to_a
     return "Not recorded" if leases.empty?
     return "Multiple active leases" if leases.size > 1
@@ -60,6 +71,6 @@ module PropertyWorkspaceHelper
 
   def property_workspace_path_for(section, level: manager_workspace_level, **options)
     route = level == "unit" ? :property_unit_workspace_path : :property_project_path
-    public_send(route, manager_property_context, section: section, **options)
+    level == "unit" && manager_unit_context ? property_rental_unit_path(manager_property_context, unit_id: manager_unit_context.id, section: section, **options) : public_send(route, manager_property_context, section: section, **options)
   end
 end

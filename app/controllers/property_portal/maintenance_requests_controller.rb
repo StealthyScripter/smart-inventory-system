@@ -33,10 +33,11 @@ module PropertyPortal
     end
     def persist
       MaintenanceRequest.transaction do
-        fields = property_manager? ? %i[title description category reported_on contact_channel status responsible_user_id resolved_on resolution_notes internal_notes property_id tenant_id lock_version] : %i[title description category]
+        fields = property_manager? ? %i[title description category reported_on contact_channel status responsible_user_id resolved_on resolution_notes internal_notes property_id property_unit_id tenant_id lock_version] : %i[title description category]
         data = params.require(:maintenance_request).permit(*fields)
         if @request.persisted?
           data = data.except(:property_id, :tenant_id)
+        data.delete(:property_unit_id) if @request.persisted?
         elsif property_manager?
           data[:property_id] = Property.where(account: property_account).find(data[:property_id]).id
           data[:tenant_id] = Tenant.where(account: property_account).find(data[:tenant_id]).id if data[:tenant_id].present?

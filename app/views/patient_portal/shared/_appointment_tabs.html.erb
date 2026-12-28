@@ -1,0 +1,1 @@
+<nav class="patient-subtabs" aria-label="Appointment sections"><%= link_to "Appointments", patient_appointments_path, aria: { current: ("page" unless controller_name == "reception") } %><%= link_to "Reception", patient_reception_path, aria: { current: ("page" if controller_name == "reception") } %></nav>

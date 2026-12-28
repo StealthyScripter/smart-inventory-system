@@ -19,6 +19,15 @@ RSpec.describe "Pilot production configuration" do
     end
   end
 
+  it "reserves enough worker database connections for job threads and Solid Queue overhead" do
+    compose = YAML.safe_load_file(Rails.root.join("deploy/pilot/compose.yml"), aliases: true)
+    queues = YAML.safe_load(ERB.new(Rails.root.join("config/queue.yml").read).result, aliases: true)
+    worker_threads = queues.fetch("production").fetch("workers").first.fetch("threads")
+    worker_pool = compose.fetch("services").fetch("worker").fetch("environment").fetch("RAILS_MAX_THREADS").to_i
+    expect(worker_pool).to be >= worker_threads + 2
+    expect(compose.fetch("services").fetch("web").fetch("environment").fetch("RAILS_MAX_THREADS")).to eq("3")
+  end
+
   it "rejects missing PostgreSQL configuration before database access" do
     output, error, status = boot_profile("QUEUE_DATABASE_URL" => nil)
     expect(status).not_to be_success

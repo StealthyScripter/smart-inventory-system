@@ -18,9 +18,11 @@ class PatientFlowsheet
     token = data.fetch("token", "")
     raise Invalid, "Invalid recording reference" unless token.match?(/\A[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\z/)
     allowed = types(section, clinical: clinical)
+    settings = ClinicalMeasurementSetting.where(account: patient.account).index_by(&:measurement_type)
     entries = data.fetch("entries", {})
     raise Invalid, "Choose supported observation rows" unless entries.is_a?(Hash) && (entries.keys - allowed).empty?
     entries = entries.select { |_, row| row.is_a?(Hash) && row["value"].to_s.strip.present? }
+    raise Invalid, "This measurement is unavailable for routine recording" if entries.keys.any? { |type| settings[type]&.available == false }
     notes = data["notes"].to_s.strip
     raise Invalid, "Enter an observation before saving" if entries.empty? && (notes.blank? || !clinical)
     raise Invalid, "Notes are limited to 2000 characters" if notes.length > 2000
@@ -34,9 +36,16 @@ class PatientFlowsheet
         return patient.patient_observations.where(id: audit.parsed_details["observation_ids"]).to_a
       end
       records = entries.map do |type, row|
-        unit = row["unit"].presence || PatientMeasurements.unit(type)
+        unit = row["unit"].presence || settings[type]&.preferred_unit || PatientMeasurements.unit(type)
         interval = if clinical && PatientMeasurements::NUMERIC.key?(type)
           PatientReferenceRange.build(low: row["low"], high: row["high"], unit: unit, source: row["range_source"], confirmed: row["range_confirmed"])
+        end
+        if clinical && interval.nil? && row["use_practice_range"] == "1"
+          setting = settings[type]
+          unless setting&.reference_present? && setting.preferred_unit == unit && row["catalog_version"].to_s == setting.lock_version.to_s
+            raise Invalid, "Reference settings changed or the selected unit differs; reload and confirm the source interval"
+          end
+          interval = setting.reference_snapshot
         end
         patient.patient_observations.create!(account: patient.account, recorder: actor, source: "clinic", measurement_type: type,
           collection_context: "clinical_grid:#{section}", value: row["value"].to_s.strip, unit: unit, observed_at: observed_at, notes: notes.presence, reference_interval: interval)

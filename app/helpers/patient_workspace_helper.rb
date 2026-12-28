@@ -44,10 +44,43 @@ module PatientWorkspaceHelper
   end
 
   def flowsheet_groups(types)
-    { "Vital signs" => types & PatientMeasurements::VITAL_TYPES,
-      "Assessments and patient-reported information" => (types & (PatientMeasurements::TEXT + PatientMeasurements::CATEGORIES.keys + PatientMeasurements::STRUCTURED + PatientMeasurements::BOOLEAN)) - PatientFlowsheet::LAB_TYPES,
-      "Laboratory results" => types & PatientFlowsheet::LAB_TYPES,
-      "Other tracked observations" => types - PatientMeasurements::VITAL_TYPES - PatientMeasurements::TEXT - PatientMeasurements::CATEGORIES.keys - PatientMeasurements::STRUCTURED - PatientMeasurements::BOOLEAN - PatientFlowsheet::LAB_TYPES }.reject { |_, entries| entries.empty? }
+    return base_flowsheet_groups(types) unless (@recording || @catalog_configuration) && @catalog_settings
+    defaults = base_flowsheet_groups(types).flat_map { |group, entries| entries.map { |type| [type, group] } }.to_h
+    types.group_by { |type| @catalog_settings[type]&.category || defaults.fetch(type) }
+  end
+
+  def measurement_label(type)
+    @catalog_settings&.[](type)&.display_name || type.humanize
+  end
+
+  def base_flowsheet_groups(types)
+    groups = {
+      "Vital Signs" => PatientMeasurements::VITAL_TYPES,
+      "Assessment" => PatientMeasurements::TEXT + PatientMeasurements::CATEGORIES.keys + PatientMeasurements::STRUCTURED,
+      "Blood count" => %w[hemoglobin platelets white_cell_count red_cell_count hematocrit mean_corpuscular_volume mean_corpuscular_hemoglobin mean_corpuscular_hemoglobin_concentration red_cell_distribution_width neutrophil_count neutrophil_percentage lymphocyte_count lymphocyte_percentage monocyte_count monocyte_percentage eosinophil_count eosinophil_percentage basophil_count basophil_percentage],
+      "Glucose and metabolic results" => %w[fasting_glucose random_glucose postprandial_glucose hba1c fasting_insulin fasting_status],
+      "Lipids" => %w[total_cholesterol hdl_cholesterol ldl_cholesterol triglycerides non_hdl_cholesterol apolipoprotein_a1 apolipoprotein_b lipoprotein_a],
+      "Kidney function and electrolytes" => %w[creatinine urea blood_urea_nitrogen egfr_reported sodium potassium chloride bicarbonate calcium magnesium phosphate urine_albumin urine_creatinine urine_albumin_creatinine_ratio uric_acid],
+      "Liver function" => %w[alt ast alp ggt total_bilirubin direct_bilirubin albumin total_protein globulin],
+      "Other laboratory results" => PatientFlowsheet::LAB_TYPES,
+      "Body measurements" => PatientFlowsheet::BODY_TYPES,
+      "Lifestyle and wellbeing" => PatientFlowsheet::LIFESTYLE_TYPES
+    }
+    remaining = types.dup
+    groups.transform_values do |members|
+      rows = remaining & members
+      remaining -= rows
+      rows
+    end.reject { |_, rows| rows.empty? }.tap do |result|
+      result["Other recorded observations"] = remaining if remaining.any?
+    end
+  end
+
+  def compact_observation_range(record)
+    range = record && PatientReferenceRange.for(record)
+    return "Unconfirmed source interval" if !range && record&.reference_interval.present?
+    return unless range
+    "Latest sample: #{range[:low].to_s('F')}–#{range[:high].to_s('F')} #{range[:unit]}"
   end
 
   def care_navigation_link(label, path, group:)

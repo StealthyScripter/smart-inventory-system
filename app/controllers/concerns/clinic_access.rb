@@ -1,5 +1,6 @@
 module ClinicAccess
   extend ActiveSupport::Concern
+  include ApplicationLocalTime
   included do
     helper_method :clinic_account, :clinic_membership, :clinic_role, :clinic_can?, :workspace_account, :clinic_physicians, :workspace_modules
   end

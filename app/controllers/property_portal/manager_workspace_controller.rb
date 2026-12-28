@@ -1,6 +1,6 @@
 module PropertyPortal
   class ManagerWorkspaceController < BaseController
-    before_action :require_property_manager
+    before_action :require_property_manager, except: [:profile]
     before_action :load_property, only: [:show, :unit]
     PROPERTY_TABS = %w[profile units maintenance payments].freeze
     UNIT_TABS = %w[tenants condition lease payments maintenance].freeze
@@ -21,12 +21,14 @@ module PropertyPortal
 
     def show
       @workspace_level = "property"
-      @section = params[:section].presence || "profile"
+      @section = params[:section].presence || "units"
       return head :not_found unless PROPERTY_TABS.include?(@section)
       prepare
     end
 
     def unit
+      @workspace_unit = params[:unit_id].present? ? @workspace_property.property_units.find(params[:unit_id]) : @workspace_property.default_rental_unit
+      return redirect_to property_project_path(@workspace_property, section: "units") if params[:unit_id].blank? && @workspace_property.property_units.count > 1
       @workspace_level = "unit"
       @section = params[:section].presence || "tenants"
       return head :not_found unless UNIT_TABS.include?(@section)
@@ -44,28 +46,30 @@ module PropertyPortal
     end
 
     def prepare
-      @requests = MaintenanceRequest.where(account: property_account, property: @workspace_property)
+      @requests = unit_records(MaintenanceRequest)
       @request_counts = STATUS_GROUPS.transform_values { |statuses| @requests.where(status: statuses).count }
-      @current_tenants = Tenant.where(account: property_account, property: @workspace_property, active: true, status: "active").order(:name)
+      @current_tenants = unit_records(Tenant).where(active: true, status: "active").order(:name)
       case @section
       when "profile"
         prepare_payments
         @submitted_requests = @requests.where(status: "submitted").includes(:tenant).order(reported_on: :desc, id: :desc).limit(10)
       when "units"
-        @units = [@workspace_property]
-        @units = [] if params[:occupancy].in?(%w[occupied vacant]) && @workspace_property.occupancy_status != params[:occupancy]
+        @units = @workspace_property.property_units.order(:name)
+        @units = @units.where(occupancy_status: params[:occupancy]) if params[:occupancy].in?(%w[occupied vacant unknown])
         if params[:q].present?
-          term = params[:q].to_s.downcase
-          text = [@workspace_property.unit_number, @workspace_property.name, @workspace_property.identifier, *@current_tenants.pluck(:name)].compact.join(" ").downcase
-          @units = [] unless text.include?(term)
+          term = "%#{PropertyUnit.sanitize_sql_like(params[:q].to_s.downcase)}%"
+          matches = Tenant.where(account: property_account, property: @workspace_property).where("LOWER(name) LIKE ?", term)
+          base = @units
+          @units = base.where("LOWER(name) LIKE ?", term).or(base.where(id: matches.select(:property_unit_id)))
+          @units = @units.or(base.where(default_unit: true)) if matches.where(property_unit_id: nil).exists?
         end
-        @units = [] if helpers.page_number > 1
+        @units = @units.offset((helpers.page_number - 1) * 25).limit(25)
       when "tenants"
-        @tenants = Tenant.where(account: property_account, property: @workspace_property).includes(:property_leases).order(active: :desc, name: :asc).offset((helpers.page_number - 1) * 25).limit(25)
+        @tenants = unit_records(Tenant).includes(:property_leases).order(active: :desc, name: :asc).offset((helpers.page_number - 1) * 25).limit(25)
       when "condition"
-        @conditions = PropertyCondition.where(account: property_account, property: @workspace_property).includes(:tenant, :property_documents).order(inspection_date: :desc, id: :desc).offset((helpers.page_number - 1) * 25).limit(25)
+        @conditions = unit_records(PropertyCondition).includes(:tenant, :property_documents).order(inspection_date: :desc, id: :desc).offset((helpers.page_number - 1) * 25).limit(25)
       when "lease"
-        @leases = PropertyLease.where(account: property_account, property: @workspace_property).includes(:tenants, :property_documents).order(start_date: :desc, id: :desc).offset((helpers.page_number - 1) * 25).limit(25)
+        @leases = unit_records(PropertyLease).includes(:tenants, :property_documents).order(start_date: :desc, id: :desc).offset((helpers.page_number - 1) * 25).limit(25)
       when "maintenance"
         prepare_maintenance
       when "payments"
@@ -84,14 +88,19 @@ module PropertyPortal
       end
       if params[:q].present?
         term = "%#{MaintenanceRequest.sanitize_sql_like(params[:q].to_s.downcase)}%"
-        scope = scope.joins(:property).where("LOWER(maintenance_requests.title) LIKE :q OR LOWER(maintenance_requests.description) LIKE :q OR LOWER(properties.unit_number) LIKE :q OR LOWER(properties.identifier) LIKE :q", q: term)
+        units = @workspace_property.property_units.where("LOWER(name) LIKE ?", term)
+        scope = scope.where("LOWER(maintenance_requests.title) LIKE :q OR LOWER(maintenance_requests.description) LIKE :q OR maintenance_requests.property_unit_id IN (:units) OR (maintenance_requests.property_unit_id IS NULL AND :legacy)", q: term, units: units.pluck(:id), legacy: units.where(default_unit: true).exists?)
       end
       @maintenance = scope.order(reported_on: :desc, id: :desc).offset((helpers.page_number - 1) * 25).limit(25)
     end
 
+    def unit_records(model)
+      @workspace_unit ? @workspace_unit.records(model) : model.where(account: property_account, property: @workspace_property)
+    end
+
     def prepare_payments
-      all = RentEntry.where(account: property_account, property: @workspace_property)
-      @period = params[:period].presence || Date.current.strftime("%Y-%m")
+      all = unit_records(RentEntry)
+      @period = params[:period].presence || "all"
       @period_options = (all.distinct.order(period: :desc).pluck(:period).map { |day| day.strftime("%Y-%m") } + [Date.current.strftime("%Y-%m")]).uniq.sort.reverse
       scope = all
       unless @period == "all"

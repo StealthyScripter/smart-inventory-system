@@ -24,7 +24,9 @@ RSpec.describe "Explicit healthcare workspaces", type: :request do
     expect(response).to redirect_to(patient_workspace_path)
     patch patient_workspace_path, params: { membership_id: grant.id, role: "administrator" }
     get patient_root_path
-    expect(response.body).to include("Registration and front desk", "Administrator workspace")
+    expect(response).to redirect_to(patient_appointments_path)
+    follow_redirect!
+    expect(response.body).to include("Appointments", "Administrator workspace")
     get patient_consultations_path
     expect(response).to have_http_status(:forbidden)
     patch patient_workspace_path, params: { membership_id: grant.id, role: "physician" }
@@ -42,7 +44,7 @@ RSpec.describe "Explicit healthcare workspaces", type: :request do
     patch patient_appointment_path(appointment), params: { appointment: { status: "checked_in", lock_version: appointment.lock_version } }
     expect(appointment.reload.checked_in_at).to be_present
     get patient_reception_path
-    expect(response.body).to include("Waiting queue", patient.name)
+    expect(response.body).to include("Queue", patient.name)
     get patient_observations_path(patient_id: patient.id)
     expect(response).to have_http_status(:forbidden)
     sign_in(triage)
@@ -76,7 +78,7 @@ RSpec.describe "Explicit healthcare workspaces", type: :request do
     get patient_care_root_path, params: { patient_id: 999 }
     expect(response.body).to include(patient.name.split.first, "Your updates")
     get patient_care_record_path(section: "information")
-    expect(response.body).to include(patient.name, patient.identifier)
+    expect(response.body).to include(patient.name, "My information")
     expect(user.account_memberships).to be_empty
     expect(user.clinic_memberships).to be_empty
     get patient_patients_path

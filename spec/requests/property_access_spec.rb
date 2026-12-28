@@ -17,7 +17,7 @@ RSpec.describe "Explicit Property roles", type: :request do
     get property_root_path
     expect(response).to redirect_to(property_projects_path)
     follow_redirect!
-    expect(response.body).to include("Projects", "Fictional house")
+    expect(response.body).to include("Properties", "Fictional house")
     get property_properties_path
     expect(response.body).to include("Fictional house")
   end
@@ -91,7 +91,7 @@ RSpec.describe "Explicit Property roles", type: :request do
     expect(response).to redirect_to(property_workspace_path)
     patch property_workspace_path, params: { kind: "tenant", grant_id: tenant_grant.id }
     get property_root_path
-    expect(response.body).to include("My tenancy overview")
+    expect(response.body).to include("Welcome home")
     get property_properties_path
     expect(response).to have_http_status(:forbidden)
     tenant_grant.update!(active: false)
