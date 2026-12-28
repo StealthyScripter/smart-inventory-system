@@ -56,3 +56,11 @@ Browser harness selector/identifier/case mistakes and a concurrent screenshot ti
 ## Professional presentation refinement — 28 December 2026
 
 The latest presentation/behavior requirements supersede earlier prototype column/navigation/timezone descriptions. See [the consolidated current register](acceptance_review_register.md) for the exact changes, passing regression/browser evidence, EAT request handling, preserved permissions/history and the explicit multi-unit/configurable-catalog gaps. No Inventory changes, dependencies, migrations or role changes. Ready for final manual review, not a rebuilt production-image certification.
+
+## Authorized multi-unit completion — 28 December 2026
+
+The latest explicit user authorization supersedes this register's earlier single-record limitation. Property now has real `PropertyUnit` records, scoped to the same organization and parent property. Managers add/edit units from the existing Units table; each has a stable identifier, occupancy and optional monthly rent. Unit pages retain Tenants / Lease / Payments / Maintenance / Condition records. Tenant names open their existing personal-information route. Parent payment and maintenance tabs aggregate the parent records once; unit pages scope to the selected unit. Owner/Manager membership behavior and tenant portal permissions are unchanged.
+
+Migration `20261228150000` adds one deterministic compatibility unit per existing standalone property, retaining original historical association columns/values. Legacy NULL unit links resolve to that default unit. New records bind to their selected unit; composite foreign keys reject cross-property/account links. Historical links and unit identities cannot be reassigned or deleted. An unused implicit standalone unit is reused when the first named unit is added; an occupied historical unit remains preserved. Independent old properties are never regrouped by address/name. Rent settings do not create obligations or change existing balances; existing payment posting services remain authoritative. The migration is intentionally irreversible; recovery uses a matched backup, not destructive rollback.
+
+Verification evidence and outstanding production checks are consolidated in [the acceptance register](acceptance_review_register.md) and [deployment readiness report](pilot_deployment_preparation.md).

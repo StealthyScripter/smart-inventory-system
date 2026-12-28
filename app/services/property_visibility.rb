@@ -1,6 +1,7 @@
 class PropertyVisibility
   def self.allowed?(record, tenant, user)
     return false unless record.account_id == tenant.account_id
+    return false if record.respond_to?(:effective_property_unit) && record.effective_property_unit != tenant.effective_property_unit
     case record
     when PropertyLease
       record.released_to_tenants? && record.status != "draft" && record.tenants.exists?(id: tenant.id)

@@ -1,5 +1,6 @@
 class PropertyPaymentEvent < ApplicationRecord
   include AccountOwnedLink
+  delegate :effective_property_unit, to: :rent_entry
   belongs_to :account
   belongs_to :tenant
   belongs_to :property

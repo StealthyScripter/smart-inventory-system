@@ -22,7 +22,7 @@ module PropertyPortal
       @condition = PropertyCondition.new(account: property_account, reporter: current_user)
       PropertyCondition.transaction do
         fields = %i[inspection_date area item condition description damage_description notes record_type]
-        fields += %i[property_id tenant_id property_lease_id previous_id record_type repair_status repair_cost internal_notes released_to_tenants follow_up_reason] if property_manager?
+        fields += %i[property_id property_unit_id tenant_id property_lease_id previous_id record_type repair_status repair_cost internal_notes released_to_tenants follow_up_reason] if property_manager?
         data = params.require(:property_condition).permit(*fields)
         if property_manager?
           data[:property_id] = Property.where(account: property_account).find(data[:property_id]).id
@@ -45,7 +45,7 @@ module PropertyPortal
     private
     def scope
       records = PropertyCondition.where(account: property_account)
-      property_manager? ? records : records.where(property: property_tenant.property)
+      property_manager? ? records : property_tenant.effective_property_unit.records(PropertyCondition)
     end
     def destination(record)
       property_manager? ? property_condition_path(record, **manager_record_context_options(record)) : "/property/tenant/conditions/#{record.id}"

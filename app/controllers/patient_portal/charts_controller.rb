@@ -30,7 +30,7 @@ module PatientPortal
       return head :not_found unless @section.in?(%w[flowsheets results])
       raw = params.require(:flowsheet)
       raise ActionController::BadRequest, "Use an observation form" unless raw.is_a?(ActionController::Parameters)
-      data = raw.permit(:token, :observed_at, :notes, entries: PatientFlowsheet.types(@section, clinical: clinic_can?(:observations)).to_h { |type| [type, [:value, :unit, :low, :high, :range_source, :range_confirmed]] }).to_h
+      data = raw.permit(:token, :observed_at, :notes, entries: PatientFlowsheet.types(@section, clinical: clinic_can?(:observations)).to_h { |type| [type, [:value, :unit, :low, :high, :range_source, :range_confirmed, :use_practice_range, :catalog_version]] }).to_h
       # Reject unsupported row identities instead of silently dropping them.
       submitted = params.dig(:flowsheet, :entries)
       if submitted && (!submitted.is_a?(ActionController::Parameters) || (submitted.keys - PatientFlowsheet.types(@section, clinical: clinic_can?(:observations))).any?)
@@ -59,7 +59,10 @@ module PatientPortal
     def prepare_flowsheet
       @recording = params[:record] == "1" || @recording_error.present?
       @allowed_types = PatientFlowsheet.types(@section, clinical: clinic_can?(:observations))
-      @measurement_types = @allowed_types
+      @catalog_settings = ClinicalMeasurementSetting.where(account: clinic_account).index_by(&:measurement_type)
+      @history_types = @allowed_types
+      @allowed_types = @allowed_types.reject { |type| @catalog_settings[type]&.available == false }
+      @measurement_types = @history_types
       scope = @patient.patient_observations.where(measurement_type: @measurement_types)
       if clinic_can?(:observations)
         scope = scope.or(@patient.patient_observations.where(measurement_type: "flowsheet_note", collection_context: "clinical_grid:#{@section}"))
@@ -69,11 +72,11 @@ module PatientPortal
       @chart_observations = scope.current.includes(:recorder, :observation_reviews).order(observed_at: :desc, id: :desc)
       unless @recording
         recorded_types = @chart_observations.reorder(nil).distinct.pluck(:measurement_type)
-        @measurement_types = @section == "results" ? (@allowed_types & recorded_types) : (@allowed_types & (PatientMeasurements::VITAL_TYPES + recorded_types))
+        @measurement_types = @section == "results" ? (@history_types & recorded_types) : (@history_types & (PatientMeasurements::VITAL_TYPES + recorded_types))
       end
       @column_times = @chart_observations.except(:includes).distinct.reorder(observed_at: :desc).offset((helpers.page_number - 1) * 12).limit(12).pluck(:observed_at)
       @grid_records = @chart_observations.where(observed_at: @column_times).to_a.group_by { |r| [r.measurement_type, r.observed_at] }
-      if params[:measurement_type].present? && @allowed_types.include?(params[:measurement_type])
+      if params[:measurement_type].present? && @history_types.include?(params[:measurement_type])
         @selected_type = params[:measurement_type]
         @trend_records = scope.current.where(measurement_type: @selected_type).includes(:recorder, :observation_reviews).order(:observed_at, :id)
         @trend_series = PatientTrend.series(@trend_records.calculable)

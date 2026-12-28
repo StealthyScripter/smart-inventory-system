@@ -48,7 +48,10 @@ module PropertyAccess
     redirect_to "/property/sign_in" unless logged_in?
   end
   def validate_manager_context
-    Property.where(account: property_account).find(params[:context_property_id]) if property_manager? && params[:context_property_id].present?
+    if property_manager? && params[:context_property_id].present?
+      property = Property.where(account: property_account).find(params[:context_property_id])
+      property.property_units.find(params[:context_unit_id]) if params[:context_unit_id].present?
+    end
   end
 
   def manager_workspace_destination(record, section:, fallback:)
@@ -59,7 +62,7 @@ module PropertyAccess
       property_project_path(property, section: section)
     else
       section = "tenants" unless %w[tenants condition lease payments maintenance].include?(section)
-      property_unit_workspace_path(property, section: section)
+      record.respond_to?(:effective_property_unit) && (property.property_units.count > 1 || params[:context_unit_id].present?) ? property_rental_unit_path(property, unit_id: record.effective_property_unit.id, section: section) : property_unit_workspace_path(property, section: section)
     end
   end
 
@@ -67,6 +70,6 @@ module PropertyAccess
     return {} unless property_manager? && params[:manager_workspace] == "1"
     property = record.is_a?(Property) ? record : record.try(:property)
     return {} unless property && property.account_id == property_account.id
-    { manager_workspace: "1", workspace_level: params[:workspace_level] == "unit" ? "unit" : "property", context_property_id: property.id }
+    { manager_workspace: "1", workspace_level: params[:workspace_level] == "unit" ? "unit" : "property", context_property_id: property.id, context_unit_id: (record.effective_property_unit.id if record.respond_to?(:effective_property_unit)) }
   end
 end

@@ -185,3 +185,28 @@ Use [the final security/timezone review](../../docs/pilot_deployment_preparation
 - **Rollout/rollback:** record app image ID, PG manifest, source revision and environment paths; verify archive SHA256. Execute the existing per-instance initialization/start sequence only on new volumes; never seed. Retain the matched backup and previous reviewed image. Schema-incompatible rollback uses a new recovery project and explicit recovery-point decision.
 
 No live deployment is included in this release preparation. Repeat the existing per-instance commands independently for Inventory, Property and Patient; never share their secrets, databases or attachment volumes.
+
+## Pull from GitHub and run the selected instance
+
+The operator runs this **on the server**; the script never logs into a VPS, installs Docker, changes DNS/proxy/firewall rules or creates account data. Configure Docker Compose, the existing reverse proxy, an external `instance.env` and its five independent secret files once, as described above. Keep the checkout clean and runtime files outside Git. Obtain the verified image/archive separately; images, databases and secrets do not belong in GitHub.
+
+After pulling the approved release, first installation of a **new empty project** is one command:
+
+```bash
+git pull --ff-only
+./deploy/pilot/deploy.sh /etc/smart-suite/ORGANIZATION-property/instance.env --initialize
+```
+
+Repeat with the separate patient instance file. Existing Inventory can use the same packaging without changing its application. The default command requires the configured `APP_IMAGE` to be loaded locally. If building on the server instead, add `--build` after selecting a new immutable candidate tag in `instance.env`. A server rebuild is a new candidate: scan and verify it before admitting real data; it does not inherit the archive's image checksum. The script refuses to overwrite an existing image tag. Building needs additional RAM and disk beyond runtime requirements.
+
+For a subsequent update, load the reviewed image, set the selected instance's `APP_IMAGE`, then use a **new, private backup destination**:
+
+```bash
+git pull --ff-only
+./deploy/pilot/deploy.sh /etc/smart-suite/ORGANIZATION-property/instance.env \
+  --backup-dir /var/backups/smart-suite/ORGANIZATION-property/RELEASE-TIMESTAMP
+```
+
+The update command stops only this project's web/worker, dumps all four databases, archives attachments, verifies backup checksums, migrates the primary database and starts web/worker with health checks. A failure after stopping leaves it stopped for investigation. It never deletes volumes or reverses migrations. Back up the previous non-secret environment file **before changing APP_IMAGE**, retaining the previous image reference for rollback; the script also records the currently running images. Protect and copy completed bundles offsite through the existing backup arrangement. Review [backup/restore and rollback](backup_restore.md) before the first update. First-time initialization must not be used for updates or recovery; the auxiliary initializer intentionally refuses existing data.
+
+No server installation or deployment has been performed by providing this command.

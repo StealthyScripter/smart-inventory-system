@@ -96,7 +96,7 @@ RSpec.describe "Property leases, documents and maintenance", type: :request do
     expect(record.reload.status).to eq("in_progress")
     post property_maintenance_messages_path(maintenance_request_id: record.id), params: { body: "Private manager message", internal: "1" }
     patch property_maintenance_request_path(record), params: { maintenance_request: { status: "resolved", resolution_notes: "Fictional repair completed", lock_version: record.lock_version } }
-    expect(record.reload.resolved_on).to eq(Date.current)
+    expect(record.reload.resolved_on).to eq(Time.use_zone("Africa/Nairobi") { Date.current })
     login(tenant_user)
     get "/property/tenant/maintenance_requests/#{record.id}"
     expect(response.body).to include("Fictional repair completed", "Tenant progress message")

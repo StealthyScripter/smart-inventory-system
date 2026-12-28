@@ -25,6 +25,19 @@ module PropertyPortal
       render "property_portal/records/show"
     end
     private
+    def record_params
+      super.tap do |data|
+        if @record_class.column_names.include?("property_unit_id")
+          id = params.require(@record_class.model_name.param_key)[:property_unit_id]
+          data[:property_unit_id] = PropertyUnit.where(account: property_account).find(id).id if id.present?
+          if @record&.persisted? && data[:property_unit_id]
+            raise ActionController::BadRequest unless @record.effective_property_unit.id == data[:property_unit_id]
+            data.delete(:property_unit_id)
+          end
+        end
+      end
+    end
+
     def workspace_account
       property_account
     end

@@ -1,5 +1,6 @@
 class PropertyLease < ApplicationRecord
   include AccountOwnedLink
+  include PropertyUnitAssignment
   STATUSES = %w[draft active renewed expired terminated archived].freeze
   belongs_to :account
   belongs_to :property

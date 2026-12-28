@@ -1,5 +1,6 @@
 class MaintenanceRequest < ApplicationRecord
   include AccountOwnedLink
+  include PropertyUnitAssignment
   STATUSES = %w[submitted acknowledged in_progress resolved closed].freeze
   belongs_to :account
   belongs_to :property

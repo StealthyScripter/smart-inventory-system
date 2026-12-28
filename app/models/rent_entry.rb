@@ -1,5 +1,6 @@
 class RentEntry < ApplicationRecord
   include AccountOwnedLink
+  include PropertyUnitAssignment
   belongs_to :account
   belongs_to :tenant
   belongs_to :property

@@ -100,3 +100,7 @@ No clinical runtime behavior changed. A focused request regression confirms Nair
 ## Professional presentation refinement — 28 December 2026
 
 The latest presentation/behavior requirements supersede earlier prototype column/navigation/timezone descriptions. See [the consolidated current register](acceptance_review_register.md) for the exact changes, passing regression/browser evidence, EAT request handling, preserved permissions/history and the explicit multi-unit/configurable-catalog gaps. No Inventory changes, dependencies, migrations or role changes. Ready for final manual review, not a rebuilt production-image certification.
+
+## Authorized practice catalog completion — 28 December 2026
+
+Migration `20261228160000` adds organization-scoped recording preferences for supported measurement identities. Provider-only contextual editing supports display name, existing category, validated units, availability and documented optional reference defaults. Per-patient/sample confirmation remains required; result-specific laboratory ranges take precedence. Saved observations snapshot reference source/context/version and retain original units/values independently of later settings. Historical chart groups, release, correction, audit and patient access behavior remain. No additional observation identities, decision support or custom-field engine was added. See [measurement conventions](patient_measurements.md) for usage and the consolidated acceptance/deployment reports for actual verification.

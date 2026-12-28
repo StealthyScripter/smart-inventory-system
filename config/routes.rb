@@ -44,6 +44,8 @@ Rails.application.routes.draw do
     root "overview#index"
     get "help", to: "help#show", as: :help
     get "projects", to: "manager_workspace#index", as: :projects
+    get "projects/:property_id/units/:unit_id(/:section)", to: "manager_workspace#unit", as: :rental_unit
+    resources :units, controller: "units", only: [:new, :create, :edit, :update]
     get "projects/:property_id/unit(/:section)", to: "manager_workspace#unit", as: :unit_workspace
     get "projects/:property_id(/:section)", to: "manager_workspace#show", as: :project
     get "profile", to: "manager_workspace#profile", as: :profile
@@ -101,6 +103,8 @@ Rails.application.routes.draw do
     resources :observation_reviews, only: [:create]
     resources :clinical_releases, only: [:create]
     get "help", to: "help#show", as: :help
+    get "measurement_catalog/:measurement_type/edit", to: "measurement_catalog#edit", as: :edit_measurement_setting
+    patch "measurement_catalog/:measurement_type", to: "measurement_catalog#update", as: :measurement_setting
     get "measurement_catalog", to: "measurement_catalog#index"
     resources :consultations, only: [:index, :new, :create]
     get "analytics", to: "analytics#index"

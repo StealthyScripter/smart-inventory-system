@@ -1,5 +1,6 @@
 class Tenant < ApplicationRecord
   include AccountOwnedLink
+  include PropertyUnitAssignment
   belongs_to :account
   belongs_to :property
   has_many :rent_entries, dependent: :restrict_with_error

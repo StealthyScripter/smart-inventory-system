@@ -44,6 +44,16 @@ module PatientWorkspaceHelper
   end
 
   def flowsheet_groups(types)
+    return base_flowsheet_groups(types) unless (@recording || @catalog_configuration) && @catalog_settings
+    defaults = base_flowsheet_groups(types).flat_map { |group, entries| entries.map { |type| [type, group] } }.to_h
+    types.group_by { |type| @catalog_settings[type]&.category || defaults.fetch(type) }
+  end
+
+  def measurement_label(type)
+    @catalog_settings&.[](type)&.display_name || type.humanize
+  end
+
+  def base_flowsheet_groups(types)
     groups = {
       "Vital Signs" => PatientMeasurements::VITAL_TYPES,
       "Assessment" => PatientMeasurements::TEXT + PatientMeasurements::CATEGORIES.keys + PatientMeasurements::STRUCTURED,
