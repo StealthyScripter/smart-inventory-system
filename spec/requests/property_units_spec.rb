@@ -92,4 +92,11 @@ RSpec.describe "Property rental units", type: :request do
     expect(response).to have_http_status(:not_found)
     expect(foreign.reload.tenant).to eq(other)
   end
+  it "preserves the existing standalone unit-number length limit" do
+    legacy_number = "L" * 500
+    legacy = Property.create!(account: account, name: "Fictional long standalone identifier", unit_number: legacy_number)
+    expect(legacy.default_rental_unit.name).to eq(legacy_number)
+    legacy.default_rental_unit.update!(rental_amount: 500)
+    expect(legacy.reload.unit_number).to eq(legacy_number)
+  end
 end
