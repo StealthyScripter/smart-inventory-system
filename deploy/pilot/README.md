@@ -45,7 +45,7 @@ Inspect the resolved project name, host/port, networks, volume names and secret 
 
 ## Initial deployment sequence (for review)
 
-1. **Security gate:** see [the final per-finding review](../../docs/pilot_deployment_preparation.md#13-accepted-staging-interface--final-release-security-review) for pending risk decisions. the required pilot Ruby build argument is **3.4.13** (always use Compose/the wrapper or pass it explicitly). The final application source passed 584 SQLite / 590 PostgreSQL examples and all three production-image/worker/recovery rehearsals. Thruster is patched to 0.1.30. Scans still report upstream OS/default-gem findings; read the explicit assessment and acceptance boundary in [the final report](../../docs/pilot_deployment_preparation.md#11-final-production-image-verification--27-december-2026). Do not deploy the older 3.4.4 runtime or treat a successful build as a clean security scan.
+1. **Security gate:** see [the final per-finding review](../../docs/pilot_deployment_preparation.md#13-accepted-staging-interface--final-release-security-review) for pending risk decisions. the required pilot Ruby build argument is **3.4.13** (always use Compose/the wrapper or pass it explicitly). The final application source passed 585 SQLite / 591 PostgreSQL examples and all three production-image/worker/recovery rehearsals. Thruster is patched to 0.1.30. Scans still report upstream OS/default-gem findings; read the explicit assessment and acceptance boundary in [the final report](../../docs/pilot_deployment_preparation.md#11-final-production-image-verification--27-december-2026). Do not deploy the older 3.4.4 runtime or treat a successful build as a clean security scan.
 2. Inventory existing sites, listeners, Docker projects/volumes, proxy configs, certificates, firewall, free disk/RAM and backup agent. Obtain approval for the selected unused ports and new vhosts. Never use global Docker cleanup, replace an existing service or modify an unrelated volume.
 3. Record the approved release, image digest, each instance's non-secret configuration and rollback image. In a clean source checkout, `compose build web`; verify runtime Ruby/gems, asset precompilation and image vulnerability results. Transfer/load the image through the existing mechanism if build capacity is limited. No registry purchase is necessary.
 4. Start only this project's database: `compose up -d db`. Wait for its health check and inspect bootstrap success. The init script creates four databases and a non-superuser/non-createdb application role only on a new volume. If initialization fails partway, stop and investigate that new volume; do not retry against or delete an existing production volume blindly. App runtime never receives the PostgreSQL administrator secret.
@@ -75,15 +75,15 @@ A later domain move changes APP_HOST, cross-app URLs, SMTP sender/domain if appl
 
 ## Verified production image and exact build/transfer commands
 
-The tested **linux/amd64** image is `smart-suite:18764f6-ruby3.4.13`, built from clean committed `main` at `18764f699580f41920c1db15efd2b9a31462ca22`. Runtime: Ruby 3.4.13; Thruster 0.1.30. Local Docker image/config digest: **`sha256:8b38a1f36faafff27025270551e6d2c021b257f2c6b5eb129993a98c117dc4e1`**. This is a local image ID, **not a registry pull/manifest reference**; do not write `smart-suite@<image-ID>`. No registry publication is required for the archive workflow.
+The tested **linux/amd64** image is `smart-suite:79ae084-ruby3.4.13`, built from clean committed `main` at `79ae084c031be92769cf220d687aecc0ca53de9a`. Runtime: Ruby 3.4.13; Thruster 0.1.30. Local Docker image/config digest: **`sha256:e605afaa56e9e34ed68ce7cf2846766176cfe38aca3799ea5fab92ed6eb40de2`**. This is a local image ID, **not a registry pull/manifest reference**; do not write `smart-suite@<image-ID>`. No registry publication is required for the archive workflow.
 
-The verified archive is `smart-suite-18764f6-ruby3.4.13-amd64.tar.gz` (**193,938,017 bytes**), SHA-256 **`281b82a7f72d45a20d92a5a0bf4da51825d25e781b382019249debe3ddf8d17d`**. Its matching `.sha256` file uses the portable archive basename. The local archive directory is `tmp/final-mvp`; screenshot evidence remains `tmp/acceptance-review` in the original verification checkout; these generated artifacts and all fictional data are excluded from Git. Transfer only the application image, checksum and reviewed source/configuration, **never the rehearsal databases, volumes, backups or secrets**.
+The verified archive is `smart-suite-79ae084-ruby3.4.13-amd64.tar.gz` (**193,950,006 bytes**), SHA-256 **`fd5e594c789f1f41f9c0f95433b89117f55aef1ab36512ad7d29c22b11b9099e`**. Its matching `.sha256` file uses the portable archive basename. The local archive directory is `tmp/final-mvp`; screenshot evidence remains `tmp/acceptance-review` in the original verification checkout; these generated artifacts and all fictional data are excluded from Git. Transfer only the application image, checksum and reviewed source/configuration, **never the rehearsal databases, volumes, backups or secrets**.
 
 To reproduce a **new candidate** from the reviewed source in a new clean directory (not the dirty working tree):
 
 ```bash
 set -euo pipefail
-VERIFIED_COMMIT=18764f699580f41920c1db15efd2b9a31462ca22
+VERIFIED_COMMIT=79ae084c031be92769cf220d687aecc0ca53de9a
 # In a fresh authorized checkout; do not change another working checkout.
 git checkout --detach "$VERIFIED_COMMIT"
 test -z "$(git status --porcelain)"
@@ -92,9 +92,9 @@ docker buildx build --pull --platform linux/amd64 \
   --build-arg RUBY_VERSION=3.4.13 \
   --label "org.opencontainers.image.revision=$VERIFIED_COMMIT" \
   --label org.opencontainers.image.source=https://github.com/StealthyScripter/smart-inventory-system \
-  --tag smart-suite:18764f6-ruby3.4.13-candidate --load \
+  --tag smart-suite:79ae084-ruby3.4.13-candidate --load \
   --metadata-file /tmp/smart-suite-build-metadata.json .
-docker image inspect smart-suite:18764f6-ruby3.4.13-candidate \
+docker image inspect smart-suite:79ae084-ruby3.4.13-candidate \
   --format '{{.Id}} {{index .Config.Labels "org.opencontainers.image.revision"}}'
 ```
 
@@ -106,10 +106,10 @@ The shortest path to the **exact tested image** is to transfer its archive/check
 
 ```bash
 set -euo pipefail
-sha256sum -c smart-suite-18764f6-ruby3.4.13-amd64.tar.gz.sha256
-docker load --input smart-suite-18764f6-ruby3.4.13-amd64.tar.gz
-test "$(docker image inspect smart-suite:18764f6-ruby3.4.13 --format '{{.Id}}')" = \
-  sha256:8b38a1f36faafff27025270551e6d2c021b257f2c6b5eb129993a98c117dc4e1
+sha256sum -c smart-suite-79ae084-ruby3.4.13-amd64.tar.gz.sha256
+docker load --input smart-suite-79ae084-ruby3.4.13-amd64.tar.gz
+test "$(docker image inspect smart-suite:79ae084-ruby3.4.13 --format '{{.Id}}')" = \
+  sha256:e605afaa56e9e34ed68ce7cf2846766176cfe38aca3799ea5fab92ed6eb40de2
 docker pull postgres:17-bookworm@sha256:b05ed042e6779f57c6a9b67eb475035c254a7ac8b6dfb1280491aa5bd83da3b8
 ```
 
