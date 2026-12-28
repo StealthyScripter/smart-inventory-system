@@ -56,6 +56,22 @@ RSpec.describe "Compact Patient observation grids", type: :request do
     end
     expect(patient.patient_observations.maximum(:observed_at)).to eq(Time.utc(2026, 12, 26, 9, 15))
   end
+  it "round-trips a clinic-local recording through UTC without changing clinical history" do
+    Time.use_zone("Africa/Nairobi") do
+      post patient_chart_path(patient, section: "flowsheets"), params: { flowsheet: {
+        token: SecureRandom.uuid, observed_at: "2026-01-15T00:15",
+        entries: { weight: { value: "74", unit: "kg" } }
+      } }
+      expect(response).to have_http_status(:see_other)
+      observation = patient.patient_observations.sole.reload
+      expect(observation.observed_at.utc).to eq(Time.utc(2026, 1, 14, 21, 15))
+      get patient_chart_path(patient, section: "flowsheets")
+      expect(Nokogiri::HTML(response.body).css(".patient-flow thead time").text).to include("15 Jan 2026", "00:15", "Africa/Nairobi")
+      get patient_chart_path(patient, section: "flowsheets", from: "2026-01-15", to: "2026-01-15")
+      expect(Nokogiri::HTML(response.body).css(".patient-flow thead time").size).to eq(1)
+    end
+    expect(patient.patient_observations.sole.reload.observed_at.utc).to eq(Time.utc(2026, 1, 14, 21, 15))
+  end
   it "shows read-only values and preserves source intervals, original units, abnormal flags and in-chart trends" do
     interval = PatientReferenceRange.build(low: "12", high: "16", unit: "g/dL", source: "Fictional sample laboratory", confirmed: "1")
     2.times do |i|
