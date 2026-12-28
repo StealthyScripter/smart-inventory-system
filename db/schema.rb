@@ -115,6 +115,43 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_210000) do
     t.index ["supplier_id"], name: "index_availability_slots_on_supplier_id"
   end
 
+  create_table "business_expense_revisions", force: :cascade do |t|
+    t.integer "business_expense_id", null: false
+    t.integer "user_id", null: false
+    t.integer "version", null: false
+    t.text "snapshot", null: false
+    t.text "reason", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["business_expense_id", "version"], name: "expense_revision_version", unique: true
+    t.index ["business_expense_id"], name: "index_business_expense_revisions_on_business_expense_id"
+    t.index ["user_id"], name: "index_business_expense_revisions_on_user_id"
+  end
+
+  create_table "business_expenses", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.integer "user_id", null: false
+    t.integer "supplier_id"
+    t.string "reference", null: false
+    t.string "submission_token", null: false
+    t.date "expense_date", null: false
+    t.string "description", null: false
+    t.string "category", null: false
+    t.decimal "amount", precision: 14, scale: 2, null: false
+    t.string "currency", null: false
+    t.string "payee"
+    t.text "notes"
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "submission_token"], name: "index_business_expenses_on_account_id_and_submission_token", unique: true
+    t.index ["account_id"], name: "index_business_expenses_on_account_id"
+    t.index ["reference"], name: "index_business_expenses_on_reference", unique: true
+    t.index ["supplier_id"], name: "index_business_expenses_on_supplier_id"
+    t.index ["user_id"], name: "index_business_expenses_on_user_id"
+    t.check_constraint "amount > 0 AND amount < 100000000", name: "business_expense_amount_valid"
+  end
+
   create_table "cart_items", force: :cascade do |t|
     t.integer "cart_id", null: false
     t.integer "product_id", null: false
@@ -391,6 +428,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_210000) do
     t.index ["prescriber_id"], name: "index_medication_records_on_prescriber_id"
     t.index ["recorder_id"], name: "index_medication_records_on_recorder_id"
     t.index ["treatment_plan_id"], name: "index_medication_records_on_treatment_plan_id"
+  end
+
+  create_table "merchant_customers", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.integer "platform_user_id"
+    t.string "name", null: false
+    t.string "phone"
+    t.string "email"
+    t.text "address"
+    t.text "notes"
+    t.datetime "archived_at"
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "email"], name: "index_merchant_customers_on_account_id_and_email", unique: true
+    t.index ["account_id"], name: "index_merchant_customers_on_account_id"
+    t.index ["platform_user_id"], name: "index_merchant_customers_on_platform_user_id"
   end
 
   create_table "merchant_profiles", force: :cascade do |t|
@@ -893,13 +947,45 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_210000) do
     t.datetime "received_at"
     t.string "receipt_token"
     t.string "currency", null: false
+    t.integer "receiving_location_id"
     t.index ["account_id"], name: "index_purchase_orders_on_account_id"
     t.index ["order_number"], name: "index_purchase_orders_on_order_number", unique: true
     t.index ["received_location_id"], name: "index_purchase_orders_on_received_location_id"
+    t.index ["receiving_location_id"], name: "index_purchase_orders_on_receiving_location_id"
     t.index ["supplier_id"], name: "index_purchase_orders_on_supplier_id"
     t.index ["user_id"], name: "index_purchase_orders_on_user_id"
-    t.integer "receiving_location_id"
-    t.index ["receiving_location_id"], name: "index_purchase_orders_on_receiving_location_id"
+  end
+
+  create_table "purchase_receipt_lines", force: :cascade do |t|
+    t.integer "purchase_receipt_id", null: false
+    t.integer "purchase_order_item_id", null: false
+    t.integer "quantity", null: false
+    t.decimal "unit_cost", precision: 14, scale: 2
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["purchase_order_item_id"], name: "index_purchase_receipt_lines_on_purchase_order_item_id"
+    t.index ["purchase_receipt_id", "purchase_order_item_id"], name: "purchase_receipt_line_unique", unique: true
+    t.index ["purchase_receipt_id"], name: "index_purchase_receipt_lines_on_purchase_receipt_id"
+    t.check_constraint "quantity > 0", name: "purchase_receipt_quantity_positive"
+  end
+
+  create_table "purchase_receipts", force: :cascade do |t|
+    t.integer "purchase_order_id", null: false
+    t.integer "account_id"
+    t.integer "location_id", null: false
+    t.integer "user_id", null: false
+    t.string "reference", null: false
+    t.string "submission_token", null: false
+    t.string "request_fingerprint", null: false
+    t.datetime "received_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_purchase_receipts_on_account_id"
+    t.index ["location_id"], name: "index_purchase_receipts_on_location_id"
+    t.index ["purchase_order_id", "submission_token"], name: "purchase_receipt_retry", unique: true
+    t.index ["purchase_order_id"], name: "index_purchase_receipts_on_purchase_order_id"
+    t.index ["reference"], name: "index_purchase_receipts_on_reference", unique: true
+    t.index ["user_id"], name: "index_purchase_receipts_on_user_id"
   end
 
   create_table "rent_entries", force: :cascade do |t|
@@ -980,14 +1066,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_210000) do
     t.datetime "transaction_date", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["location_id"], name: "index_sales_transactions_on_location_id"
-    t.index ["product_id"], name: "index_sales_transactions_on_product_id"
-    t.index ["user_id"], name: "index_sales_transactions_on_user_id"
     t.integer "store_sale_id"
     t.string "product_name"
     t.string "product_sku"
+    t.index ["location_id"], name: "index_sales_transactions_on_location_id"
+    t.index ["product_id"], name: "index_sales_transactions_on_product_id"
     t.index ["store_sale_id", "product_id"], name: "index_sales_transactions_on_store_sale_id_and_product_id", unique: true
     t.index ["store_sale_id"], name: "index_sales_transactions_on_store_sale_id"
+    t.index ["user_id"], name: "index_sales_transactions_on_user_id"
   end
 
   create_table "service_booking_items", force: :cascade do |t|
@@ -1138,6 +1224,41 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_210000) do
     t.check_constraint "quantity > 0", name: "positive_reserved_units"
   end
 
+  create_table "store_sales", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.integer "user_id", null: false
+    t.integer "location_id", null: false
+    t.integer "merchant_customer_id"
+    t.string "customer_name"
+    t.string "reference", null: false
+    t.string "submission_token", null: false
+    t.string "request_fingerprint", null: false
+    t.string "currency", null: false
+    t.decimal "total_amount", precision: 14, scale: 2, null: false
+    t.datetime "transaction_date", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "submission_token"], name: "index_store_sales_on_account_id_and_submission_token", unique: true
+    t.index ["account_id"], name: "index_store_sales_on_account_id"
+    t.index ["location_id"], name: "index_store_sales_on_location_id"
+    t.index ["merchant_customer_id"], name: "index_store_sales_on_merchant_customer_id"
+    t.index ["reference"], name: "index_store_sales_on_reference", unique: true
+    t.index ["user_id"], name: "index_store_sales_on_user_id"
+    t.check_constraint "total_amount >= 0 AND total_amount < 100000000", name: "store_sale_total_valid"
+  end
+
+  create_table "supplier_products", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.integer "supplier_id", null: false
+    t.integer "product_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_supplier_products_on_account_id"
+    t.index ["product_id"], name: "index_supplier_products_on_product_id"
+    t.index ["supplier_id", "product_id"], name: "index_supplier_products_on_supplier_id_and_product_id", unique: true
+    t.index ["supplier_id"], name: "index_supplier_products_on_supplier_id"
+  end
+
   create_table "supplier_users", force: :cascade do |t|
     t.integer "supplier_id", null: false
     t.integer "user_id", null: false
@@ -1162,16 +1283,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_210000) do
     t.string "shop_image_url"
     t.text "search_tags"
     t.datetime "discarded_at"
-    t.index ["discarded_at"], name: "index_suppliers_on_discarded_at"
-    t.index ["shop_slug"], name: "index_suppliers_on_shop_slug", unique: true
-    t.index ["shop_status"], name: "index_suppliers_on_shop_status"
     t.integer "owner_account_id"
     t.string "contact_person"
     t.text "supplied_categories"
     t.text "notes"
     t.datetime "contact_archived_at"
     t.integer "lock_version", default: 0, null: false
+    t.index ["discarded_at"], name: "index_suppliers_on_discarded_at"
     t.index ["owner_account_id"], name: "index_suppliers_on_owner_account_id"
+    t.index ["shop_slug"], name: "index_suppliers_on_shop_slug", unique: true
+    t.index ["shop_status"], name: "index_suppliers_on_shop_status"
   end
 
   create_table "taggings", force: :cascade do |t|
@@ -1378,6 +1499,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_210000) do
   add_foreign_key "appointments", "users", column: "requested_by_id"
   add_foreign_key "audit_logs", "users", column: "actor_id"
   add_foreign_key "availability_slots", "suppliers"
+  add_foreign_key "business_expense_revisions", "business_expenses"
+  add_foreign_key "business_expense_revisions", "users"
+  add_foreign_key "business_expenses", "accounts"
+  add_foreign_key "business_expenses", "suppliers"
+  add_foreign_key "business_expenses", "users"
   add_foreign_key "cart_items", "carts"
   add_foreign_key "cart_items", "products"
   add_foreign_key "carts", "accounts", column: "customer_account_id"
@@ -1433,6 +1559,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_210000) do
   add_foreign_key "medication_records", "treatment_plans", column: ["treatment_plan_id", "patient_id", "account_id"], primary_key: ["id", "patient_id", "account_id"]
   add_foreign_key "medication_records", "users", column: "prescriber_id"
   add_foreign_key "medication_records", "users", column: "recorder_id"
+  add_foreign_key "merchant_customers", "accounts"
+  add_foreign_key "merchant_customers", "users", column: "platform_user_id"
   add_foreign_key "merchant_profiles", "accounts"
   add_foreign_key "merchant_profiles", "suppliers"
   add_foreign_key "messages", "conversations"
@@ -1524,8 +1652,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_210000) do
   add_foreign_key "purchase_order_items", "purchase_orders"
   add_foreign_key "purchase_orders", "accounts"
   add_foreign_key "purchase_orders", "locations", column: "received_location_id"
+  add_foreign_key "purchase_orders", "locations", column: "receiving_location_id"
   add_foreign_key "purchase_orders", "suppliers"
   add_foreign_key "purchase_orders", "users"
+  add_foreign_key "purchase_receipt_lines", "purchase_order_items"
+  add_foreign_key "purchase_receipt_lines", "purchase_receipts"
+  add_foreign_key "purchase_receipts", "accounts"
+  add_foreign_key "purchase_receipts", "locations"
+  add_foreign_key "purchase_receipts", "purchase_orders"
+  add_foreign_key "purchase_receipts", "users"
   add_foreign_key "rent_entries", "accounts"
   add_foreign_key "rent_entries", "properties"
   add_foreign_key "rent_entries", "properties", column: ["property_id", "account_id"], primary_key: ["id", "account_id"]
@@ -1543,6 +1678,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_210000) do
   add_foreign_key "reviews", "users"
   add_foreign_key "sales_transactions", "locations"
   add_foreign_key "sales_transactions", "products"
+  add_foreign_key "sales_transactions", "store_sales"
   add_foreign_key "sales_transactions", "users"
   add_foreign_key "service_booking_items", "service_bookings"
   add_foreign_key "service_booking_items", "service_listings"
@@ -1571,8 +1707,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_210000) do
   add_foreign_key "stock_reservations", "stock_levels"
   add_foreign_key "stock_reservations", "users"
   add_foreign_key "stock_reservations", "users", column: "released_by_id"
+  add_foreign_key "store_sales", "accounts"
+  add_foreign_key "store_sales", "locations"
+  add_foreign_key "store_sales", "merchant_customers"
+  add_foreign_key "store_sales", "users"
+  add_foreign_key "supplier_products", "accounts"
+  add_foreign_key "supplier_products", "products"
+  add_foreign_key "supplier_products", "suppliers"
   add_foreign_key "supplier_users", "suppliers"
   add_foreign_key "supplier_users", "users"
+  add_foreign_key "suppliers", "accounts", column: "owner_account_id"
   add_foreign_key "taggings", "tags"
   add_foreign_key "tenant_accesses", "accounts"
   add_foreign_key "tenant_accesses", "tenants"
@@ -1609,158 +1753,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_210000) do
   add_foreign_key "treatment_plans", "users", column: "physician_id"
   add_foreign_key "unit_conversions", "products"
   add_foreign_key "users", "locations"
-  create_table "merchant_customers", force: :cascade do |t|
-    t.integer "account_id", null: false
-    t.integer "platform_user_id"
-    t.string "name", null: false
-    t.string "phone"
-    t.string "email"
-    t.text "address"
-    t.text "notes"
-    t.datetime "archived_at"
-    t.integer "lock_version", default: 0, null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["account_id", "email"], name: "index_merchant_customers_on_account_id_and_email", unique: true
-    t.index ["account_id"], name: "index_merchant_customers_on_account_id"
-    t.index ["platform_user_id"], name: "index_merchant_customers_on_platform_user_id"
-  end
-
-  create_table "supplier_products", force: :cascade do |t|
-    t.integer "account_id", null: false
-    t.integer "supplier_id", null: false
-    t.integer "product_id", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["account_id"], name: "index_supplier_products_on_account_id"
-    t.index ["product_id"], name: "index_supplier_products_on_product_id"
-    t.index ["supplier_id", "product_id"], name: "index_supplier_products_on_supplier_id_and_product_id", unique: true
-    t.index ["supplier_id"], name: "index_supplier_products_on_supplier_id"
-  end
-
-  add_foreign_key "merchant_customers", "accounts"
-  add_foreign_key "merchant_customers", "users", column: "platform_user_id"
-  add_foreign_key "supplier_products", "accounts"
-  add_foreign_key "supplier_products", "products"
-  add_foreign_key "supplier_products", "suppliers"
-  add_foreign_key "suppliers", "accounts", column: "owner_account_id"
-  create_table "store_sales", force: :cascade do |t|
-    t.integer "account_id", null: false
-    t.integer "user_id", null: false
-    t.integer "location_id", null: false
-    t.integer "merchant_customer_id"
-    t.string "customer_name"
-    t.string "reference", null: false
-    t.string "submission_token", null: false
-    t.string "request_fingerprint", null: false
-    t.string "currency", null: false
-    t.decimal "total_amount", precision: 14, scale: 2, null: false
-    t.datetime "transaction_date", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["account_id", "submission_token"], name: "index_store_sales_on_account_id_and_submission_token", unique: true
-    t.index ["account_id"], name: "index_store_sales_on_account_id"
-    t.index ["location_id"], name: "index_store_sales_on_location_id"
-    t.index ["merchant_customer_id"], name: "index_store_sales_on_merchant_customer_id"
-    t.index ["reference"], name: "index_store_sales_on_reference", unique: true
-    t.index ["user_id"], name: "index_store_sales_on_user_id"
-    t.check_constraint "total_amount >= 0 AND total_amount < 100000000", name: "store_sale_total_valid"
-  end
-
-  add_foreign_key "sales_transactions", "store_sales"
-  add_foreign_key "store_sales", "accounts"
-  add_foreign_key "store_sales", "locations"
-  add_foreign_key "store_sales", "merchant_customers"
-  add_foreign_key "store_sales", "users"
-  create_table "business_expense_revisions", force: :cascade do |t|
-    t.integer "business_expense_id", null: false
-    t.integer "user_id", null: false
-    t.integer "version", null: false
-    t.text "snapshot", null: false
-    t.text "reason", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["business_expense_id", "version"], name: "expense_revision_version", unique: true
-    t.index ["business_expense_id"], name: "index_business_expense_revisions_on_business_expense_id"
-    t.index ["user_id"], name: "index_business_expense_revisions_on_user_id"
-  end
-
-  create_table "business_expenses", force: :cascade do |t|
-    t.integer "account_id", null: false
-    t.integer "user_id", null: false
-    t.integer "supplier_id"
-    t.string "reference", null: false
-    t.string "submission_token", null: false
-    t.date "expense_date", null: false
-    t.string "description", null: false
-    t.string "category", null: false
-    t.decimal "amount", precision: 14, scale: 2, null: false
-    t.string "currency", null: false
-    t.string "payee"
-    t.text "notes"
-    t.integer "lock_version", default: 0, null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["account_id", "submission_token"], name: "index_business_expenses_on_account_id_and_submission_token", unique: true
-    t.index ["account_id"], name: "index_business_expenses_on_account_id"
-    t.index ["reference"], name: "index_business_expenses_on_reference", unique: true
-    t.index ["supplier_id"], name: "index_business_expenses_on_supplier_id"
-    t.index ["user_id"], name: "index_business_expenses_on_user_id"
-    t.check_constraint "amount > 0 AND amount < 100000000", name: "business_expense_amount_valid"
-  end
-
-  add_foreign_key "business_expense_revisions", "business_expenses"
-  add_foreign_key "business_expense_revisions", "users"
-  add_foreign_key "business_expenses", "accounts"
-  add_foreign_key "business_expenses", "suppliers"
-  add_foreign_key "business_expenses", "users"
-  create_table "purchase_receipt_lines", force: :cascade do |t|
-    t.integer "purchase_receipt_id", null: false
-    t.integer "purchase_order_item_id", null: false
-    t.integer "quantity", null: false
-    t.decimal "unit_cost", precision: 14, scale: 2
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["purchase_order_item_id"], name: "index_purchase_receipt_lines_on_purchase_order_item_id"
-    t.index ["purchase_receipt_id", "purchase_order_item_id"], name: "purchase_receipt_line_unique", unique: true
-    t.index ["purchase_receipt_id"], name: "index_purchase_receipt_lines_on_purchase_receipt_id"
-    t.check_constraint "quantity > 0", name: "purchase_receipt_quantity_positive"
-  end
-
-  create_table "purchase_receipts", force: :cascade do |t|
-    t.integer "purchase_order_id", null: false
-    t.integer "account_id"
-    t.integer "location_id", null: false
-    t.integer "user_id", null: false
-    t.string "reference", null: false
-    t.string "submission_token", null: false
-    t.string "request_fingerprint", null: false
-    t.datetime "received_at", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["account_id"], name: "index_purchase_receipts_on_account_id"
-    t.index ["location_id"], name: "index_purchase_receipts_on_location_id"
-    t.index ["purchase_order_id", "submission_token"], name: "purchase_receipt_retry", unique: true
-    t.index ["purchase_order_id"], name: "index_purchase_receipts_on_purchase_order_id"
-    t.index ["reference"], name: "index_purchase_receipts_on_reference", unique: true
-    t.index ["user_id"], name: "index_purchase_receipts_on_user_id"
-  end
-
-  add_foreign_key "purchase_orders", "locations", column: "receiving_location_id"
-  add_foreign_key "purchase_receipt_lines", "purchase_order_items"
-  add_foreign_key "purchase_receipt_lines", "purchase_receipts"
-  add_foreign_key "purchase_receipts", "accounts"
-  add_foreign_key "purchase_receipts", "locations"
-  add_foreign_key "purchase_receipts", "purchase_orders"
-  add_foreign_key "purchase_receipts", "users"
 end
 
 require Rails.root.join("lib/clinic_history_protection").to_s
 ClinicHistoryProtection.install(ActiveRecord::Base.connection)
 
+require Rails.root.join("lib/merchant_history_protection").to_s
+MerchantHistoryProtection.install(ActiveRecord::Base.connection)
+
 require Rails.root.join("lib/property_history_protection").to_s
 PropertyHistoryProtection.install(ActiveRecord::Base.connection)
-
-require Rails.root.join("lib/merchant_history_protection").to_s
-
-MerchantHistoryProtection.install(ActiveRecord::Base.connection)
