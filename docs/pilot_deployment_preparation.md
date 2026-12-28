@@ -289,3 +289,9 @@ Local evidence is `tmp/release-preparation/`: package simulation logs, current o
 | Actual DNS/HTTPS/firewall/secrets/SMTP/offsite recovery | **NOT VERIFIED** — checklist in existing runbook; no external deployment performed |
 
 Staging interface acceptance does not authorize VPS access or deployment. The release package is prepared for the operator's security/timezone/infrastructure decisions. No new feature work or complete acceptance rerun is required by this report.
+
+## 14. Authorized final MVP release — 28 December 2026
+
+Current source adds real Property→Unit records and practice-scoped Patient measurement preferences; the prior `14eb55f` image is historical and must not be used as the current release. The final image/package reference and locally verified checks are recorded below after completion. No VPS access or live deployment is performed.
+
+The production build context now excludes tests, development manuals and demo seed code, including their publicly known demonstration credential defaults. Pilot startup already refuses automatic seeding; the exclusion also keeps those credentials out of the transferable image. No Inventory application source, business behavior or test has changed. Fresh production initialization uses the full migration chain, not seeds or a schema load. The underlying original checkout's unrelated schema modifications remain untouched.
