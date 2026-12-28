@@ -1,5 +1,7 @@
 **Current source notice — 28 December 2026:** Property/Patient presentation refinement is ready for manual review. The image references below certify the earlier runtime only; they do not contain the new UI/EAT handling. Rebuild, retest and rescan before a refined Property/Patient deployment. Inventory and deployment architecture are unchanged. See [the current interface register](acceptance_review_register.md).
 
+**Current release:** section 14 supersedes earlier image, timezone and readiness references. Earlier sections retain historical evidence. No VPS deployment has been performed.
+
 # Smart Business Suite — pilot deployment preparation
 
 **Current handoff:** the final interface/runtime image is `smart-suite:14eb55f-ruby3.4.13`. See section 13 for the final security/timezone review, section 12 for image provenance, and [the consolidated acceptance register](acceptance_review_register.md) for current evidence and explicit remaining gates; earlier revision/image results below are historical.
@@ -295,3 +297,64 @@ Staging interface acceptance does not authorize VPS access or deployment. The re
 Current source adds real Property→Unit records and practice-scoped Patient measurement preferences; the prior `14eb55f` image is historical and must not be used as the current release. The final image/package reference and locally verified checks are recorded below after completion. No VPS access or live deployment is performed.
 
 The production build context now excludes tests, development manuals and demo seed code, including their publicly known demonstration credential defaults. Pilot startup already refuses automatic seeding; the exclusion also keeps those credentials out of the transferable image. No Inventory application source, business behavior or test has changed. Fresh production initialization uses the full migration chain, not seeds or a schema load. The underlying original checkout's unrelated schema modifications remain untouched.
+
+### Current image and evidence
+
+- **Application source:** `18764f699580f41920c1db15efd2b9a31462ca22` (`294f16ed87b94f3b9d008ee88a267389a024862a` implements the two authorized requirements; `18764f6` adds production-only build-context exclusions). Subsequent documentation/template commits change no application runtime code.
+- **Final image:** `smart-suite:18764f6-ruby3.4.13`, linux/amd64, Ruby **3.4.13**, Rails **8.1.4.1**, Thruster **0.1.30**. Local image/config ID: `sha256:8b38a1f36faafff27025270551e6d2c021b257f2c6b5eb129993a98c117dc4e1`. No registry publication/manifest digest is claimed. Use the archive or build a separately verified candidate; never use an image ID as a registry pull digest.
+- **Archive:** `smart-suite-18764f6-ruby3.4.13-amd64.tar.gz`, **193,938,017 bytes**, SHA256 `281b82a7f72d45a20d92a5a0bf4da51825d25e781b382019249debe3ddf8d17d`. Gzip integrity, checksum, Docker load and exact loaded image ID verified.
+- **Database image:** `postgres:17-bookworm@sha256:b05ed042e6779f57c6a9b67eb475035c254a7ac8b6dfb1280491aa5bd83da3b8` (17.12). Official [PostgreSQL versioning](https://www.postgresql.org/support/versioning/) and [Ruby releases](https://www.ruby-lang.org/en/downloads/releases/) / [maintenance branches](https://www.ruby-lang.org/en/downloads/branches/) were checked on 28 December. No database major upgrade was made.
+- **Local transferable package:** `tmp/final-mvp/release-package` in the original checkout. Includes the image/checksum, existing Compose/env/proxy/runbook files, source revision manifest and sanitized verification results. Generated images/evidence/private rehearsal databases and secrets are excluded from Git.
+- **Screenshot gallery:** `tmp/acceptance-review/evidence/index.html`. Final MVP phase contains **141 unique targeted preview captures plus 30 final-image captures**, across desktop 1440×900, tablet 768×1024 and mobile 390×844. Existing **1,006 Inventory screenshots** are unchanged. This is targeted affected-page verification, not a new exhaustive suite-wide acceptance claim.
+
+### Verification status
+
+| Requirement | Status | Actual evidence / boundary |
+|---|---|---|
+| Property → Unit support | **Complete** | Real scoped units, standalone compatibility, tenant details, separate receipts/maintenance, parent totals, protected history and same-property tenant denial; request/browser/final-image checks. |
+| Practice measurement preferences | **Complete** | Provider-only, practice-scoped supported identities/categories/units, availability, documented optional ranges; per-patient/sample confirmation; prospective original-unit/source/context snapshots; high/low arrows and trends. |
+| Additive migrations | **Complete** | `20261228150000_add_property_units` and `20261228160000_add_clinical_measurement_settings`. Existing standalone rows retain old columns/values; deterministic compatibility units and NULL-link resolution. Unit migration is deliberately irreversible. |
+| Fresh/upgrade integrity | **Complete** | Full fresh migration chains on SQLite/PostgreSQL. Exact c63a77a PostgreSQL baseline and existing fictional SQLite previews preserve every pre-existing column/row and attachment hash. Exact final image also initialized a new empty project through the deployment command, with zero seeded accounts/users. |
+| Regression / Inventory preservation | **Complete** | **584 SQLite / 590 PostgreSQL** examples, including unchanged Inventory suites and concurrency checks. Final focused tests **9/9**; lint **496 files**, eager loading, importmap audit and Brakeman **0 warnings** (one pre-existing ignore). Inventory application source/tests/screenshots unchanged; original unrelated schema diff SHA256 remains `36b4c2b87ecc80740ac0b373538f6e7489f58c7349ef5d220744c28d6a2b5f79`. |
+| Final production build/content | **Complete** | Clean committed source, successful precompiled assets and runtime dependencies. No application demo-password default, test fixtures, private DB/log/env/key files or acceptance evidence in the image; final secret scan reports zero findings. |
+| Production startup / workers | **Complete** | All three final-image projects: health, CSRF authentication, secure host-only cookies, foreign-host/organization and cross-application denials, assets, four PostgreSQL connections and actual background-job completion. |
+| Deployment command | **Complete** | `deploy/pilot/deploy.sh`: first initialization and backed-up updates exercised locally. Existing organization/application Compose architecture, dedicated PostgreSQL, worker and private attachments retained. No proxy/firewall/VPS installation performed. |
+| Persistent storage / restart | **Complete** | Original web/worker/database restarts preserve exact primary rows and attachment hashes. New unit/catalog records are included and browser-accessible after restart. |
+| Backup / restore | **Complete** | All four databases, sequences, functions/triggers and attachment files restored into separate empty projects with exact snapshots. Recovered web/worker/auth/storage checks pass. Measured rehearsals: Inventory 86.5s, Property 80.7s, Patient 72.2s; these are local measurements, not IONOS RTO guarantees. |
+| Password recovery | **Complete** | Production-image request, generated link, reset form, persistence and single-use token checks pass for Property/Patient using process-local test mail transport. Actual SMTP delivery remains unverified. No Inventory recovery feature was added. |
+| Clinic/local timestamps | **Complete** | Property/Patient request timezone uses existing `ApplicationLocalTime`, defaults to Africa/Nairobi/EAT, honors an organization timezone if already present, and stores UTC. Final-image example: 15 Jan 2026 00:15 EAT = 14 Jan 2026 21:15 UTC, with original timestamp unchanged after settings edits/restart/restore. No new timezone system or timestamp rewrite. |
+| Reverse-proxy compatibility | **Complete** | Actual final-image browser checks over a loopback test HTTPS proxy with forwarded Host/scheme. Self-signed local test certificate is not evidence of public certificate validity. |
+| Image vulnerability review | **Complete** | Fresh unfiltered app/PG scans and current Debian advisory data; all **262 critical/high package findings / 127 image-advisory pairs** covered by the existing [per-finding register](release_security_findings.csv). No suppressions. Both stable-repository upgrade simulations report zero available updates. |
+| Security admission / real-data release | **Blocked** | Pending operator decision on residual system XML/glibc and other contextual findings below; interface acceptance is not a security exception. No unconditional production-readiness claim. |
+| Actual IONOS services | **Not Verified** | CPU architecture/capacity, existing listeners, public DNS/TLS/proxy, firewall, actual secrets/SMTP, load capacity and offsite backup/restore require access and operator verification. No VPS access or deployment attempted. |
+
+### Current security findings and remaining decisions
+
+The final Rails image has **1 critical, 126 high, 303 medium, 411 low and 122 unknown OS findings**. Installed Ruby default-gem metadata adds one medium, one low and three unknown; no high/critical Ruby/runtime/gem finding is reported. PostgreSQL retains **3 critical, 102 high, 282 medium, 202 low and 42 unknown OS findings**, plus gosu **1 critical, 29 high, 32 medium and 4 low**. The current critical/high identities match the existing register exactly. Stable Debian update simulations find **0 upgrades**; do not replace supported base libraries or fork gosu merely to reduce totals.
+
+- System **libxml2 CVE-2026-6653** remains installed in both images; [Debian](https://security-tracker.debian.org/tracker/CVE-2026-6653) reports no fixed package for these stable releases. Rails actually loads Nokogiri's packaged libxml2 **2.13.9**; native image processing is not enabled. PostgreSQL links system libxml2 for XML SQL. Private SCRAM/network access limits exposure but does not prove XML code unreachable after SQL injection.
+- **glibc CVE-2026-146838** concerns particular character-conversion/locale paths; [stable vendor fixes remain unavailable](https://security-tracker.debian.org/tracker/CVE-2026-146838). Both services load libc. Context reduces exposure; memory-safety impact is not dismissed.
+- PG's SQLite critical concerns an inactive production adapter path. The zlib critical has Debian's documented binary-package non-applicability. Retain both raw findings and their contextual assessment.
+- Official [gosu 1.20](https://github.com/tianon/gosu/releases/tag/1.20) still embeds Go 1.24.6. Its TLS critical and other stdlib findings concern paths outside the trusted identity-switch/exec startup behavior; it exposes no TLS/HTTP service. No unsupported binary substitution was made.
+- Every other high finding remains individually listed with exposure, mitigation, vendor status and pending decision. Restrictive mounts, dropped app capabilities, nonroot execution, unpublished DB/worker ports and private networks remain. Do not enable native upload processing or untrusted operator tools without renewed review.
+
+**Decision required before real deployment/data admission:** accept a documented, time-bounded exception for the intended restricted staging use, or hold deployment pending supported fixes/further approved hardening. No exception is inferred. Actual SMTP, public HTTPS and recoverability through the existing IONOS offsite service must also be verified before admitting real data.
+
+Nonblocking local notes: Bundler uses writable `/tmp` because the hardened image home is read-only; Active Storage warns that optional image processing is absent. Existing raw images/private documents work; no dependency was added to silence warnings. This host's Docker default subnet pool was exhausted; only new test-project networks received inspected unused local subnets. Existing networks/images/volumes/databases were retained. The server preflight must check its own address pool rather than copying local test subnets or pruning resources. Existing baseline schema-dump discrepancies remain outside scope; installations use migrations, never demo seeds or primary schema loading.
+
+### Operator next steps — GitHub pull and one command
+
+Use the existing [deployment runbook](../deploy/pilot/README.md#pull-from-github-and-run-the-selected-instance), [environment template](../deploy/pilot/instance.env.example) and [backup/restore procedure](../deploy/pilot/backup_restore.md). Configure the external instance file/secrets and existing subdomain/proxy once. Verify Docker/Compose, linux/amd64, unused loopback port, firewall/HTTPS, SMTP and offsite coverage. For all three configured stacks, plan 2–4 vCPU, approximately 8 GiB **available** RAM plus existing-service/OS overhead and 30–50 GiB free disk plus data/uploads/backups; load capacity remains unverified.
+
+After `git pull --ff-only`, either load the checksum-verified archive (exact tested image), or select a fresh immutable candidate `APP_IMAGE` tag and add `--build` to build from the clean checkout. A server rebuild has a new digest and requires security/smoke verification; the archive checksum does not certify it.
+
+```bash
+# On the server, executed by its operator after preflight/configuration:
+git pull --ff-only
+./deploy/pilot/deploy.sh /etc/smart-suite/ORGANIZATION-property/instance.env --initialize
+# Or, when building a NEW candidate from this checkout:
+# ./deploy/pilot/deploy.sh /etc/smart-suite/ORGANIZATION-property/instance.env --initialize --build
+# Repeat using the separate Patient instance.env; keep Inventory configuration independent.
+```
+
+For existing instances, use `--backup-dir /var/backups/smart-suite/SELECTED-PROJECT/NEW-RELEASE-TIMESTAMP` instead of `--initialize`. Preserve the previous env/image first. The command backs up all four databases and attachments, verifies checksums, migrates and starts web/worker. A failure leaves the selected app stopped for investigation; no volumes, historical records or migrations are reversed. See the existing rollback procedure. No live deployment is part of this work.
