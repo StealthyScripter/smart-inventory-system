@@ -1,4 +1,4 @@
-<h1><%= @record.persisted? ? "Edit" : "Add" %> <%= @record_class.model_name.human.downcase %></h1><p class="muted">Dates and times use UTC.</p>
+<h1><%= @record.persisted? ? "Edit" : "Add" %> <%= @record_class.model_name.human.downcase %></h1><p class="muted">Dates and times · <%= Time.zone.name %></p>
 <% @record.errors.full_messages.each do |message| %><p role="alert"><%= message %></p><% end %>
 <% if @record.is_a?(Consultation) %><p>Records are historical. Completing a draft or correcting a note appends a linked record; original notes remain unchanged.</p><% end %>
 <%= form_with model: @record, url: @record.persisted? ? "#{@collection_path}/#{@record.id}" : @collection_path do |f| %>
@@ -8,12 +8,12 @@
 <% if type == :hidden %><%= f.hidden_field field %><% next %><% end %>
 <div class="form-group"><%= f.label field %>
 <% if type.is_a?(Class) %>
-<% entries = type.where(account: clinic_account).order(:id).map { |item| [item.respond_to?(:name) ? "#{item.name} (##{item.id})" : "##{item.id}",item.id] } %>
+<% entries = type.where(account: clinic_account).order(:id).map { |item| [item.respond_to?(:name) ? item.name : "#{item.class.model_name.human} · #{item.try(:starts_at)&.in_time_zone&.strftime("%d %b %Y %H:%M") || item.id}",item.id] } %>
 <%= f.hidden_field field, id: nil if field == :patient_id && chart_patient %>
 <%= f.select field, entries, { include_blank: "Select" }, required: field == :patient_id, disabled: field == :patient_id && chart_patient.present?, class: "form-input" %>
 <% elsif type == :physician %><%= f.select field, clinic_physicians.map { |u| [u.full_name,u.id] }, { include_blank: "Unassigned" }, class: "form-input" %>
 <% elsif type == :date %><%= f.date_field field, class: "form-input" %>
-<% elsif type.in?([:datetime,:optional_datetime]) %><%= f.datetime_local_field field, required: type == :datetime, class: "form-input" %>
+<% elsif type.in?([:datetime,:optional_datetime]) %><%= f.datetime_local_field field, value: @record.public_send(field)&.in_time_zone&.strftime("%Y-%m-%dT%H:%M"), required: type == :datetime, class: "form-input" %>
 <% elsif type.in?([:textarea,:optional_textarea]) %><%= f.text_area field, required: type == :textarea, class: "form-input" %>
 <% elsif type == :status %><% statuses = clinic_role == "physician" ? Appointment::STATUSES : clinic_role == "triage" ? %w[checked_in in_triage ready] : %w[requested scheduled checked_in ready cancelled no_show] %><%= f.select field, statuses.map { |s| [s.humanize,s] }, {}, class: "form-input" %>
 <% elsif type == :currency %><%= f.select field, ClinicService::CURRENCIES %>

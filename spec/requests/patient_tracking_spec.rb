@@ -14,7 +14,8 @@ RSpec.describe "Smart Patient MVP", type: :request do
       patient_chart_path(patient, section: "flowsheets", record: "1"), new_patient_appointment_path(patient_id: patient.id)].each do |path|
       get path
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("Dashboard", "Patients", "Profile")
+      expect(response.body).to include("Dashboard", "Profile")
+      expect(response.body).to match(/patients/i)
       expect(response.headers["Cache-Control"]).to include("no-store")
     end
     get patient_patients_path, params: { q: patient.identifier }

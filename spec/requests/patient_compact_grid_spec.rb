@@ -7,15 +7,16 @@ RSpec.describe "Compact Patient observation grids", type: :request do
     ClinicMembership.create!(account: account, user: doctor, roles: ["physician"])
     post "/patient/sign_in", params: { email: doctor.email, password: "password123" }
   end
-  it "keeps the editable column compact with one shared metadata dialog outside the table" do
+  it "opens a separate compact form with one shared metadata dialog and no editable history table" do
     get patient_chart_path(patient, section: "flowsheets", record: 1)
     page = Nokogiri::HTML(response.body)
     grid = page.at_css("table.patient-flow")
-    expect(grid.css(".reference-editor, select[name$='[unit]']")).to be_empty
+    expect(grid).to be_nil
+    expect(page.css("select[name$='[unit]']")).to be_empty
     expect(page.css("dialog[data-flowsheet-editor-target='dialog']").size).to eq(1)
-    expect(grid.css(".recording-column input[type=number][name$='[value]']").size).to be > 5
-    expect(grid.css("tbody tr:last-child th").text).to eq("Notes")
-    expect(grid.css("input[name='flowsheet[entries][weight][unit]'][type=hidden]").first["value"]).to eq("kg")
+    expect(page.css(".observation-entry input[type=number][name$='[value]']").size).to be > 5
+    expect(page.at_css("textarea[name='flowsheet[notes]']")).to be_present
+    expect(page.css("input[name='flowsheet[entries][weight][unit]'][type=hidden]").first["value"]).to eq("kg")
   end
   it "paginates distinct timestamps rather than joined observation rows" do
     14.times do |day|
@@ -66,7 +67,7 @@ RSpec.describe "Compact Patient observation grids", type: :request do
       observation = patient.patient_observations.sole.reload
       expect(observation.observed_at.utc).to eq(Time.utc(2026, 1, 14, 21, 15))
       get patient_chart_path(patient, section: "flowsheets")
-      expect(Nokogiri::HTML(response.body).css(".patient-flow thead time").text).to include("15 Jan 2026", "00:15", "Africa/Nairobi")
+      expect(Nokogiri::HTML(response.body).css(".patient-flow thead time").text).to include("15 Jan 2026", "00:15 EAT")
       get patient_chart_path(patient, section: "flowsheets", from: "2026-01-15", to: "2026-01-15")
       expect(Nokogiri::HTML(response.body).css(".patient-flow thead time").size).to eq(1)
     end

@@ -19,7 +19,7 @@ class Consultation < ApplicationRecord
       errors.add(:appointment, "must be scheduled or checked in for a consultation")
     end
     if appointment && occurred_at && !appointment.care_date_available?(occurred_at)
-      errors.add(:occurred_at, "cannot precede the appointment date (UTC)")
+      errors.add(:occurred_at, "cannot precede the appointment date (local time)")
     end
     if previous
       errors.add(:correction_reason, "is required for an amendment") if correction_reason.blank?

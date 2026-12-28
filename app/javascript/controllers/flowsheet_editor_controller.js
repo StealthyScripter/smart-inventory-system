@@ -4,7 +4,7 @@ export default class extends Controller {
   static targets = ["dialog", "title", "unit", "ranges", "low", "high", "source", "confirmed"]
 
   open(event) {
-    this.row = event.currentTarget.closest("tr")
+    this.row = event.currentTarget.closest("[data-label]")
     const units = JSON.parse(this.row.dataset.units)
     this.titleTarget.textContent = this.row.dataset.label
     this.unitTarget.replaceChildren(...units.map(unit => new Option(unit, unit)))

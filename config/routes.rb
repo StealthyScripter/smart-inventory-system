@@ -42,12 +42,13 @@ Rails.application.routes.draw do
   patch "property/password", to: "property_portal/passwords#update"
   namespace :property_portal, path: "property", as: :property do
     root "overview#index"
+    get "help", to: "help#show", as: :help
     get "projects", to: "manager_workspace#index", as: :projects
     get "projects/:property_id/unit(/:section)", to: "manager_workspace#unit", as: :unit_workspace
     get "projects/:property_id(/:section)", to: "manager_workspace#show", as: :project
     get "profile", to: "manager_workspace#profile", as: :profile
-    get "tenant", to: "tenancy#show"
-    patch "tenant", to: "tenancy#update"
+    get "tenant", to: "tenancy#show", as: :tenant_home
+    patch "tenant", to: "tenancy#update", as: nil
     resource :workspace, only: [:show, :update], controller: "workspaces"
     resources :leases, except: [:destroy]
     resources :maintenance_requests, except: [:destroy]
@@ -76,6 +77,7 @@ Rails.application.routes.draw do
       root "summary#index"
       get "notifications", to: "summary#notifications"
       get "record/:section", to: "records#show", as: :record
+      get "help", to: "help#show", as: :help
       get "profile", to: "profiles#show"
       resources :observations, only: [:index, :new, :create]
       resources :appointments, only: [:index, :create]
@@ -98,6 +100,7 @@ Rails.application.routes.draw do
     resources :observations, only: [:index, :new, :create]
     resources :observation_reviews, only: [:create]
     resources :clinical_releases, only: [:create]
+    get "help", to: "help#show", as: :help
     get "measurement_catalog", to: "measurement_catalog#index"
     resources :consultations, only: [:index, :new, :create]
     get "analytics", to: "analytics#index"

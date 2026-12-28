@@ -1,6 +1,6 @@
 module PropertyPortal
   class ManagerWorkspaceController < BaseController
-    before_action :require_property_manager
+    before_action :require_property_manager, except: [:profile]
     before_action :load_property, only: [:show, :unit]
     PROPERTY_TABS = %w[profile units maintenance payments].freeze
     UNIT_TABS = %w[tenants condition lease payments maintenance].freeze
@@ -21,7 +21,7 @@ module PropertyPortal
 
     def show
       @workspace_level = "property"
-      @section = params[:section].presence || "profile"
+      @section = params[:section].presence || "units"
       return head :not_found unless PROPERTY_TABS.include?(@section)
       prepare
     end
@@ -91,7 +91,7 @@ module PropertyPortal
 
     def prepare_payments
       all = RentEntry.where(account: property_account, property: @workspace_property)
-      @period = params[:period].presence || Date.current.strftime("%Y-%m")
+      @period = params[:period].presence || "all"
       @period_options = (all.distinct.order(period: :desc).pluck(:period).map { |day| day.strftime("%Y-%m") } + [Date.current.strftime("%Y-%m")]).uniq.sort.reverse
       scope = all
       unless @period == "all"

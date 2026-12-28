@@ -4,6 +4,10 @@ module PatientPortal
     before_action -> { require_clinic_permission(:demographics) }, only: [:new, :create, :edit, :update]
     def index
       @patients = Patient.where(account: workspace_account).order(:name)
+      if params[:scope] == "mine" && clinic_role == "physician"
+        seen_ids = Consultation.where(account: workspace_account, author: current_user).select(:patient_id)
+        @patients = @patients.where(id: seen_ids)
+      end
       if params[:q].present?
         term = "%#{Patient.sanitize_sql_like(params[:q].strip.downcase)}%"
         @patients = @patients.where("LOWER(name) LIKE :q OR LOWER(identifier) LIKE :q OR phone LIKE :q", q: term)

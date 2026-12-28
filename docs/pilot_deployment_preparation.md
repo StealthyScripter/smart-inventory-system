@@ -1,3 +1,5 @@
+**Current source notice — 28 December 2026:** Property/Patient presentation refinement is ready for manual review. The image references below certify the earlier runtime only; they do not contain the new UI/EAT handling. Rebuild, retest and rescan before a refined Property/Patient deployment. Inventory and deployment architecture are unchanged. See [the current interface register](acceptance_review_register.md).
+
 # Smart Business Suite — pilot deployment preparation
 
 **Current handoff:** the final interface/runtime image is `smart-suite:14eb55f-ruby3.4.13`. See section 13 for the final security/timezone review, section 12 for image provenance, and [the consolidated acceptance register](acceptance_review_register.md) for current evidence and explicit remaining gates; earlier revision/image results below are historical.

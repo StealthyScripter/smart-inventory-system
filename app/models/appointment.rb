@@ -24,7 +24,7 @@ class Appointment < ApplicationRecord
   end
   validate do
     if starts_at && (new_record? || will_save_change_to_status? || will_save_change_to_starts_at?)
-      errors.add(:status, "cannot advance care before the appointment date (UTC)") if CARE_STATUSES.include?(status) && !care_date_available?
+      errors.add(:status, "cannot advance care before the appointment date (local time)") if CARE_STATUSES.include?(status) && !care_date_available?
       errors.add(:status, "cannot record a no-show before the scheduled time") if status == "no_show" && starts_at > Time.current
     end
     if physician_id && (new_record? || will_save_change_to_physician_id?)
@@ -48,6 +48,6 @@ class Appointment < ApplicationRecord
   validates :status, inclusion: { in: STATUSES }
 
   def care_date_available?(at = Time.current)
-    starts_at.present? && at.present? && at.utc.to_date >= starts_at.utc.to_date
+    starts_at.present? && at.present? && at.in_time_zone.to_date >= starts_at.in_time_zone.to_date
   end
 end

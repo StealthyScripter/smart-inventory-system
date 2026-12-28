@@ -4,7 +4,7 @@
 <%= f.hidden_field :previous_id %><%= f.label :measurement_type %><%= f.select :measurement_type, PatientMeasurements::PATIENT_TYPES.map { |t| [t.humanize, t] } %>
 <%= f.label :value %><%= f.text_field :value, required: true, maxlength: 2000 %>
 <%= f.label :unit %><%= f.select :unit, PatientMeasurements::PATIENT_TYPES.flat_map { |t| PatientMeasurements.units(t) }.uniq %>
-<%= f.label :observed_at, "Date and time (UTC)" %><%= f.datetime_local_field :observed_at, required: true %>
+<%= f.label :observed_at, "Date and time (#{Time.zone.name})" %><%= f.datetime_local_field :observed_at, required: true %>
 <%= f.label :medication_record_id, "Related released medication (optional)" %><%= f.collection_select :medication_record_id, care_patient.medication_records.select(&:released_to_patient?), :id, :name, include_blank: "None" %>
 <%= f.label :notes %><%= f.text_area :notes %>
 <% if @observation.previous_id %><%= f.label :correction_reason %><%= f.text_area :correction_reason, required: true %><% end %>

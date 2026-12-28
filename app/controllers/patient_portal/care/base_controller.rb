@@ -1,6 +1,7 @@
 module PatientPortal
   module Care
     class BaseController < ApplicationController
+      include ApplicationLocalTime
       layout "patient_care"
       before_action :require_patient_identity
       helper_method :care_patient, :care_access

@@ -1,5 +1,5 @@
 <% if @record.is_a?(RentEntry) %><p>Manual records only. Amount paid is the cumulative received total; corrections retain a signed historical event. Enter receipt date for a new receipt or correction date for an adjustment, and explain changes. No money is collected.</p><% end %>
-<h1><%= @record.persisted? ? "Edit" : "Add" %> <%= @record_class.model_name.human %></h1><% @record.errors.full_messages.each do |message| %><p role="alert"><%= message %></p><% end %>
+<h1><%= @record.is_a?(RentEntry) && !@record.persisted? ? "Create rent obligation" : "#{@record.persisted? ? 'Edit' : 'Add'} #{@record_class.model_name.human}" %></h1><% @record.errors.full_messages.each do |message| %><p role="alert"><%= message %></p><% end %>
 <%= form_with model: @record, url: @record.persisted? ? "#{@collection_path}/#{@record.id}" : @collection_path do |f| %><%= f.hidden_field :lock_version if @record.respond_to?(:lock_version) %>
 <%= render "property_portal/shared/manager_context_fields" %>
 <% @fields.each do |field,type| %><div class="field"><%= f.label field %>

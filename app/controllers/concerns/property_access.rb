@@ -1,5 +1,6 @@
 module PropertyAccess
   extend ActiveSupport::Concern
+  include ApplicationLocalTime
   included do
     helper_method :property_account, :property_tenant, :property_manager?, :property_workspaces
   end

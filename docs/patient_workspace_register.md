@@ -96,3 +96,7 @@ Browser review exposed joined-row pagination truncating fourteen dates to two on
 ## Final release timestamp verification — 27 December 2026
 
 No clinical runtime behavior changed. A focused request regression confirms Nairobi-local midnight recording, previous-day UTC storage, same-day chart filtering and preservation after leaving the zone scope. Compact-grid/workspace specs pass 15 examples on each adapter. The actual production image still defaults to UTC; there is no per-clinic timezone field/environment setting. See section 13 of [the deployment report](pilot_deployment_preparation.md) for the operator timezone decision and security gates.
+
+## Professional presentation refinement — 28 December 2026
+
+The latest presentation/behavior requirements supersede earlier prototype column/navigation/timezone descriptions. See [the consolidated current register](acceptance_review_register.md) for the exact changes, passing regression/browser evidence, EAT request handling, preserved permissions/history and the explicit multi-unit/configurable-catalog gaps. No Inventory changes, dependencies, migrations or role changes. Ready for final manual review, not a rebuilt production-image certification.

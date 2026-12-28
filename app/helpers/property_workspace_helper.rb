@@ -1,5 +1,5 @@
 module PropertyWorkspaceHelper
-  PROPERTY_LABELS = { "profile" => "Property profile", "units" => "Units", "maintenance" => "Maintenance", "payments" => "Payments" }.freeze
+  PROPERTY_LABELS = { "units" => "Units", "maintenance" => "Maintenance", "payments" => "Payments", "profile" => "Property profile" }.freeze
   UNIT_LABELS = { "tenants" => "Tenants", "condition" => "Condition", "lease" => "Lease", "payments" => "Payments", "maintenance" => "Maintenance" }.freeze
 
   def manager_property_context

@@ -8,8 +8,14 @@ module PatientPortal
       if @section.in?(%w[flowsheets results])
         prepare_flowsheet
       elsif @section == "visits"
-        @appointments = @patient.appointments.includes(:physician).order(starts_at: :desc).offset((helpers.page_number - 1) * 25).limit(25)
-        @consultations = clinic_can?(:clinical_read) ? @patient.consultations.includes(:author).order(occurred_at: :desc).limit(25) : []
+        @appointments = @patient.appointments.where(status: %w[requested scheduled checked_in in_triage ready]).includes(:physician).order(:starts_at).offset((helpers.page_number - 1) * 25).limit(25)
+        @consultations = if clinic_can?(:clinical_read)
+          drafts = @patient.consultations.current.where(status: "draft").includes(:author).order(Arel.sql("COALESCE(started_at, occurred_at) ASC")).offset((helpers.page_number - 1) * 25).limit(25)
+          completed = @patient.consultations.current.where(status: "completed").includes(:author).order(Arel.sql("COALESCE(completed_at, occurred_at) DESC")).offset((helpers.page_number - 1) * 25).limit(25)
+          drafts.to_a + completed.to_a
+        else
+          []
+        end
       elsif @section == "notes"
         @consultations = @patient.consultations.includes(:author, :correction).order(occurred_at: :desc).offset((helpers.page_number - 1) * 25).limit(25)
         @plans = @patient.treatment_plans.includes(:physician).order(updated_at: :desc)
