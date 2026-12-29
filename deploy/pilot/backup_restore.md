@@ -67,3 +67,20 @@ Configure the **existing** IONOS plan to include completed bundles and separatel
 - For unchanged/backward-compatible schemas, restore the recorded previous app image in that project and recreate only web/worker. Keep database and attachment volumes. Do not restore stale data for a code-only rollback.
 - If the previous code cannot read the migrated schema, leave the affected project offline. Restore the matched backup to a **new** isolated project, verify it, obtain the explicit recovery-point/data-loss decision, then change only its proxy upstream. Never automatically reverse migrations or merge old/new financial/clinical histories.
 - Preserve the failed/newer database and attachments until the recovery decision and retention policy authorize disposal. Never run `docker compose down -v` or global prune as a rollback shortcut.
+
+## Optional Property/Patient website configuration
+
+When the existing deployment helper is invoked with `--websites`, its matched
+backup additionally contains `websites.json`, `website-assets.tar.gz` and
+`WEBSITE_SHA256SUMS`. These are explicitly published information, kept separate
+from the private Active Storage archive. Verify both checksum files before use.
+Restore the website JSON to the operator-controlled `PUBLIC_WEBSITES_FILE` and
+extract the public-image archive into a new reviewed directory selected by
+`PUBLIC_WEBSITE_ASSETS_DIR`; preserve readability for the container UID 1000.
+Do not overwrite the live configuration or extract over unrelated directories.
+Restore a matching environment/root domain/proxy allowlist and use the optional
+Compose overlay as documented in the existing runbook. No database migration,
+private-attachment change or role grant is needed for these public files.
+An image predating the hostname implementation cannot provide these websites;
+keep the prior configuration alongside that image for a presentation rollback.
+The VPS, DNS, HTTPS and offsite recovery steps remain unverified locally.

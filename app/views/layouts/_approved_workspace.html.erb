@@ -1,0 +1,10 @@
+<a class="skip-link property-skip" href="#main-content">Skip to content</a>
+<div class="layout">
+  <aside class="sidebar" aria-label="<%= workspace_label == 'Front desk' ? 'Administrator workspace' : workspace_label %>">
+    <%= link_to home_url, class: "brand" do %><span class="brandmark"><%= suite_icon(product == "property" ? "building" : "cross") %></span><%= product == "property" ? "Smart Property" : "Smart Patient" %><% end %>
+    <div class="org"><span class="avatar"><%= organization_name.split.map(&:first).first(2).join %></span><div><strong><%= organization_name %></strong><small><%= workspace_label %></small></div></div>
+    <nav class="navigation <%= "property-primary-nav" if product == "property" %>" aria-label="Workspace navigation"><% navigation.each do |label, url, icon, active| %><%= link_to url, class: ("active" if active), aria: { current: ("page" if active) } do %><%= suite_icon(icon) %><%= label %><% end %><% end %></nav>
+    <nav class="foot navigation" aria-label="Account navigation"><%= link_to help_url, class: ("active" if request.path == help_url) do %><%= suite_icon("help") %>Help & FAQ<% end %><%= button_to logout_url, method: :delete do %><%= suite_icon("logout") %>Sign out<% end %></nav>
+  </aside>
+  <div class="workspace"><header class="top"><span class="crumb"><%= breadcrumb %></span><div class="person"><span class="avatar"><%= person_name.split.map(&:first).first(2).join %></span><strong><%= person_name %></strong></div></header><main class="main" id="main-content"><% flash.each do |_kind, message| %><p class="alert" role="status"><%= message %></p><% end %><%= yield %></main></div>
+</div>

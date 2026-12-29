@@ -1,0 +1,22 @@
+# Merge this pattern into the EXISTING proxy configuration; do not replace it.
+# Property/Patient websites only. No DNS/certificate/service changes are automatic.
+# Replace hostnames, existing certificate paths and existing loopback application port.
+server {
+    listen 443 ssl;
+    server_name pilot.example.com smartproperty.pilot.example.com property-one.smartproperty.pilot.example.com property-two.smartproperty.pilot.example.com;
+    ssl_certificate /REPLACE/WITH/EXISTING/CERTIFICATE/fullchain.pem;
+    ssl_certificate_key /REPLACE/WITH/EXISTING/CERTIFICATE/privkey.pem;
+    location / {
+        proxy_pass http://127.0.0.1:REPLACE_WITH_EXISTING_PROPERTY_WEB_PORT;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Port $server_port;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header Forwarded "";
+    }
+}
+# Repeat the same pattern for smartpatient.<root> and explicitly assigned clinic
+# hosts, targeting that organization's Patient project's existing loopback port.
+# Retain the existing default-host rejection, HTTP->HTTPS redirect, firewall,
+# upload limits and timeout policy. Certificates must cover every exact hostname.

@@ -3,17 +3,18 @@
 set -euo pipefail
 umask 077
 usage() {
-  echo "Usage: $0 /absolute/path/instance.env [--initialize | --backup-dir /absolute/new/backup] [--build]" >&2
+  echo "Usage: $0 /absolute/path/instance.env [--initialize | --backup-dir /absolute/new/backup] [--build] [--websites]" >&2
   exit 2
 }
 [[ $# -ge 1 ]] || usage
 ENV_FILE=$1; shift
 [[ "$ENV_FILE" = /* && -f "$ENV_FILE" ]] || usage
-INITIALIZE=0; BUILD=0; BACKUP_DIR=
+INITIALIZE=0; BUILD=0; WEBSITES=0; BACKUP_DIR=
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --initialize) INITIALIZE=1; shift ;;
     --build) BUILD=1; shift ;;
+    --websites) WEBSITES=1; shift ;;
     --backup-dir) [[ $# -ge 2 ]] || usage; BACKUP_DIR=$2; shift 2 ;;
     *) usage ;;
   esac
@@ -22,7 +23,9 @@ done
 SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 REPO_DIR=$(cd -- "$SCRIPT_DIR/../.." && pwd)
 COMPOSE_FILE="$SCRIPT_DIR/compose.yml"
-compose() { docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" "$@"; }
+COMPOSE_FILES=(-f "$COMPOSE_FILE")
+if [[ "$WEBSITES" = 1 ]]; then COMPOSE_FILES+=(-f "$SCRIPT_DIR/websites.compose.yml"); fi
+compose() { docker compose --env-file "$ENV_FILE" "${COMPOSE_FILES[@]}" "$@"; }
 command -v docker >/dev/null
 compose version >/dev/null
 # Remote contexts are intentionally unsupported by this local operator command.
@@ -42,6 +45,9 @@ APP_HOST=$(config_value APP_HOST)
 APP_PORT=$(config_value APP_PORT)
 APP_PRODUCT=$(config_value APP_PRODUCT)
 [[ "$APP_PRODUCT" = inventory || "$APP_PRODUCT" = property || "$APP_PRODUCT" = patient ]] || exit 1
+[[ "$WEBSITES" = 0 || "$APP_PRODUCT" = property || "$APP_PRODUCT" = patient ]] || {
+  echo 'The websites overlay is only for Property and Patient.' >&2; exit 1;
+}
 [[ -n "$APP_IMAGE" && "$APP_IMAGE" != *:latest && "$APP_HOST" != *.invalid && "$APP_HOST" != *REPLACE* ]] || {
   echo 'Set a release image and actual hostname in the external instance configuration.' >&2; exit 1;
 }
@@ -75,6 +81,12 @@ if [[ "$INITIALIZE" = 0 ]]; then
   compose config > "$BACKUP_DIR/compose-resolved.yml"
   compose images > "$BACKUP_DIR/images.txt"
   cp -- "$ENV_FILE" "$BACKUP_DIR/instance.env"
+  if [[ "$WEBSITES" = 1 ]]; then
+    cp -- "$(config_value PUBLIC_WEBSITES_FILE)" "$BACKUP_DIR/websites.json"
+    tar -C "$(config_value PUBLIC_WEBSITE_ASSETS_DIR)" -czf "$BACKUP_DIR/website-assets.tar.gz" .
+    tar -tzf "$BACKUP_DIR/website-assets.tar.gz" >/dev/null
+    (cd -- "$BACKUP_DIR" && sha256sum websites.json website-assets.tar.gz > WEBSITE_SHA256SUMS && sha256sum -c WEBSITE_SHA256SUMS)
+  fi
   (cd -- "$BACKUP_DIR" && sha256sum ./*.dump attachments.tar.gz instance.env compose-resolved.yml images.txt > SHA256SUMS && sha256sum -c SHA256SUMS)
   touch "$BACKUP_DIR/COMPLETE"
   # Any failure leaves the selected application stopped for investigation.

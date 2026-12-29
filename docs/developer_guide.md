@@ -331,3 +331,28 @@ The approved [Patient portal prototype](https://smart-patient-patient-portal.lig
 Administrator Reports contains appointment operations only. The legacy `/patient/analytics` HTML and CSV whitelist operational/financial metrics server-side and omit clinical totals and provider distributions; `ClinicAnalytics` and billing calculations remain unchanged. Provider reports never use clinic-wide analytics or financials. GET `/patient/portal/notifications` reuses the exact active identity's home updates, without a messaging backend or unread-state simulation. Only verified, released, current calculable lab results reach updates. Existing form routes, immutable record creation, clinical grants, security headers and deployment setup remain authoritative.
 
 Only Provider, Administrator and Patient presentations are offered. Legacy receptionist/triage/billing grants retain their distinct backend limits and explicitly qualified Administrator chooser labels; selecting a view never grants authority. The header opens the existing authorized workspace/identity chooser rather than the prototype's simulated role switch. See [the final interface evidence](patient_workspace_register.md#final-approved-interface--27-december-2026) and run `spec/requests/patient_final_interface_spec.rb` with the existing Patient and full adapter suites.
+
+## Approved website host routing and local interface review
+
+Property and Patient can opt into the approved public website architecture using
+`SUITE_ROOT_DOMAIN`, an operator-owned `SUITE_WEBSITES_FILE` JSON allowlist and a
+separate `SUITE_PUBLIC_ASSETS_ROOT` directory. These settings are inactive for
+Inventory. See the [existing pilot runbook](../deploy/pilot/README.md#approved-public-websites-and-hostnames-optional-propertypatient-overlay)
+for the configuration contract, optional Compose overlay and reverse-proxy
+requirements; never infer public content or ownership from private records.
+
+The current local evidence uses **copies** of fictional review databases in
+`tmp/final-interface-review/data/`, with separate attachments and a pinned
+prototype reference. Preserve that directory. No seed/reset is needed. To restart
+these review servers from this checkout (ports 3381/3382 only):
+
+```bash
+python3 tmp/final-interface-review/restart_servers.py
+```
+
+That ignored task-local helper requires the retained evidence/configuration files;
+it is not a production deployment command. `*.suite.localhost` resolves to loopback
+in Chrome without public DNS changes. Open the [review gallery](../tmp/final-interface-review/evidence/index.html)
+and the [implementation register](final_interface_register.md) for exact coverage,
+URLs and outstanding differences. Do not treat old `79ae084` images as containing
+this interface work. The existing production runbook remains authoritative.

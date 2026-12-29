@@ -10,6 +10,8 @@ module PropertyPortal
       @assigned = Property.where(account: property_account)
       @property_count = @assigned.count
       @occupied_count = @assigned.where(occupancy_status: "occupied").count
+      @unit_counts = PropertyUnit.where(account: property_account, property: @assigned).group(:property_id).count
+      @occupied_unit_counts = PropertyUnit.where(account: property_account, property: @assigned, occupancy_status: "occupied").group(:property_id).count
       @new_requests = MaintenanceRequest.where(account: property_account, property: @assigned, status: "submitted").group(:property_id).count
       scope = @assigned
       if params[:q].present?

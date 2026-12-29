@@ -1,0 +1,18 @@
+{
+  "sites": {
+    "smartpatient": { "kind": "patient_software" },
+    "clinic-one.smartpatient": {
+      "kind": "healthcare",
+      "account_id": 1001,
+      "public": {
+        "name": "REPLACE with approved facility name",
+        "headline": "REPLACE with approved headline",
+        "introduction": "REPLACE with approved public introduction",
+        "location": "REPLACE with approved public location",
+        "email": "reception@example.test",
+        "services": [],
+        "hours": []
+      }
+    }
+  }
+}

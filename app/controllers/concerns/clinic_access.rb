@@ -8,7 +8,12 @@ module ClinicAccess
   private
 
   def clinic_memberships
-    @clinic_memberships ||= current_user.clinic_memberships.active.joins(:account).merge(Account.active).includes(:account).order(:id).to_a
+    @clinic_memberships ||= begin
+      scope = current_user.clinic_memberships.active.joins(:account).merge(Account.active)
+      bound_account = request.env["smart_suite.website"]&.[]("account_id")
+      scope = scope.where(account_id: bound_account) if bound_account
+      scope.includes(:account).order(:id).to_a
+    end
   end
 
   def clinic_membership

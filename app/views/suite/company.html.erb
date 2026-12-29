@@ -1,6 +1,114 @@
-<h1>Smart Business Suite</h1>
-<p>Simple tools for your business, property and clinic.</p>
-<% %w[inventory property patient].each do |product| %>
-  <h2><%= link_to "Smart #{product.titleize}", ENV["#{product.upcase}_APP_URL"].presence || product_landing_path(product: product) %></h2>
-<% end %>
-<%= link_to "Marketplace", home_path %>
+<div class="market-site suite-site">
+<header class="market-header">
+<div class="market-header-inner">
+<div class="market-brand">
+<span class="brandmark">
+<svg aria-hidden="true" fill="none" height="23" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="23">
+<rect height="18" rx="2" width="16" x="4" y="3">
+</rect>
+<path d="M8 7h2m4 0h2M8 11h2m4 0h2M8 15h2m4 0h2M10 21v-3h4v3">
+</path>
+</svg>
+</span>SmartSuite</div>
+<nav class="market-nav">
+<a class="market-btn market-navlink" href="#suite-products">Products</a>
+</nav>
+<div class="market-actions">
+<a class="market-btn market-primary" href="#suite-products">Explore products</a>
+</div>
+</div>
+</header>
+<main id="main-content">
+<section class="suite-hero">
+<div class="suite-hero-inner">
+<span class="market-eyebrow">Business management software</span>
+<h1>Better organized businesses.<br/>
+<em>One smart suite.</em>
+</h1>
+<p>Focused software for stock management, rental properties and patient care. Simple workflows designed around the records that matter.</p>
+<a class="market-btn market-primary" href="#suite-products">Explore our products</a>
+</div>
+<div class="suite-art">
+<div class="suite-art-card">
+<span class="market-feature-icon">
+<svg aria-hidden="true" fill="none" height="28" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="28">
+<rect height="18" rx="2" width="16" x="4" y="3">
+</rect>
+<path d="M8 7h2m4 0h2M8 11h2m4 0h2M8 15h2m4 0h2M10 21v-3h4v3">
+</path>
+</svg>
+</span>
+<strong>Smart Property</strong>
+<span>Properties · Tenancies · Maintenance</span>
+</div>
+<div class="suite-art-card">
+<span class="market-feature-icon">
+<svg aria-hidden="true" fill="none" height="28" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="28">
+<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z">
+</path>
+</svg>
+</span>
+<strong>Smart Patient</strong>
+<span>Appointments · Records · Results</span>
+</div>
+<div class="suite-art-card">
+<span class="market-feature-icon">
+<svg aria-hidden="true" fill="none" height="28" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="28">
+<path d="M6 3h9l4 4v14H6zm9 0v5h4M9 12h7m-7 4h7">
+</path>
+</svg>
+</span>
+<strong>Smart Inventory</strong>
+<span>Products · Stock · Transactions</span>
+</div>
+</div>
+</section>
+<section class="market-section" id="suite-products">
+<div class="market-intro">
+<span class="market-kicker">Our products</span>
+<h2>Focused tools for everyday operations.</h2>
+<p>Choose the application that fits your business.</p>
+</div>
+<div class="suite-products">
+<article class="market-feature">
+<span class="market-feature-icon">
+<svg aria-hidden="true" fill="none" height="26" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="26">
+<path d="M6 3h9l4 4v14H6zm9 0v5h4M9 12h7m-7 4h7">
+</path>
+</svg>
+</span>
+<h3>Smart Inventory</h3>
+<p>Manage products, stock, sales and procurement.</p>
+</article>
+<article class="market-feature">
+<span class="market-feature-icon">
+<svg aria-hidden="true" fill="none" height="26" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="26">
+<rect height="18" rx="2" width="16" x="4" y="3">
+</rect>
+<path d="M8 7h2m4 0h2M8 11h2m4 0h2M8 15h2m4 0h2M10 21v-3h4v3">
+</path>
+</svg>
+</span>
+<h3>Smart Property</h3>
+<p>Manage your property portfolio, tenants, rent and maintenance.</p>
+<a class="market-btn market-primary" href="<%= suite_website_url('property_software') %>">Explore Smart Property</a>
+</article>
+<article class="market-feature">
+<span class="market-feature-icon">
+<svg aria-hidden="true" fill="none" height="26" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="26">
+<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z">
+</path>
+</svg>
+</span>
+<h3>Smart Patient</h3>
+<p>Organize appointments, patient records and clinical observations.</p>
+<a class="market-btn market-primary" href="<%= suite_website_url('patient_software') %>">Explore Smart Patient</a>
+</article>
+</div>
+</section>
+</main>
+<footer class="market-footer">
+<strong>SmartSuite</strong>
+<small>Business management software</small>
+</footer>
+</div>

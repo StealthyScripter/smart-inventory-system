@@ -1,5 +1,7 @@
 **Current source notice — 28 December 2026:** Property/Patient presentation refinement is ready for manual review. The image references below certify the earlier runtime only; they do not contain the new UI/EAT handling. Rebuild, retest and rescan before a refined Property/Patient deployment. Inventory and deployment architecture are unchanged. See [the current interface register](acceptance_review_register.md).
 
+> Current interface/hostname work changes application source. Historical image results below certify only their recorded revisions; `smart-suite:79ae084-ruby3.4.13` does not contain this work. A new image has not been built or production-verified. See the [current interface register](final_interface_register.md) and existing deployment runbook. Local verification is not VPS/DNS/HTTPS/SMTP/offsite-recovery verification.
+
 **Current release:** section 14 supersedes earlier image, timezone and readiness references. Earlier sections retain historical evidence. No VPS deployment has been performed.
 
 # Smart Business Suite — pilot deployment preparation
@@ -360,3 +362,19 @@ git pull --ff-only
 For existing instances, use `--backup-dir /var/backups/smart-suite/SELECTED-PROJECT/NEW-RELEASE-TIMESTAMP` instead of `--initialize`. Preserve the previous env/image first. The command backs up all four databases and attachments, verifies checksums, migrates and starts web/worker. A failure leaves the selected app stopped for investigation; no volumes, historical records or migrations are reversed. See the existing rollback procedure. No live deployment is part of this work.
 
 **Compatibility correction:** a focused failing test demonstrated that the newly introduced 200-character Unit name limit rejected previously valid 500-character standalone identifiers. The limit now matches existing Property validation; the corrected boundary passes on both adapters and the production image. No interface, schema, financial or clinical behavior changed. The 171 reviewed screenshots are retained with their actual capture-image metadata; compiled assets/templates are identical across this validation-only rebuild.
+
+
+## Approved interface and hostname readiness update
+
+| Check | Current status |
+| --- | --- |
+| SQLite / PostgreSQL regressions | Functionally verified: 603 / 609 examples, zero failures; existing Inventory and concurrency tests retained |
+| Hostname/public-data boundaries | Functionally verified locally, including configured property/organization, tenant, invitation/recovery and forwarded-host boundaries |
+| Existing records / private uploads | Functionally verified on isolated fictional copies; restart row/attachment hashes match |
+| Reference gallery | Pending manual acceptance; no comprehensive visual-match or every-state claim |
+| Public production information | Blocked until operator-approved content, exact IDs and hosts are configured |
+| New production image | Not verified; old image excludes these source changes |
+| Deployment command/configuration | Optional Property/Patient website overlay and explicit `--websites` command provided; Compose validation and hermetic command checks passed, not actual deployment |
+| VPS / live DNS / HTTPS / SMTP / offsite recovery | Not verified; no access or deployment performed |
+
+See the [existing runbook](../deploy/pilot/README.md) and [matched backup/rollback procedure](../deploy/pilot/backup_restore.md). No new application features, roles, schema migration or Inventory development is part of this update.

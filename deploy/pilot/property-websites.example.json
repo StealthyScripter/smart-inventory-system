@@ -1,0 +1,28 @@
+{
+  "sites": {
+    "@": { "kind": "company" },
+    "smartproperty": { "kind": "property_software" },
+    "property-one.smartproperty": {
+      "kind": "property",
+      "account_id": 1001,
+      "property_id": 2001,
+      "public": {
+        "name": "REPLACE with approved public property name",
+        "headline": "REPLACE with approved headline",
+        "introduction": "REPLACE with approved public introduction",
+        "location": "REPLACE with approved public location",
+        "email": "contact@example.test",
+        "amenities": []
+      }
+    },
+    "property-two.smartproperty": {
+      "kind": "property",
+      "account_id": 1001,
+      "property_id": 2002,
+      "public": {
+        "name": "REPLACE with second approved public property name",
+        "amenities": []
+      }
+    }
+  }
+}

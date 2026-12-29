@@ -1,4 +1,6 @@
 Rails.application.routes.draw do
+  get "/", to: "suite_websites#show", constraints: ->(request) { request.env["smart_suite.website"].present? }
+  get "suite-public/*filename", to: "suite_websites#photograph", format: false
   get "company", to: "suite#company"
   get "apps/patient", to: "patient_portal/landing#index"
   get "apps/property", to: "property_portal/landing#index"

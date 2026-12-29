@@ -8,7 +8,13 @@ module PropertyAccess
   def property_workspaces
     managers = current_user.property_memberships.active.joins(:account).merge(Account.active).includes(:account).map { |grant| ["manager", grant] }
     tenants = current_user.tenant_accesses.active.joins(:account).merge(Account.active).includes(:account, tenant: :property).map { |grant| ["tenant", grant] }
-    managers + tenants
+    options = managers + tenants
+    bound_account = request.env["smart_suite.website"]&.[]("account_id")
+    return options unless bound_account
+    bound_property = request.env["smart_suite.website"]["property_id"]
+    options.select do |kind, grant|
+      grant.account_id == bound_account && (kind == "manager" || !bound_property || grant.tenant.property_id == bound_property)
+    end
   end
   def property_workspace
     @property_workspace ||= begin

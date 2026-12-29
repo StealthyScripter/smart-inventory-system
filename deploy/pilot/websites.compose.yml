@@ -1,0 +1,17 @@
+# Optional overlay for Property/Patient only. Retains the existing database,
+# worker, private attachment volume, networks and loopback-only web port.
+services:
+  web:
+    environment:
+      SUITE_ROOT_DOMAIN: ${SUITE_ROOT_DOMAIN:?Set the configurable pilot root domain}
+      SUITE_WEBSITES_FILE: /run/suite-websites.json
+      SUITE_PUBLIC_ASSETS_ROOT: /rails/website-assets
+    volumes:
+      - type: bind
+        source: ${PUBLIC_WEBSITES_FILE:?Set an absolute path to approved website JSON}
+        target: /run/suite-websites.json
+        read_only: true
+      - type: bind
+        source: ${PUBLIC_WEBSITE_ASSETS_DIR:?Set an absolute path to an existing published-image directory}
+        target: /rails/website-assets
+        read_only: true

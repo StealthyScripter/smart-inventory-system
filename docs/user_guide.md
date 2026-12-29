@@ -299,3 +299,22 @@ Payments shows all recorded periods; the visible rent-period filter is removed. 
 Property Managers open **Properties → selected property → Units** to add/edit rental units and open each unit's tenants, lease, payments, maintenance and condition records. Existing standalone properties retain their original records under one compatibility unit. Select the appropriate unit when registering a tenant or recording unit records. Changing monthly rent does not rewrite rent obligations or historical receipts.
 
 Smart Patient Providers use **Profile → Clinical measurements → Actions → Edit measurement** for practice recording preferences. Only supported units/types are available. Optional reference defaults need a documented source/context and must be confirmed for the particular patient/sample during recording. Settings changes affect future recording; historical values, units and reference intervals remain unchanged. See [measurement conventions](patient_measurements.md).
+
+## SmartSuite public websites and sign-in
+
+The SmartSuite corporate page introduces the applications. Smart Property and
+Smart Patient software websites describe the software; a property's assigned
+website describes that property, and a clinic's assigned website describes that
+clinic. Only explicitly approved public information is published. Property
+availability and unauthenticated viewing/clinic inquiries are not automatically
+published or submitted; use the displayed contact details.
+
+Use the **Resident / Manager** or **Patient / Staff** sign-in on your organization's
+assigned website. Public website access grants no private access. Existing
+organization permissions and patient release rules still apply. Managers retain
+access to all properties in their authorized organization. Where several
+workspaces are authorized, the existing explicit selection remains available.
+Tenant **My home** shows contact details; **Edit contact information** opens the
+existing protected form. Unit tenant tables separate current and previous
+records, retaining pending tenancy status when present. No roles or business
+posting rules have changed.

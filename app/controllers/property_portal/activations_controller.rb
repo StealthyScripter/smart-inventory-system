@@ -1,5 +1,6 @@
 module PropertyPortal
   class ActivationsController < ApplicationController
+    include WebsiteAccess
     skip_before_action :require_login
     layout "property_public"
     before_action :load_invitation
@@ -15,10 +16,10 @@ module PropertyPortal
       @invitation.account.with_lock do
         klass = @invitation.class
         @invitation = klass.find_by_token_for(:activation, params[:token])
-        raise ActiveRecord::RecordNotFound unless @invitation && !@invitation.active? && @invitation.invited_at
+        raise ActiveRecord::RecordNotFound unless @invitation && !@invitation.active? && @invitation.invited_at && website_invitation_allowed?(@invitation)
         @invitation.user.with_lock do
           @invitation = klass.find_by_token_for(:activation, params[:token])
-          raise ActiveRecord::RecordNotFound unless @invitation && @invitation.account.active? && !@invitation.active? && @invitation.invited_at
+          raise ActiveRecord::RecordNotFound unless @invitation && @invitation.account.active? && !@invitation.active? && @invitation.invited_at && website_invitation_allowed?(@invitation)
           user = @invitation.user
           if @invitation.requires_existing_password?
             unless user.authenticate(params[:current_password].to_s)
@@ -50,7 +51,7 @@ module PropertyPortal
       return head :not_found if ENV["APP_PRODUCT"].present? && ENV["APP_PRODUCT"] != "property"
       klass = { "manager" => PropertyMembership, "tenant" => TenantAccess }[params[:kind]]
       @invitation = klass&.find_by_token_for(:activation, params[:token])
-      head :not_found unless @invitation && @invitation.account.active? && !@invitation.active? && @invitation.invited_at
+      head :not_found unless @invitation && @invitation.account.active? && !@invitation.active? && @invitation.invited_at && website_invitation_allowed?(@invitation)
     end
   end
 end

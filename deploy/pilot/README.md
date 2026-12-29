@@ -214,3 +214,112 @@ git pull --ff-only
 The update command stops only this project's web/worker, dumps all four databases, archives attachments, verifies backup checksums, migrates the primary database and starts web/worker with health checks. A failure after stopping leaves it stopped for investigation. It never deletes volumes or reverses migrations. Back up the previous non-secret environment file **before changing APP_IMAGE**, retaining the previous image reference for rollback; the script also records the currently running images. Protect and copy completed bundles offsite through the existing backup arrangement. Review [backup/restore and rollback](backup_restore.md) before the first update. First-time initialization must not be used for updates or recovery; the auxiliary initializer intentionally refuses existing data.
 
 No server installation or deployment has been performed by providing this command.
+
+## Approved public websites and hostnames (optional Property/Patient overlay)
+
+This extends this runbook; it does not replace the existing installation, migration,
+backup or rollback procedures. Inventory uses the original configuration unchanged.
+The previous image `smart-suite:79ae084-ruby3.4.13` does **not** include this interface
+or hostname implementation. Do not deploy that image expecting these changes.
+Build and verify an image from the final interface source before production use.
+No VPS, DNS, external HTTPS, SMTP or offsite recovery verification is implied.
+
+Keep one existing Compose project/database/worker/private attachment volume per
+organization **and** application. Multiple properties of the same organization can
+share its Property project, with a separate explicit hostname/property mapping for
+each. Never provision a database or Compose project per rental unit.
+
+1. Copy `property-websites.example.json` or `patient-websites.example.json` to an
+   operator-controlled file outside the checkout. Replace **every** example name,
+   contact detail and numeric ID with verified values. Use IDs from that instance's
+   existing database; never infer ownership from a name/address/email. All mapped
+   property IDs must belong to the specified active account and be unarchived.
+   A clinic mapping selects its existing active account. Include only that
+   installation's organizations. No migration or automatic provisioning occurs.
+2. Only explicitly approved text in the `public` object is rendered publicly.
+   Private property/account names, occupancy, unit rent, tenants, clinical records,
+   notes and attachments are not fallback website content. Supported public keys:
+   `name`, `headline`, `introduction`, `location`, `email`, `telephone`, `hours`
+   (array), `amenities` (array), `services` (array), `photograph`, `photograph_alt`.
+   No public availability publishing or unauthenticated inquiry submission exists;
+   the template uses configured contact links rather than pretending to submit.
+3. Create a separate directory for **approved public images only**. A photograph
+   is explicitly configured as `/suite-public/filename.png` (also jpg/jpeg/webp).
+   Put that filename in the directory, readable by the existing container UID 1000.
+   Images are served only on the website whose configuration names that exact path.
+   Never use private attachment storage, symlinks to it or signed blob URLs.
+   Prototype images and fictional data are not production defaults.
+4. Add to the existing installation environment file:
+
+   ```dotenv
+   SUITE_ROOT_DOMAIN=pilot.example.com
+   PUBLIC_WEBSITES_FILE=/opt/smartsuite/config/property-websites.json
+   PUBLIC_WEBSITE_ASSETS_DIR=/opt/smartsuite/website-assets/property
+   PROPERTY_APP_URL=https://smartproperty.pilot.example.com/
+   PATIENT_APP_URL=https://smartpatient.pilot.example.com/
+   ```
+
+   `@` means the configured root domain; prefixes such as `smartproperty` and
+   `property-one.smartproperty` are appended to it. A later domain change requires
+   environment/reverse-proxy/DNS/certificate changes and a web restart, not data
+   rewrites. Unknown/unassigned hosts fail closed. Keep `APP_HOST` set to a mapped
+   canonical hostname for existing health checks and mail links. Mail recovery
+   still uses that canonical hostname; verify it for each installation.
+5. Validate the composed configuration, using the same environment/project as
+   this runbook. These commands are for the operator; they have not been run on
+   the VPS:
+
+   ```bash
+   ENV_FILE=/absolute/path/to/the-existing-organization-application.env
+   docker compose --env-file "$ENV_FILE" -f deploy/pilot/compose.yml -f deploy/pilot/websites.compose.yml config --quiet
+   # Load/pull the newly verified image and initialize its databases using the
+   # existing explicit bootstrap/migration steps above; never seed/reset.
+   docker compose --env-file "$ENV_FILE" -f deploy/pilot/compose.yml -f deploy/pilot/websites.compose.yml run --rm web bin/rails db:migrate
+   docker compose --env-file "$ENV_FILE" -f deploy/pilot/compose.yml -f deploy/pilot/websites.compose.yml up -d web worker
+   ```
+
+6. Extend the **existing** reverse proxy with exact `server_name` hostnames routed
+   to that project's existing loopback web port. Corporate and software hosts can
+   be mapped to an existing Property/Patient web instance; this requires no new
+   infrastructure. Each organization/property host goes only to its intended
+   project. Preserve `Host` and set trusted `X-Forwarded-Proto`/forwarded headers
+   in the proxy. Discard client-supplied forwarded host/protocol headers. Do not
+   publish DB or worker ports. Keep default/unassigned proxy hosts closed.
+   Obtain HTTPS certificates explicitly covering every assigned hostname; a
+   `*.example.com` certificate does not cover `property.smartproperty.example.com`.
+   No live DNS/certificates/proxy configuration has been changed by this task.
+7. Verify corporate/software/organization root pages, sign-in/sign-out, a denied
+   cross-organization record, unknown hosts, public photo scoping, private document
+   denial, secure host-only cookies, health checks and canonical password-reset
+   mail links after installation. Product software pages are separate from
+   organization advertising. Existing authorized managers still see all their
+   organization's properties; the public property mapping does not grant access
+   or create a new granular property-assignment system.
+
+Back up the website JSON and explicitly published image directory **in addition**
+to the existing PostgreSQL/private attachment backups. Restore them before a web
+restart. Keep their paths/read permissions stable. For rollback, pin the previous
+verified image and use its compatible environment/Compose files; the old image
+ignores the new routing configuration and cannot provide these websites. The
+existing database/attachment restoration procedure remains authoritative. Do not
+undo business data or migrations merely to roll back presentation files.
+
+The existing operator helper accepts an explicit `--websites` switch. Its default
+Inventory invocation is unchanged and rejects this switch for Inventory. After
+pulling the verified committed source, reviewing the image and configuring the
+external environment/JSON/image directory, the exact operator commands are:
+
+```bash
+# Existing installation: use a NEW backup directory for this update.
+./deploy/pilot/deploy.sh /absolute/path/property-instance.env --websites --backup-dir /absolute/new/backup-directory --build
+# New empty installation only (existing auxiliary initializer is empty-only):
+./deploy/pilot/deploy.sh /absolute/path/patient-instance.env --websites --initialize --build
+```
+
+`APP_IMAGE` must be a new immutable candidate tag when using `--build`; the helper
+requires a clean committed checkout and refuses to overwrite an existing image.
+Omit `--build` when loading an independently verified image of that exact source.
+These commands are supplied for later operator execution; no live deployment has
+been performed. Website updates made through this switch include the approved
+JSON and public-image directory in the helper's backup bundle with separate
+`WEBSITE_SHA256SUMS`. The existing database/private-attachment steps are unchanged.

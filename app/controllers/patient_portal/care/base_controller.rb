@@ -9,7 +9,9 @@ module PatientPortal
       private
 
       def care_accesses
-        current_user.patient_accesses.active.joins(:account).merge(Account.active).includes(:patient, :account)
+        scope = current_user.patient_accesses.active.joins(:account).merge(Account.active).includes(:patient, :account)
+        bound_account = request.env["smart_suite.website"]&.[]("account_id")
+        bound_account ? scope.where(account_id: bound_account) : scope
       end
 
       def care_access
