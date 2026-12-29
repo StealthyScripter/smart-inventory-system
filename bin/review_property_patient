@@ -1,0 +1,31 @@
+#!/usr/bin/env ruby
+# Start an existing fictional review installation; never initialize or seed it.
+require "json"
+
+product, directory = ARGV
+abort "Usage: ruby bin/review_property_patient property|patient /absolute/review-directory" unless ARGV.length == 2 && %w[property patient].include?(product)
+abort "Review launcher is development-only" unless ENV.fetch("RAILS_ENV", "development") == "development"
+root = File.expand_path("..", __dir__)
+directory = File.realpath(directory)
+database = File.join(directory, "data", "#{product}.sqlite3")
+websites = File.join(directory, "#{product}-websites.json")
+attachments = File.join(directory, "attachments", product)
+assets = File.join(directory, "website-assets")
+abort "Existing review database/configuration/storage required; nothing was created" unless File.file?(database) && File.file?(websites) && File.directory?(attachments) && File.directory?(assets)
+domain = ENV.fetch("SUITE_ROOT_DOMAIN", "suite.localhost")
+abort "Local review domain must end in .localhost" unless domain.end_with?(".localhost")
+kind = product == "property" ? "property" : "healthcare"
+entries = JSON.parse(File.read(websites)).fetch("sites").select { |_name, site| site["kind"] == kind }
+abort "No explicitly configured organization websites" if entries.empty?
+port = product == "property" ? 3381 : 3382
+ENV.update("RAILS_ENV" => "development", "APP_PRODUCT" => product,
+  "DATABASE_URL" => "sqlite3:#{database}", "ACTIVE_STORAGE_ROOT" => attachments,
+  "SUITE_ROOT_DOMAIN" => domain, "SUITE_WEBSITES_FILE" => websites,
+  "SUITE_PUBLIC_ASSETS_ROOT" => assets,
+  "PROPERTY_APP_URL" => "http://smartproperty.#{domain}:3381/",
+  "PATIENT_APP_URL" => "http://smartpatient.#{domain}:3382/")
+warn "Using the preserved #{product} review database, not storage/#{product}_development.sqlite3."
+entries.each_key { |prefix| warn "Open http://#{prefix}.#{domain}:#{port}/" }
+warn "Old localhost:3001/3002 installations use different data; do not use their review credentials."
+Dir.chdir(root)
+exec Gem.ruby, File.join(root, "bin", "rails"), "server", "-b", "127.0.0.1", "-p", port.to_s, "--pid", File.join(directory, "#{product}.pid")

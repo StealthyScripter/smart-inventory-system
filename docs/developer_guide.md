@@ -344,13 +344,26 @@ requirements; never infer public content or ownership from private records.
 The current local evidence uses **copies** of fictional review databases in
 `tmp/final-interface-review/data/`, with separate attachments and a pinned
 prototype reference. Preserve that directory. No seed/reset is needed. To restart
-these review servers from this checkout (ports 3381/3382 only):
+these review servers from this checkout (ports 3381/3382 only), stop their existing
+processes first, then use one terminal per application:
 
 ```bash
-python3 tmp/final-interface-review/restart_servers.py
+mise exec ruby@3.4.13 -- ruby bin/review_property_patient property "$PWD/tmp/final-interface-review"
+# In a second terminal:
+mise exec ruby@3.4.13 -- ruby bin/review_property_patient patient "$PWD/tmp/final-interface-review"
 ```
 
-That ignored task-local helper requires the retained evidence/configuration files;
+The launcher requires the retained configuration, databases and attachment directories
+and refuses missing data rather than creating an empty database. It does not migrate,
+seed, reset, change credentials or start Inventory. The older `bin/suite property`
+and `bin/suite patient` commands still start independent installations on 3001/3002,
+using `storage/*_development.sqlite3`; those databases do not contain the fictional
+3381/3382 review accounts. An “Invalid email or password” 422 there is not evidence
+of a CSRF failure or a redirect from an organization hostname. Use the canonical
+organization review URLs rather than old bookmarks. The local HTTP configuration
+is development-only; production HTTPS/secure-cookie configuration is unchanged.
+
+This launcher requires the retained task-local fixtures;
 it is not a production deployment command. `*.suite.localhost` resolves to loopback
 in Chrome without public DNS changes. Open the [review gallery](../tmp/final-interface-review/evidence/index.html)
 and the [implementation register](final_interface_register.md) for exact coverage,

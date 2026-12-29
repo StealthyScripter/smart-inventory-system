@@ -119,3 +119,52 @@ Use the separately supplied existing review password; credentials are not writte
 Public review roots: `http://suite.localhost:3381`, `http://smartproperty.suite.localhost:3381`, `http://smartpatient.suite.localhost:3382`, `http://springhouse.smartproperty.suite.localhost:3381`, `http://cedargrove.smartproperty.suite.localhost:3381`, `http://uzimahc.smartpatient.suite.localhost:3382`, `http://lakeview.smartpatient.suite.localhost:3382`. Chrome resolves these loopback names without live DNS. Retained local restart helper: `python3 tmp/final-interface-review/restart_servers.py` (requires the task-local configuration/copies; does not seed/reset).
 
 The [existing deployment runbook](../deploy/pilot/README.md#approved-public-websites-and-hostnames-optional-propertypatient-overlay), optional overlay, JSON examples and proxy example describe later operator deployment. No live deployment is authorized or performed.
+
+## Blocking sign-in UAT reconciliation
+
+Starting revision: `c7769af`. Reproduced the reported Turbo POST to
+`http://localhost:3001/property/sign_in` in actual Chrome. The 422 response renders
+**Invalid email or password**; it is not a CSRF exception. The normal 3001/3002
+servers used `storage/property_development.sqlite3` and
+`storage/patient_development.sqlite3`, without hostname mappings. Those databases
+contain none of the five supplied fictional review accounts. The configured
+3381/3382 servers use the preserved review copies, where those accounts exist.
+The original request ID `8e82a41c-4e60-48f6-8eab-23e7ee94fdff` is not in the
+retained logs, so its exact historical response cannot be independently recovered.
+
+Tracing organization landing links, rendered form actions, Turbo POSTs and redirect
+chains found no hostname/port change: all are same-origin on the intended hosts.
+Compared with `6869d90`, the session controllers and relative form destinations are
+unchanged. No authentication, password, permission, CSRF or cookie correction is
+required or made. The confirmed local configuration mismatch is corrected with
+`bin/review_property_patient`: explicit existing review data/configuration,
+canonical ports 3381/3382, loopback binding and development-only checks. Missing
+fixtures fail closed rather than creating an empty installation. The obsolete
+3001/3002 processes were stopped after identification; their databases and
+attachments remain preserved. Old bookmarks must be replaced with the documented
+organization URLs; credentials and sessions are not forwarded across hosts.
+
+Actual Chrome coverage: **15/15 role × viewport combinations PASS**, covering
+public links, direct sign-in, valid/invalid credentials, error presentation,
+refresh, authenticated navigation, denied workspace/record access, logout,
+re-login, new tabs and fresh incognito sessions. Mobile uses a Chrome Android
+user agent at 390×844; tablet is 768×1024 and desktop 1440×900. All successful
+POSTs return **303**, followed by same-host redirects and final **200** workspaces;
+invalid credentials return the expected **422**. Successful login console errors:
+**0**. Existing localhost browser cookies do not authenticate the assigned hosts.
+Browser-UI captures include the real Chrome address bar, without password-save
+prompts. These tests exercise desktop Chrome emulation, not physical mobile devices.
+
+Complete isolated regressions: **611 SQLite examples, 0 failures** and **617
+PostgreSQL examples, 0 failures**, including existing Inventory/concurrency checks.
+Focused website/launcher checks: **26 examples, 0 failures**. Changed Ruby files:
+**3 inspected, 0 RuboCop offenses**. No security assertions were weakened and no
+Inventory source or test files were changed. The unrelated schema diff remains
+outside this correction. Normal and review database/attachment hashes matched
+before and after the local process restart.
+
+Sanitized evidence: `tmp/final-interface-review/evidence/authentication/index.html`,
+linked from the existing screenshot gallery. The JSON matrix records actual form
+URLs, POST destinations, statuses, redirects, final URLs and console errors without
+passwords, cookies, CSRF tokens or request bodies. No deployment or production
+configuration/security changes were made.

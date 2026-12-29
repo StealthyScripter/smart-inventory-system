@@ -7,6 +7,45 @@ RSpec.describe "Explicit public website boundaries", type: :request do
   let!(:other_property) { Property.create!(account: other_account, name: "Unpublished building") }
   let(:site) { { "kind" => "property", "account_id" => account.id, "property_id" => property.id, "public" => { "name" => "Published fictional home", "location" => "Approved public location", "amenities" => ["Approved courtyard"] } } }
 
+  [
+    ["manager", "property", "/property/sign_in", "springhouse.smartproperty.suite.localhost:3381"],
+    ["tenant", "property", "/property/tenant/sign_in", "springhouse.smartproperty.suite.localhost:3381"],
+    ["physician", "patient", "/patient/sign_in", "uzimahc.smartpatient.suite.localhost:3382"],
+    ["administrator", "patient", "/patient/sign_in", "uzimahc.smartpatient.suite.localhost:3382"],
+    ["patient", "patient", "/patient/portal/sign_in", "uzimahc.smartpatient.suite.localhost:3382"]
+  ].each do |role, product, path, hostname|
+    it "keeps #{role} public links, Turbo login form, errors and redirects on #{hostname}" do
+      user = create_authenticated_user(role: "guest")
+      realm = product == "property" ? site : { "kind" => "healthcare", "account_id" => account.id, "public" => {} }
+      case role
+      when "manager"
+        PropertyMembership.create!(account: account, user: user)
+      when "tenant"
+        tenant = Tenant.create!(account: account, property: property, name: "Fictional resident")
+        TenantAccess.create!(account: account, tenant: tenant, user: user, active: true)
+      when "patient"
+        patient = Patient.create!(account: account, name: "Fictional patient")
+        PatientAccess.create!(account: account, patient: patient, user: user, active: true)
+      else
+        ClinicMembership.create!(account: account, user: user, roles: [role])
+      end
+      host! hostname
+      environment = { SuiteWebsites::ENV_KEY => realm }
+      get "/", env: environment
+      expect(Nokogiri::HTML(response.body).css("a").map { |link| link["href"] }).to include(path)
+      get path, env: environment
+      expect(Nokogiri::HTML(response.body).at_css("form input[name='password']").ancestors("form").first["action"]).to eq(path)
+      expect(response.body).not_to include("localhost:3001", "localhost:3002")
+      post path, params: { email: user.email, password: "incorrect" }, env: environment, headers: { "Accept" => "text/vnd.turbo-stream.html, text/html" }
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Invalid email or password")
+      expect(Nokogiri::HTML(response.body).at_css("form input[name='password']").ancestors("form").first["action"]).to eq(path)
+      post path, params: { email: user.email, password: "password123" }, env: environment, headers: { "Accept" => "text/vnd.turbo-stream.html, text/html" }
+      expect(response).to have_http_status(:see_other)
+      expect(response.location).to start_with("http://#{hostname}/#{product}")
+    end
+  end
+
   it "renders only the explicitly approved property information, never private fields or occupancy" do
     get "/", env: { SuiteWebsites::ENV_KEY => site }
     expect(response).to have_http_status(:ok)
