@@ -23,13 +23,22 @@ RSpec.describe "Pilot backup failure safety" do
               *'oneoff=False'*) printf 'regular-web\n' ;;
             esac ;;
           inspect) printf 'sha256:previous-image\n' ;;
-          image) printf 'sha256:previous-image fixture-revision\n' ;;
+          image)
+            case "$*" in
+              *org.opencontainers.image.revision*)
+                if [[ "$PILOT_TEST_MODE" = no_revision ]]; then printf 'unlabelled\n'; else printf 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n'; fi ;;
+              *) printf 'sha256:previous-image fixture-revision\n' ;;
+            esac ;;
         esac
         exit 0
       SH
       FileUtils.chmod(0o755, binary)
+      disk_binary = File.join(directory, "df")
+      File.write(disk_binary, "#!/bin/sh\nprintf 'Filesystem 1024-blocks Used Available Capacity Mounted\\nfixture 20000000 1000000 19000000 5%% /\\n'\n")
+      FileUtils.chmod(0o755, disk_binary)
       config = File.join(directory, "resolved.env")
       settings = { "APP_PRODUCT" => "inventory", "APP_HOST" => "localhost", "APP_PORT" => "3998", "ORGANIZATION_KEY" => "regression-project", "APP_DATABASE_USER" => "test_role", "PILOT_LOCALHOST_HTTP" => "1", "APP_IMAGE" => "smart-suite:operator-spec" }
+      settings["MIN_FREE_DISK_MB"] = "999999999" if mode == "disk_full"
       %w[DB_ADMIN_PASSWORD_FILE APP_DB_PASSWORD_FILE SECRET_KEY_BASE_FILE RAILS_MASTER_KEY_FILE SMTP_PASSWORD_FILE].each do |name|
         path = File.join(directory, name.downcase)
         File.write(path, "fictional fixture")
@@ -62,6 +71,23 @@ RSpec.describe "Pilot backup failure safety" do
       expect(calls).to include("stop web worker", "pg_dump")
       expect(calls).not_to include(" up ")
       expect(File.exist?(File.join(destination, "COMPLETE"))).to be(false)
+    end
+  end
+  it "rejects images without source provenance before stopping writers" do
+    exercise_backup("no_revision") do |output, status, calls, destination|
+      expect(status).not_to be_success
+      expect(output).to include("Image lacks a full source revision label")
+      expect(calls).not_to include("stop web worker", "pg_dump")
+      expect(File.exist?(destination)).to be(false)
+    end
+  end
+
+  it "refuses insufficient disk before creating backups or stopping writers" do
+    exercise_backup("disk_full") do |output, status, calls, destination|
+      expect(status).not_to be_success
+      expect(output).to include("Insufficient disk space")
+      expect(calls).not_to include("stop web worker", "pg_dump")
+      expect(File.exist?(destination)).to be(false)
     end
   end
 end
