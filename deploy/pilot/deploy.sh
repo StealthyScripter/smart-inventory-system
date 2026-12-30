@@ -144,6 +144,7 @@ backup() {
     docker image inspect --format '{{.Id}} {{index .Config.Labels "org.opencontainers.image.revision"}}' "$(docker inspect --format '{{.Image}}' "$running_web")" > "$BACKUP_DIR/previous-image.txt"
   fi
   compose stop web worker
+  wait_database
   for database in primary cache queue cable; do
     compose exec -T db pg_dump -U postgres -d "$database" --format=custom --no-owner --no-privileges > "$BACKUP_DIR/$database.dump"
     test -s "$BACKUP_DIR/$database.dump"

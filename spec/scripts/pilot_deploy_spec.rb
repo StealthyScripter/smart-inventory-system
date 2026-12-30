@@ -15,6 +15,7 @@ RSpec.describe "Pilot backup failure safety" do
           compose)
             case "$*" in
               *'config --environment'*) cat "$PILOT_TEST_CONFIG" ;;
+              *'up -d --wait --wait-timeout 120 db'*) [[ "$PILOT_TEST_MODE" != db_failure ]] || exit 19 ;;
               *'pg_dump'*) exit 17 ;;
             esac ;;
           ps)
@@ -69,7 +70,19 @@ RSpec.describe "Pilot backup failure safety" do
       expect(status).not_to be_success
       expect(output).to include("Operation failed for regression-project-inventory", "No automatic rollback")
       expect(calls).to include("stop web worker", "pg_dump")
-      expect(calls).not_to include(" up ")
+      expect(calls).to include("up -d --wait --wait-timeout 120 db")
+      expect(calls.index("stop web worker")).to be < calls.index("up -d --wait --wait-timeout 120 db")
+      expect(calls.index("SELECT 1")).to be < calls.index("pg_dump")
+      expect(calls).not_to match(/ up .* (web|worker)(\n|$)/)
+      expect(File.exist?(File.join(destination, "COMPLETE"))).to be(false)
+    end
+  end
+  it "stops before dumping or resuming writers when database readiness fails" do
+    exercise_backup("db_failure") do |output, status, calls, destination|
+      expect(status).not_to be_success
+      expect(output).to include("Operation failed for regression-project-inventory")
+      expect(calls).to include("stop web worker", "up -d --wait --wait-timeout 120 db")
+      expect(calls).not_to include("pg_dump")
       expect(File.exist?(File.join(destination, "COMPLETE"))).to be(false)
     end
   end

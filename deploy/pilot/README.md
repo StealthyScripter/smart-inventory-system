@@ -136,6 +136,8 @@ and refuses to overwrite an existing release tag. Base-stage caching is bypassed
 on release builds so `apt-get update/install` picks up supported security patches;
 locked application gems are unchanged. The Docker BuildKit frontend must support
 `--no-cache-filter`. Verified archives retain the exact tested package versions.
+The asset-build dummy secret file is removed before the final image is assembled;
+runtime secrets remain external and mandatory.
 
 ```bash
 RELEASE=$(git rev-parse --short=12 HEAD)
@@ -252,6 +254,10 @@ private request metadata: do not share raw logs. `--status`/`--logs` do not muta
 services. Other operations fail if a concurrent operation holds the project lock.
 
 ## 6. Backup, restore and rollback
+
+Backup and migration operations first quiesce writers and wait for PostgreSQL,
+including when the instance was fully stopped. Database readiness failure leaves
+writers stopped and never marks an incomplete backup as complete.
 
 ```bash
 ./deploy/pilot/deploy.sh "$ENV_FILE" --backup /var/backups/smart-suite/NEW-backup --websites
