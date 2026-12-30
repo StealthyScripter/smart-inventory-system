@@ -145,7 +145,15 @@ sha256sum -c SHA256SUMS
 docker load -i smart-suite-RELEASE-amd64.tar.gz
 docker load -i postgres-17-amd64.tar.gz
 # Compare loaded image IDs with release-manifest.json before running them.
+# For archive mode, set POSTGRES_IMAGE to postgres_image.archive_load_reference
+# (the full sha256 image ID) in each external instance.env.
 ```
+
+A digest-selected PostgreSQL archive loads by image ID, without a repository tag.
+Do not assume `docker load` restores registry manifest aliases. Its manifest's
+`archive_load_reference` is the supported immutable local reference for prebuilt/
+offline operation. The pinned upstream registry reference remains available for
+online pulls; both are verified against the same PostgreSQL image ID.
 
 Image IDs are content hashes. A registry manifest digest is recorded only if
 actually available; a local build is not claimed to have a registry digest.
@@ -242,7 +250,10 @@ archive, records current/selected images, schema and config, checks SHA256s, mar
 completion, then resumes only previously running web/worker services. The backup
 is private (`0700`); secrets require separate encrypted recovery material. Integrate
 this exact command with the existing backup scheduler, unique destination paths,
-retention, alerting and offsite services. Do not overlap operations.
+retention, alerting and offsite services. Do not overlap operations or run separate
+console/task writers during backup. The script refuses active Compose one-off
+web/worker containers before quiescing the normal services. Checksums prove archive
+integrity, not coordination with an out-of-band database administrator.
 
 For an actual restore, create **another external env file with a new organization
 key/project, unused port, empty volumes and matching release/master/secret keys**:

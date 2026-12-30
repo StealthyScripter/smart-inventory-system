@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # One explicit operator entry point. Local Docker only; never edits DNS/proxies.
-set -euo pipefail
+set -Eeuo pipefail
 umask 077
 usage() {
   cat >&2 <<'USAGE'
@@ -86,10 +86,20 @@ exec 9>"$LOCK_ROOT/$PROJECT.lock"
 flock -n 9 || fail 'Another operation is active for this project.'
 trap 'echo "Operation failed for $PROJECT. Preserve its volumes and inspect status/logs; migration/restore failures leave writers stopped. No automatic rollback was attempted." >&2' ERR
 if [[ "$OP" = stop ]]; then compose stop web worker db; exit; fi
+service_containers() {
+  docker ps --all --quiet --filter "label=com.docker.compose.project=$PROJECT" \
+    --filter "label=com.docker.compose.service=$1" --filter "label=com.docker.compose.oneoff=False"
+}
+ensure_no_oneoff_writers() {
+  local service
+  for service in web worker; do
+    [[ -z "$(docker ps --quiet --filter "label=com.docker.compose.project=$PROJECT" --filter "label=com.docker.compose.service=$service" --filter "label=com.docker.compose.oneoff=True")" ]] || fail 'Stop active one-off console/task writers before a quiesced backup; no services were stopped.'
+  done
+}
 check_port() {
   command -v ss >/dev/null || fail 'ss (iproute2) is required for port checks.'
   if [[ -n "$(ss -H -ltn "( sport = :$APP_PORT )")" ]]; then
-    local web_id; web_id=$(compose ps -q web)
+    local web_id; web_id=$(service_containers web)
     [[ -n "$web_id" ]] && docker inspect --format '{{json .NetworkSettings.Ports}}' "$web_id" | grep -Fq "\"HostPort\":\"$APP_PORT\"" || fail "Port $APP_PORT is occupied by another listener."
   fi
 }
@@ -112,9 +122,10 @@ verify_archive() {
   tar -tvzf "$archive" | awk 'substr($0,1,1)!="-" && substr($0,1,1)!="d" {bad=1} END{exit bad}' || fail 'Archive links/special files are not accepted.'
 }
 backup() {
+  ensure_no_oneoff_writers
   [[ "$BACKUP_DIR" = /* && ! -e "$BACKUP_DIR" ]] || fail 'Backup path must be absolute and new.'
   mkdir -p "$BACKUP_DIR"; chmod 700 "$BACKUP_DIR"
-  local running_web; running_web=$(compose ps --all -q web)
+  local running_web; running_web=$(service_containers web)
   if [[ -n "$running_web" ]]; then
     docker image inspect --format '{{.Id}} {{index .Config.Labels "org.opencontainers.image.revision"}}' "$(docker inspect --format '{{.Image}}' "$running_web")" > "$BACKUP_DIR/previous-image.txt"
   fi

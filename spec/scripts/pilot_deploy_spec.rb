@@ -1,0 +1,67 @@
+require "spec_helper"
+require "open3"
+require "tmpdir"
+require "fileutils"
+
+RSpec.describe "Pilot backup failure safety" do
+  def exercise_backup(mode)
+    Dir.mktmpdir("pilot-operator-spec") do |directory|
+      binary = File.join(directory, "docker")
+      File.write(binary, <<~'SH')
+        #!/usr/bin/env bash
+        set -eu
+        printf '%s\n' "$*" >> "$PILOT_TEST_TRACE"
+        case "$1" in
+          compose)
+            case "$*" in
+              *'config --environment'*) cat "$PILOT_TEST_CONFIG" ;;
+              *'pg_dump'*) exit 17 ;;
+            esac ;;
+          ps)
+            case "$*" in
+              *'oneoff=True'*) [[ "$PILOT_TEST_MODE" != writer ]] || printf 'active-task\n' ;;
+              *'oneoff=False'*) printf 'regular-web\n' ;;
+            esac ;;
+          inspect) printf 'sha256:previous-image\n' ;;
+          image) printf 'sha256:previous-image fixture-revision\n' ;;
+        esac
+        exit 0
+      SH
+      FileUtils.chmod(0o755, binary)
+      config = File.join(directory, "resolved.env")
+      settings = { "APP_PRODUCT" => "inventory", "APP_HOST" => "localhost", "APP_PORT" => "3998", "ORGANIZATION_KEY" => "regression-project", "APP_DATABASE_USER" => "test_role", "PILOT_LOCALHOST_HTTP" => "1", "APP_IMAGE" => "smart-suite:operator-spec" }
+      %w[DB_ADMIN_PASSWORD_FILE APP_DB_PASSWORD_FILE SECRET_KEY_BASE_FILE RAILS_MASTER_KEY_FILE SMTP_PASSWORD_FILE].each do |name|
+        path = File.join(directory, name.downcase)
+        File.write(path, "fictional fixture")
+        settings[name] = path
+      end
+      File.write(config, settings.map { |key, value| "#{key}=#{value}" }.join("\n") + "\n")
+      environment = File.join(directory, "instance.env")
+      File.write(environment, "# Resolved by the isolated Docker stub\n")
+      trace = File.join(directory, "calls.txt")
+      destination = File.join(directory, "backup")
+      script = File.expand_path("../../deploy/pilot/deploy.sh", __dir__)
+      output, error, status = Open3.capture3({ "PATH" => "#{directory}:#{ENV.fetch('PATH')}", "DOCKER_HOST" => "unix:///isolated-test.sock", "XDG_RUNTIME_DIR" => directory, "PILOT_TEST_CONFIG" => config, "PILOT_TEST_MODE" => mode, "PILOT_TEST_TRACE" => trace }, "bash", script, environment, "--backup", destination)
+      yield output + error, status, File.read(trace), destination
+    end
+  end
+
+  it "rejects active one-off writers before stopping services or creating a backup" do
+    exercise_backup("writer") do |output, status, calls, destination|
+      expect(status).not_to be_success
+      expect(output).to include("Stop active one-off console/task writers")
+      expect(calls).not_to include("stop web worker")
+      expect(File.exist?(destination)).to be(false)
+    end
+  end
+
+  it "reports dump failures inside helpers and never resumes writers or marks completion" do
+    exercise_backup("dump_failure") do |output, status, calls, destination|
+      expect(status).not_to be_success
+      expect(output).to include("Operation failed for regression-project-inventory", "No automatic rollback")
+      expect(calls).to include("stop web worker", "pg_dump")
+      expect(calls).not_to include(" up ")
+      expect(File.exist?(File.join(destination, "COMPLETE"))).to be(false)
+    end
+  end
+end
