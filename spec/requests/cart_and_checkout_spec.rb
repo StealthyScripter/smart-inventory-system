@@ -94,7 +94,7 @@ RSpec.describe "Cart and checkout", type: :request do
     get cart_path
 
     expect(response).to have_http_status(:success)
-    expect(response.body).to include("Your Cart")
+    expect(response.body).to include("Shopping cart")
     expect(response.body).to include("Your cart is empty.")
   end
 

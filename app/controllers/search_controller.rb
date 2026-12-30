@@ -1,4 +1,5 @@
 class SearchController < ApplicationController
+  layout "inventory_marketplace"
   skip_before_action :require_login
 
   def index

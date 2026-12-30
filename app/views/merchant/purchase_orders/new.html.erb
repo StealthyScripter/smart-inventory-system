@@ -1,4 +1,4 @@
-<h1>New purchase order</h1><p>Select products from the selected supplier. Unit costs are saved as purchase-price snapshots.</p>
+<div class="heading"><h1>Create store order</h1></div>
 <% @order.errors.full_messages.each do |message| %><p role="alert"><%= message %></p><% end %>
 <%= form_with model: @order, url: @purchase_path do |f| %>
 <%= f.hidden_field :receipt_token %>

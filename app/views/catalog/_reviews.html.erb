@@ -1,0 +1,32 @@
+<section class="table-container detail-section">
+  <div class="table-header">
+    <h3 class="table-title">Reviews</h3>
+  </div>
+  <div class="card-grid">
+    <% @product.reviews.published.includes(:user).each do |review| %>
+      <article class="ui-card">
+        <div class="card-meta"><strong>★ <%= review.rating %>/5</strong>
+        <% if review.verified_purchase? %><span class="badge badge-success">Verified Purchase</span><% end %>
+        </div>
+        <%= review.body %>
+      </article>
+    <% end %>
+    <% if @product.reviews.published.empty? %>
+      <div class="empty-state"><span class="empty-icon">★</span><span>No reviews yet.</span></div>
+    <% end %>
+  </div>
+</section>
+
+<section class="table-container detail-section">
+  <div class="table-header">
+    <h3 class="table-title">Recommended Products</h3>
+  </div>
+  <div class="market-grid">
+    <% @recommended_products.each do |product| %>
+      <%= render "home/product_card", product: product, variant: :compact %>
+    <% end %>
+    <% if @recommended_products.empty? %>
+      <div class="empty-state"><span class="empty-icon">⌕</span><span>No recommendations yet.</span></div>
+    <% end %>
+  </div>
+</section>

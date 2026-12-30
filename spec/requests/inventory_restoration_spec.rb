@@ -50,12 +50,12 @@ RSpec.describe "Inventory restoration", type: :request do
     MerchantProfile.create!(account: account, supplier: supplier, display_name: "Customer's business")
     post customers_sign_in_path, params: { email: customer.email, password: "password123" }
     get catalog_path
-    expect(response.body).to include('account-bottom-nav__label">Shop')
+    expect(Nokogiri::HTML(response.body).css(".pubnav a").map(&:text)).to include("Marketplace", "Categories", "Stores")
     expect(response.body).not_to include('account-bottom-nav__label">Dashboard')
     patch workspace_path, params: { workspace: "operations" }
     expect(response).to redirect_to(merchant_root_path)
     follow_redirect!
-    expect(response.body).to include("Business owner", "Transactions")
+    expect(response.body).to include("Owner / Manager", "Transactions")
     patch workspace_path, params: { workspace: "shopping" }
     expect(response).to redirect_to(catalog_path)
     expect(account.account_memberships.find_by!(user: customer).role).to eq("owner")
@@ -83,8 +83,10 @@ RSpec.describe "Inventory restoration", type: :request do
     membership = account.account_memberships.find_by!(user: customer)
     membership.update!(role: "employee")
     get merchant_root_path
-    expect(response.body).to include("Daily operations", "Local Inventory", "Orders")
-    expect(response.body).not_to include("Purchase orders", "Sales", ">Team<")
+    expect(response).to redirect_to(merchant_sales_path)
+    follow_redirect!
+    expect(response.body).to include("Point of sale", "Inventory", "Transactions")
+    expect(response.body).not_to include("Store orders", "Expenses", ">Team<", ">Analytics<")
     expect do
       post merchant_inventory_entries_path, params: { kind: "receipt", product_id: product.id, quantity: 3 }
     end.not_to change(StockMovement, :count)
@@ -98,7 +100,7 @@ RSpec.describe "Inventory restoration", type: :request do
     expect(response).to have_http_status(:forbidden)
     membership.update!(role: "owner")
     get merchant_root_path
-    expect(response.body).to include("Business owner", "Transactions")
+    expect(response.body).to include("Owner / Manager", "Transactions")
     get merchant_profile_path
     expect(response.body).to include(">Team<")
     get merchant_members_path

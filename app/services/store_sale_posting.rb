@@ -1,7 +1,7 @@
 class StoreSalePosting
   def self.call(account:, actor:, location:, token:, items:, customer: nil, customer_name: nil)
     membership = AccountMembership.active.find_by(account: account, user: actor)
-    unless account.active? && membership&.has_permission?(:manage_orders) && membership.has_permission?(:adjust_stock)
+    unless account.active? && ((membership&.has_permission?(:manage_orders) && membership.has_permission?(:adjust_stock)) || membership&.has_permission?(:operate_pos))
       raise StockPosting::Invalid, "Sale permission required"
     end
     raise StockPosting::Invalid, "Choose a business location" unless location.account_id == account.id

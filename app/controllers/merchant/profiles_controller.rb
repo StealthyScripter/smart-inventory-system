@@ -16,7 +16,7 @@ module Merchant
       @can_manage_bookings = can_manage_merchant?(:manage_bookings)
       @can_edit_profile = can_manage_merchant?(:manage_account_settings)
       @can_manage_team = @merchant_account&.enterprise_merchant? && can_manage_merchant?(:manage_members)
-      @can_manage_locations = @merchant_account&.enterprise_merchant? && can_manage_merchant?(:manage_locations)
+      @can_manage_locations = can_manage_locations?
       @can_manage_settings = @merchant_account&.enterprise_merchant? && can_manage_merchant?(:manage_account_settings)
     end
   end

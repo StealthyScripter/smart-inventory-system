@@ -12,7 +12,21 @@ module Merchant
       products = products.where(id: published_ids) if params[:visibility] == "published"
       products = products.where.not(id: published_ids) if params[:visibility] == "local"
       products = products.search(params[:q]) if params[:q].present?
-      @inventory_products = products.includes(:marketplace_listing, stock_levels: :location).order(:name, :id)
+      levels = StockLevel.arel_table
+      locations = Location.arel_table
+      product_table = Product.arel_table
+      quantities = StockLevel.joins(:location).where(levels[:product_id].eq(product_table[:id]))
+      if current_merchant_account
+        owner = current_merchant_account.id
+        owned = locations[:account_id].eq(owner)
+        legacy = locations[:account_id].eq(nil).and(product_table[:account_id].eq(nil))
+        quantities = quantities.where(levels[:account_id].eq(owner).or(levels[:account_id].eq(nil))).where(owned.or(legacy))
+      end
+      total = Arel::Nodes::NamedFunction.new("COALESCE", [(levels[:current_quantity] - levels[:reserved_quantity]).sum, Arel::Nodes.build_quoted(0)])
+      available = Arel::Nodes::Grouping.new(quantities.select(total).arel.ast)
+      products = products.where(available.lt(product_table[:reorder_point])) if params[:stock_status] == "low"
+      ordering = params[:sort] == "available" ? available.asc : { name: params[:sort] == "name_desc" ? :desc : :asc }
+      @inventory_products = products.includes(:marketplace_listing, stock_levels: :location).order(ordering).order(:id)
       @display_products = @inventory_products.offset(([params[:page].to_i, 1].max - 1) * 25).limit(25)
       @stock_levels = merchant_stock_levels.where(product: @display_products).preload(:active_reservations)
     end

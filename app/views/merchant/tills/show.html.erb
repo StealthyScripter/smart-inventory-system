@@ -1,0 +1,14 @@
+<div class="merchant-page-title"><h1><%= @count ? "Till reconciliation" : "Record till count" %></h1><%= link_to "POS", merchant_sales_path, class: "btn", data: {action: "click->merchant-pos#dismiss"} %></div>
+<section class="merchant-panel inventory-register-form">
+<h2><%= @till.location.name %></h2><p><%= @till.user.full_name %> · <%= @till.opened_at.in_time_zone("Africa/Nairobi").strftime("%d %b %Y, %H:%M EAT") %></p>
+<% if @count %>
+<dl class="inventory-records"><% {"Opening float" => @till.opening_float, "Net cash sales" => @count.net_cash_sales, "Cash added" => @count.cash_added, "Cash removed" => @count.cash_removed, "Expected cash" => @count.expected_cash, "Counted cash" => @count.counted_cash, "Variance" => @count.variance}.each do |label, amount| %><div><dt><%= label %></dt><dd><%= currency(amount, current_merchant_account.currency) %></dd></div><% end %></dl>
+<p><strong class="<%= 'inventory-negative' unless @count.variance.zero? %>"><%= @count.status %></strong> · <%= @count.counted_at.in_time_zone("Africa/Nairobi").strftime("%d %b %Y, %H:%M EAT") %></p><p><%= @count.notes %></p>
+<% else %>
+<%= form_with url: close_merchant_till_path(@till), data: {turbo_frame: "_top"} do |form| %>
+<%= form.hidden_field :token, value: SecureRandom.uuid %>
+<div class="inventory-form-grid"><% {cash_added: "Cash added", cash_removed: "Cash removed", counted_cash: "Actual cash counted"}.each do |field, label| %><div class="form-group"><%= form.label field, "#{label} (#{current_merchant_account.currency})" %><%= form.number_field field, value: (0 unless field == :counted_cash), min: 0, step: "0.01", required: true %></div><% end %></div>
+<div class="form-group"><%= form.label :notes, "Notes (required for cash additions or removals)" %><%= form.text_area :notes, maxlength: 2000 %></div>
+<p>Opening float: <%= currency(@till.opening_float, current_merchant_account.currency) %></p>
+<%= form.submit "Submit count", class: "btn btn-primary" %> <%= link_to "Cancel", merchant_sales_path, class: "btn", data: {action: "click->merchant-pos#dismiss"} %>
+<% end %><% end %></section>

@@ -65,10 +65,10 @@ RSpec.describe "Home marketplace", type: :request do
     get root_path
 
     expect(response).to have_http_status(:success)
-    expect(response.body).to include("Build smarter. Shop faster.")
-    expect(response.body).to include("Search products, services, merchants")
+    expect(response.body).to include("Find what you need, all in one place.")
+    expect(response.body).to include("Search marketplace")
     expect(response.body).to include("Sign in")
-    expect(response.body).to include("Account")
+    expect(response.body).to include("Categories", "Stores")
     expect(response.body).to include("Cart")
   end
 
@@ -79,7 +79,7 @@ RSpec.describe "Home marketplace", type: :request do
     get root_path
 
     expect(response).to have_http_status(:success)
-    expect(response.body).to include("Hi, Chris")
+    expect(response.body).to include("My orders", "Messages", "Profile")
     expect(response.body).to include("Account")
     expect(response.body).not_to include("Customer Account")
     expect(response.body).to include(customer_profile_path)
@@ -88,17 +88,11 @@ RSpec.describe "Home marketplace", type: :request do
   it "renders a marketplace header and menu strip" do
     get root_path
 
-    expect(response.body).to include("marketplace-home-header")
-    expect(response.body).to include("marketplace-home-search")
-    expect(response.body).to include("marketplace-home-hero")
-    expect(response.body).to include("marketplace-home-promo")
-    expect(response.body).to include("marketplace-rail")
-    expect(response.body).to include("marketplace-menu__link")
-    expect(response.body).to include("Departments")
-    expect(response.body).to include("Services")
-    expect(response.body).to include("Deals")
-    expect(response.body).to include("Merchants")
-    expect(response.body).to include("Search")
+    expect(doc.css(".pubheader").size).to eq(1)
+    expect(doc.css(".pubnav a").map(&:text)).to eq(["Marketplace", "Categories", "Stores"])
+    expect(doc.css(".hero").size).to eq(1)
+    expect(response.body).to include("Search marketplace", "Explore stores")
+    expect(doc.css(".account-bottom-nav,.sidebar")).to be_empty
   end
 
   it "renders the marketplace sections" do
@@ -199,14 +193,13 @@ RSpec.describe "Home marketplace", type: :request do
     expect(response.body).not_to include(archived_product.name)
   end
 
-  it "renders the customer bottom nav with Home first" do
+  it "renders the shared shopping navigation with Marketplace first" do
     customer = create_authenticated_user(role: "customer", email: "home.customer.nav@example.com")
     login_as(customer)
 
     get root_path
 
-    bottom_nav = doc.at_css(".account-bottom-nav")
-    expect(bottom_nav.text).to include("Home", "Shop", "Services", "Cart", "Profile")
-    expect(doc.at_css(".account-bottom-nav__link").text).to include("Home")
+    expect(doc.css(".pubnav a").map(&:text)).to eq(["Marketplace", "Categories", "Stores", "My orders", "Messages", "Profile"])
+    expect(doc.css(".account-bottom-nav")).to be_empty
   end
 end

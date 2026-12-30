@@ -1,242 +1,98 @@
 require "rails_helper"
-
-RSpec.describe "Profile navigation", type: :request do
-  let!(:category) { Category.create!(name: "Profile Category") }
-  let!(:supplier) { Supplier.create!(name: "Profile Supplier", default_lead_time_days: 7) }
-  let!(:product) do
-    Product.create!(
-      name: "Profile Product",
-      sku: "PROFILE-PRODUCT",
-      category: category,
-      supplier: supplier,
-      marketplace_status: "public"
-    )
-  end
-
+RSpec.describe "Approved Inventory profile navigation", type: :request do
+  let!(:supplier) { Supplier.create!(name: "Profile supplier") }
   def doc
     Nokogiri::HTML(response.body)
   end
-
-  def build_merchant_account(owner:, account_type:, supplier_record: supplier)
-    account = Account.create_with_owner!(creator: owner, name: "#{account_type.humanize} Account", account_type: account_type)
-    MerchantProfile.create!(account: account, supplier: supplier_record, display_name: "#{account_type.humanize} Shop")
-    account
+  def merchant(account_type: "enterprise_merchant", role: "owner")
+    user = create_authenticated_user(role: "supplier")
+    account = Account.create!(name: "Profile account", account_type: account_type)
+    account.add_member!(user, role: role)
+    MerchantProfile.create!(account: account, supplier: supplier, display_name: "Profile business")
+    login_as(user)
+    [user, account]
   end
-
   it "redirects guests away from customer profile" do
     get customer_profile_path
-
     expect(response).to redirect_to(login_path)
   end
-
-  it "renders the customer profile commerce layout in the required order" do
-    customer = create_authenticated_user(
-      role: "customer",
-      first_name: "Casey",
-      last_name: "Customer",
-      email: "customer.profile@example.com"
-    )
-    Notification.create!(user: customer, event_type: "test", title: "Unread")
+  it "shows the customer's own information and only implemented account links" do
+    customer = create_authenticated_user(role: "customer")
     login_as(customer)
-
     get customer_profile_path
-
-    expect(response).to have_http_status(:success)
-    expect(response.body).to include("theme-customer")
+    expect(response).to have_http_status(:ok)
     profile = doc.at_css(".customer-profile")
-    expect(profile.at_css(".customer-profile__name").text.strip).to eq(customer.full_name)
-    expect(profile.css(".badge")).to be_empty
-    expect(profile.text).not_to include("#{customer.full_name} Account")
-    expect(profile.at_css(".customer-profile__avatar").text.strip).to eq("CC")
-    expect(response.body).to include("placeholder=\"Search marketplace\"")
-
-    primary_actions = profile.css(".customer-profile__primary-action")
-    expect(primary_actions.map { |action| action.at_css("span").text.strip }).to eq(["Orders", "Bookings"])
-    expect(primary_actions.map { |action| action["href"] }).to eq(
-      [customer_orders_path, customer_service_bookings_path]
-    )
-
-    list_labels = profile.css(".customer-profile__list .customer-profile__row-label").map { |label| label.text.strip }
-    expect(list_labels).to eq(
-      ["Edit profile", "My lists", "Inbox", "Notifications", "Settings", "Help", "Contact us", "Sign out"]
-    )
-
-    topbar_text = doc.at_css(".topbar").text
-    expect(topbar_text).not_to include(customer.full_name)
-    expect(topbar_text).not_to include("Inbox")
-    expect(topbar_text).not_to include("Notifications")
-    expect(topbar_text).not_to include("Logout")
-    expect(topbar_text).to include("Cart")
-
-    bottom_nav = doc.at_css(".account-bottom-nav")
-    expect(bottom_nav.text).to include("Home", "Shop", "Services", "Cart", "Profile")
-    expect(bottom_nav.text).not_to include("Search")
-    expect(bottom_nav.css(".account-bottom-nav__label").any?).to be(true)
+    expect(profile.text).to include(customer.full_name, customer.email, "Personal information", "Your account")
+    expect(profile.css("a").map { |a| a["href"] }).to include(edit_customer_profile_path, customer_orders_path, customer_conversations_path, notifications_path, customer_service_bookings_path, customer_analytics_path, inventory_help_path)
+    expect(profile.text).not_to include("My lists", "Contact us", "Internal ID")
+    expect(profile.css("form[action='/logout'] input[name='_method'][value='delete']")).not_to be_empty
+    expect(doc.css(".account-bottom-nav")).to be_empty
   end
-
   it "blocks merchants from the customer profile" do
-    merchant = create_authenticated_user(role: "supplier", email: "merchant.customer.profile@example.com")
-    SupplierUser.create!(supplier: supplier, user: merchant)
-    login_as(merchant)
-
+    merchant
     get customer_profile_path
-
     expect(response).to have_http_status(:forbidden)
   end
-
-  it "allows individual merchants into the merchant profile and hides enterprise-only controls" do
-    owner = create_authenticated_user(role: "supplier", email: "merchant.individual@example.com")
-    build_merchant_account(owner: owner, account_type: "individual_merchant")
-    login_as(owner)
-
-    get merchant_profile_path
-
-    expect(response).to have_http_status(:success)
-    expect(doc.at_css("body")["class"]).to include("theme-individual-merchant")
-    profile = doc.at_css(".merchant-profile-hub")
-    expect(profile).to be_present
-    expect(profile.at_css(".customer-profile__name").text.strip).to eq("Individual merchant Shop")
-    expect(profile.css(".badge")).to be_empty
-    expect(profile.text).not_to include("Individual Merchant Account")
-    expect(profile.css(".profile-subtitle")).to be_empty
-
-    primary_actions = profile.css(".customer-profile__primary-action")
-    expect(primary_actions.map { |action| action.at_css("span").text.strip }).to be_empty
-
-    list_labels = profile.css(".customer-profile__row-label").map { |label| label.text.strip }
-    expect(list_labels).to eq(
-      ["Edit company profile", "Locations", "Help", "Contact us", "Sign out"]
-    )
-    expect(profile.text).not_to include("Team")
-    expect(profile.text).to include("Locations")
-    expect(profile.text).not_to include("Access control")
-    expect(profile.css(".tabs, .tab-strip, .profile-tabs")).to be_empty
-
-    expect(doc.at_css(".account-bottom-nav")).to be_nil
-    expect(doc.css(".merchant-primary-nav a").map { |link| link.css("span").last.text }).to eq(%w[Dashboard MyStore Transactions Contacts Messages Profile])
+  it "preserves individual merchant location access without enterprise team or settings" do
+    user, = merchant(account_type: "individual_merchant")
+    get merchant_profile_path, params: { tab: "business" }
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Profile business", edit_merchant_shop_path(supplier), locations_path)
+    links = doc.css(".tabs a").map { |a| a["href"] }
+    expect(links).to include(locations_path, inventory_help_path)
+    expect(links).not_to include(merchant_members_path, edit_merchant_account_settings_path)
   end
-
-  it "renders the merchant catalog hub without duplicate search or breadcrumb clutter" do
-    owner = create_authenticated_user(role: "supplier", email: "merchant.catalog@example.com")
-    build_merchant_account(owner: owner, account_type: "individual_merchant")
-    login_as(owner)
-
+  it "keeps existing catalog and services accessible without duplicate marketplace search" do
+    merchant(account_type: "individual_merchant")
     get merchant_catalog_path
-
-    expect(response).to have_http_status(:success)
-    expect(response.body).to include("Products")
-    expect(response.body).to include("Services")
-    expect(doc.css(".merchant-primary-nav")).to be_present
-    expect(response.body).not_to include("Marketplace / Catalog")
-    expect(response.body.scan('placeholder="Search marketplace"').size).to eq(0)
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Products", "Services")
+    expect(doc.css(".merchant-primary-nav").size).to eq(1)
+    expect(response.body).not_to include("Marketplace / Catalog", 'placeholder="Search marketplace"')
   end
-
-  it "exposes enterprise-only controls on the merchant profile" do
-    owner = create_authenticated_user(role: "customer", email: "merchant.enterprise@example.com")
-    build_merchant_account(owner: owner, account_type: "enterprise_merchant")
-    login_as(owner)
-
+  it "preserves authorized team, location and account-setting links" do
+    merchant
     get merchant_profile_path
-
-    expect(response).to have_http_status(:success)
-    expect(doc.at_css("body")["class"]).to include("theme-enterprise-merchant")
-    profile = doc.at_css(".merchant-profile-hub")
-    expect(profile).to be_present
-    expect(profile.at_css(".customer-profile__name").text.strip).to eq("Enterprise merchant Shop")
-    expect(profile.css(".badge")).to be_empty
-    expect(profile.text).not_to include("Enterprise Merchant Account")
-    expect(profile.css(".profile-subtitle")).to be_empty
-
-    list_labels = profile.css(".customer-profile__row-label").map { |label| label.text.strip }
-    expect(list_labels).to eq(
-      ["Edit company profile", "Team", "Locations", "Settings", "Help", "Contact us", "Sign out"]
-    )
-    expect(profile.css(".tabs, .tab-strip, .profile-tabs")).to be_empty
+    expect(response).to have_http_status(:ok)
+    links = doc.css(".tabs a").map { |a| a["href"] }
+    expect(links).to eq([merchant_profile_path, merchant_profile_path(tab: "business"), merchant_members_path, locations_path, edit_merchant_account_settings_path, inventory_help_path])
+    expect(doc.css(".merchant-primary-nav a span").map(&:text)).to include("Profile", "Analytics")
   end
-
-  it "limits the enterprise employee profile and bottom navigation to permitted links" do
-    owner = create_authenticated_user(role: "customer", email: "merchant.employee.owner@example.com")
-    employee = create_authenticated_user(role: "customer", email: "merchant.employee@example.com")
-    employee_supplier = Supplier.create!(name: "Employee Profile Supplier", default_lead_time_days: 7)
-    account = build_merchant_account(owner: owner, account_type: "enterprise_merchant", supplier_record: employee_supplier)
-    account.account_memberships.create!(user: employee, role: "employee")
-    login_as(employee)
-
+  it "limits the employee profile to personal identification and help without financial or team links" do
+    user, = merchant(role: "employee")
     get merchant_profile_path
-
-    expect(response).to have_http_status(:success)
-    profile = doc.at_css(".merchant-profile-hub")
-    expect(profile).to be_present
-    expect(profile.css(".customer-profile__primary-action").map { |action| action.at_css("span").text.strip }).to eq(["Orders"])
-
-    list_labels = profile.css(".customer-profile__row-label").map { |label| label.text.strip }
-    expect(list_labels).to eq(["Inventory", "Inbox", "Notifications", "Analytics", "Help", "Contact us", "Sign out"])
-    expect(profile.text).not_to include("Catalog")
-    expect(profile.text).not_to include("Products")
-    expect(profile.text).not_to include("Team")
-    expect(profile.text).not_to include("Locations")
-    expect(profile.text).not_to include("Access control")
-    expect(profile.text).not_to include("Settings")
-
-    expect(doc.at_css(".account-bottom-nav").text).to include("Dashboard", "Inventory", "Orders", "Profile")
-    expect(doc.at_css(".account-bottom-nav").text).not_to include("Catalog", "Products")
+    expect(response).to have_http_status(:ok)
+    expect(doc.at_css(".merchant-profile-hub").text).to include(user.full_name, user.email)
+    expect(doc.css(".tabs a").map { |a| a["href"] }).to eq([merchant_profile_path, inventory_help_path])
+    expect(doc.css(".side-nav a").map { |a| a["href"] }).not_to include(merchant_analytics_path, merchant_contacts_path, merchant_members_path)
+    get merchant_members_path
+    expect(response).to have_http_status(:forbidden)
   end
-
-  it "renders modern dashboard cards for individual and enterprise merchants" do
-    individual = create_authenticated_user(role: "supplier", email: "dashboard.individual@example.com")
-    build_merchant_account(owner: individual, account_type: "individual_merchant")
-    login_as(individual)
-
+  it "keeps exactly three dashboard metrics and moves enterprise actions to Profile" do
+    merchant
     get merchant_root_path
-
-    expect(response).to have_http_status(:success)
-    expect(doc.at_css("body")["class"]).to include("theme-individual-merchant")
-    expect(doc.at_css(".merchant-workspace-main h1")).to be_present
+    expect(response).to have_http_status(:ok)
     expect(doc.css(".merchant-kpis section").size).to eq(3)
-    expect(response.body).not_to include("Team")
-    expect(response.body).not_to include("Settings")
-
-    enterprise = create_authenticated_user(role: "customer", email: "dashboard.enterprise@example.com")
-    enterprise_supplier = Supplier.create!(name: "Dashboard Enterprise Supplier", default_lead_time_days: 7)
-    build_merchant_account(owner: enterprise, account_type: "enterprise_merchant", supplier_record: enterprise_supplier)
-    login_as(enterprise)
-
-    get merchant_root_path
-
-    expect(response).to have_http_status(:success)
-    expect(doc.at_css("body")["class"]).to include("theme-enterprise-merchant")
-    expect(doc.at_css(".merchant-workspace-main h1")).to be_present
-    get merchant_profile_path
-    expect(response.body).to include("Team")
-    expect(response.body).to include("Settings")
+    expect(doc.css(".merchant-kpis h2").map(&:text)).to eq(["Listings", "Pending orders", "Today's transactions"])
+    expect(doc.at_css(".main h1").text).to eq("Dashboard")
+    expect(doc.css(".main a").map { |a| a["href"] }).not_to include(merchant_members_path, edit_merchant_account_settings_path)
   end
-
-  it "removes breadcrumbs and secondary search bars from marketplace pages" do
-    customer = create_authenticated_user(role: "customer", email: "layout.customer@example.com")
-    login_as(customer)
-
+  it "uses the approved marketplace header once and excludes redundant breadcrumbs" do
+    login_as(create_authenticated_user(role: "customer"))
     get catalog_path
-
-    expect(response.body).not_to include("Marketplace / Catalog")
-    expect(response.body).not_to include("Marketplace / Search")
+    expect(response).to have_http_status(:ok)
+    expect(doc.css(".pubheader").size).to eq(1)
     expect(response.body.scan('placeholder="Search marketplace"').size).to eq(1)
-    expect(doc.css(".topbar").size).to eq(1)
+    expect(response.body).not_to include("Marketplace / Catalog", "Marketplace / Search")
   end
-
-  it "renders merchant and customer bottom navigation with icon classes" do
-    customer = create_authenticated_user(role: "customer", email: "icon.customer@example.com")
-    login_as(customer)
-
-    get customer_profile_path
-    expect(response.body).to include("account-bottom-nav__label")
-    expect(response.body).to include("nav-icon")
-
-    merchant = create_authenticated_user(role: "supplier", email: "icon.merchant@example.com")
-    build_merchant_account(owner: merchant, account_type: "individual_merchant")
-    login_as(merchant)
-
+  it "uses seven business navigation entries and the shared customer shopping header" do
+    merchant
     get merchant_profile_path
-    expect(doc.css(".merchant-primary-nav a").map { |link| link.css("span").last.text }).to eq(%w[Dashboard MyStore Transactions Contacts Messages Profile])
-    expect(doc.at_css(".account-bottom-nav")).to be_nil
+    expect(doc.css(".merchant-primary-nav a").map { |a| a.css("span").last.text }).to eq(["Dashboard", "MyStore", "Transactions", "Contacts", "Analytics", "Messages", "Profile"])
+    expect(doc.css(".side-nav svg").size).to eq(7)
+    login_as(create_authenticated_user(role: "customer"))
+    get customer_profile_path
+    expect(doc.css(".pubnav a").map(&:text)).to eq(["Marketplace", "Categories", "Stores", "My orders", "Messages", "Profile"])
+    expect(doc.css(".sidebar,.account-bottom-nav")).to be_empty
   end
 end

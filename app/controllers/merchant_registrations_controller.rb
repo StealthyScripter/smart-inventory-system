@@ -1,4 +1,5 @@
 class MerchantRegistrationsController < ApplicationController
+  layout -> { suite_product.in?(%w[property patient]) ? "application" : "inventory_marketplace" }
   MERCHANT_ACCOUNT_TYPES = %w[individual_merchant enterprise_merchant].freeze
 
   skip_before_action :require_login, only: [:new, :create]

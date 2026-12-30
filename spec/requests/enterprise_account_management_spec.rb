@@ -42,7 +42,7 @@ RSpec.describe "Enterprise account management", type: :request do
     get merchant_members_path
     expect(response).to have_http_status(:success)
     expect(response.body).to include("theme-enterprise-merchant")
-    expect(response.body).to include("Manage enterprise merchant access and roles")
+    expect(response.body).to include("Add team member")
 
     get locations_path
     expect(response).to have_http_status(:success)

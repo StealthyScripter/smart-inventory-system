@@ -1,7 +1,7 @@
 module Customer
   class OrdersController < BaseController
     def index
-      @orders = current_user.orders.includes(order_items: [:product, :supplier]).order(created_at: :desc)
+      @orders = current_user.orders.includes(order_items: [:product, :supplier]).order(created_at: :desc).offset(([params[:page].to_i, 1].max - 1) * 25).limit(25)
     end
 
     def show

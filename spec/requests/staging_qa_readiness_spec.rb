@@ -22,7 +22,7 @@ RSpec.describe "Staging QA readiness", type: :request do
   it "renders customer and merchant authentication QA entry points" do
     get customers_sign_in_path
     expect(response).to have_http_status(:success)
-    expect(response.body).to include("Sign in to your account")
+    expect(response.body).to include("Welcome back")
 
     get customers_sign_up_path
     expect(response).to have_http_status(:success)
@@ -30,7 +30,7 @@ RSpec.describe "Staging QA readiness", type: :request do
 
     get merchants_sign_in_path
     expect(response).to have_http_status(:success)
-    expect(response.body).to include("Sign in to your account")
+    expect(response.body).to include("Welcome back")
 
     get merchants_sign_up_path
     expect(response).to have_http_status(:success)

@@ -2,6 +2,7 @@ class ApplicationController < ActionController::Base
   allow_browser versions: :modern
 
   include Authorization
+  include InventoryWorkspaceAccess
 
   before_action :require_login
   helper_method :suite_product, :current_user, :logged_in?, :current_account_membership,

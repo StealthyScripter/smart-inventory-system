@@ -9,8 +9,10 @@ class AccountMembership < ApplicationRecord
     service_manager
     support_staff
     employee
+    cashier
     viewer
   ].freeze
+  INVENTORY_ASSIGNABLE_ROLES = %w[owner manager employee cashier].freeze
   ALL_PERMISSIONS = %i[
     manage_catalog
     publish_listings
@@ -27,6 +29,7 @@ class AccountMembership < ApplicationRecord
     manage_account_settings
     manage_members
     manage_roles
+    operate_pos
   ].freeze
   PERMISSIONS_BY_ROLE = {
     "owner" => ALL_PERMISSIONS,
@@ -37,7 +40,8 @@ class AccountMembership < ApplicationRecord
     "order_manager" => %i[view_orders manage_orders fulfill_orders],
     "service_manager" => %i[manage_services manage_bookings],
     "support_staff" => %i[view_orders manage_bookings],
-    "employee" => %i[view_inventory view_orders],
+    "employee" => %i[view_inventory view_orders operate_pos],
+    "cashier" => %i[operate_pos],
     "viewer" => %i[view_inventory view_orders]
   }.freeze
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_150000) do
   create_table "account_memberships", force: :cascade do |t|
     t.integer "account_id", null: false
     t.integer "user_id", null: false
@@ -335,6 +335,67 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_160000) do
     t.index ["location_id"], name: "index_demand_forecasts_on_location_id"
     t.index ["product_id", "location_id", "forecast_date", "period_type"], name: "index_demand_forecasts_unique", unique: true
     t.index ["product_id"], name: "index_demand_forecasts_on_product_id"
+  end
+
+  create_table "inventory_sale_payments", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.integer "location_id", null: false
+    t.integer "user_id", null: false
+    t.integer "store_sale_id", null: false
+    t.integer "inventory_till_session_id", null: false
+    t.string "payment_method", null: false
+    t.string "request_fingerprint", null: false
+    t.decimal "amount", precision: 12, scale: 2, null: false
+    t.decimal "tendered", precision: 12, scale: 2, null: false
+    t.decimal "change_given", precision: 12, scale: 2, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_inventory_sale_payments_on_account_id"
+    t.index ["inventory_till_session_id"], name: "index_inventory_sale_payments_on_inventory_till_session_id"
+    t.index ["location_id"], name: "index_inventory_sale_payments_on_location_id"
+    t.index ["store_sale_id"], name: "index_inventory_sale_payments_on_store_sale_id", unique: true
+    t.index ["user_id"], name: "index_inventory_sale_payments_on_user_id"
+    t.check_constraint "amount >= 0 AND tendered >= amount AND change_given = tendered - amount AND payment_method IN ('cash', 'card', 'mobile_money') AND (payment_method = 'cash' OR change_given = 0)", name: "inventory_payment_balances"
+  end
+
+  create_table "inventory_till_counts", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.integer "location_id", null: false
+    t.integer "user_id", null: false
+    t.integer "inventory_till_session_id", null: false
+    t.decimal "net_cash_sales", precision: 12, scale: 2, null: false
+    t.decimal "cash_added", precision: 12, scale: 2, null: false
+    t.decimal "cash_removed", precision: 12, scale: 2, null: false
+    t.decimal "expected_cash", precision: 12, scale: 2, null: false
+    t.decimal "counted_cash", precision: 12, scale: 2, null: false
+    t.decimal "variance", precision: 12, scale: 2, null: false
+    t.datetime "counted_at", null: false
+    t.string "submission_token", null: false
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_inventory_till_counts_on_account_id"
+    t.index ["inventory_till_session_id"], name: "index_inventory_till_counts_on_inventory_till_session_id", unique: true
+    t.index ["location_id"], name: "index_inventory_till_counts_on_location_id"
+    t.index ["user_id"], name: "index_inventory_till_counts_on_user_id"
+    t.check_constraint "cash_added >= 0 AND cash_removed >= 0 AND counted_cash >= 0 AND net_cash_sales >= 0 AND expected_cash >= 0 AND variance = counted_cash - expected_cash", name: "inventory_count_balances"
+  end
+
+  create_table "inventory_till_sessions", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.integer "location_id", null: false
+    t.integer "user_id", null: false
+    t.decimal "opening_float", precision: 12, scale: 2, null: false
+    t.datetime "opened_at", null: false
+    t.string "submission_token", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "submission_token"], name: "idx_inventory_till_open_token", unique: true
+    t.index ["account_id"], name: "index_inventory_till_sessions_on_account_id"
+    t.index ["id", "account_id", "location_id", "user_id"], name: "idx_inventory_till_identity", unique: true
+    t.index ["location_id"], name: "index_inventory_till_sessions_on_location_id"
+    t.index ["user_id"], name: "index_inventory_till_sessions_on_user_id"
+    t.check_constraint "opening_float >= 0", name: "inventory_float_nonnegative"
   end
 
   create_table "locations", force: :cascade do |t|
@@ -1294,6 +1355,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_160000) do
     t.index ["reference"], name: "index_store_sales_on_reference", unique: true
     t.index ["user_id"], name: "index_store_sales_on_user_id"
     t.check_constraint "total_amount >= 0 AND total_amount < 100000000", name: "store_sale_total_valid"
+    t.index ["id", "account_id", "location_id", "user_id"], name: "idx_inventory_sale_identity", unique: true
   end
 
   create_table "supplier_products", force: :cascade do |t|
@@ -1588,6 +1650,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_160000) do
   add_foreign_key "customer_profiles", "users"
   add_foreign_key "demand_forecasts", "locations"
   add_foreign_key "demand_forecasts", "products"
+  add_foreign_key "inventory_sale_payments", "accounts"
+  add_foreign_key "inventory_sale_payments", "inventory_till_sessions"
+  add_foreign_key "inventory_sale_payments", "inventory_till_sessions", column: ["inventory_till_session_id", "account_id", "location_id", "user_id"], primary_key: ["id", "account_id", "location_id", "user_id"]
+  add_foreign_key "inventory_sale_payments", "locations"
+  add_foreign_key "inventory_sale_payments", "store_sales"
+  add_foreign_key "inventory_sale_payments", "store_sales", column: ["store_sale_id", "account_id", "location_id", "user_id"], primary_key: ["id", "account_id", "location_id", "user_id"]
+  add_foreign_key "inventory_sale_payments", "users"
+  add_foreign_key "inventory_till_counts", "accounts"
+  add_foreign_key "inventory_till_counts", "inventory_till_sessions"
+  add_foreign_key "inventory_till_counts", "inventory_till_sessions", column: ["inventory_till_session_id", "account_id", "location_id", "user_id"], primary_key: ["id", "account_id", "location_id", "user_id"]
+  add_foreign_key "inventory_till_counts", "locations"
+  add_foreign_key "inventory_till_counts", "users"
+  add_foreign_key "inventory_till_sessions", "accounts"
+  add_foreign_key "inventory_till_sessions", "locations"
+  add_foreign_key "inventory_till_sessions", "users"
   add_foreign_key "locations", "accounts"
   add_foreign_key "locations", "users", column: "manager_id"
   add_foreign_key "maintenance_messages", "accounts"
@@ -1824,3 +1901,6 @@ PropertyUnitProtection.install(ActiveRecord::Base.connection)
 
 require Rails.root.join("lib/property_history_protection").to_s
 PropertyHistoryProtection.install(ActiveRecord::Base.connection)
+
+require Rails.root.join("lib/inventory_till_history_protection").to_s
+InventoryTillHistoryProtection.install(ActiveRecord::Base.connection)

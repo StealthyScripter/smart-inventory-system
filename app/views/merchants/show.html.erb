@@ -1,69 +1,10 @@
-<% content_for :page_title, @merchant.name %>
-
-<div class="table-container">
-  <div class="table-header">
-    <h3 class="table-title"><%= @merchant.name %></h3>
-    <%= link_to "Back to Catalog", catalog_path, class: "btn btn-secondary" %>
-  </div>
-
-  <p>★ <%= number_with_precision(@merchant.average_rating, precision: 2) %></p>
-  <% if @merchant.public_shop? %>
-  <div class="merchant-hero">
-    <div class="hero-media">
-      <% if @merchant.banner.attached? %>
-        <%= image_tag @merchant.banner, alt: "#{@merchant.name} banner" %>
-      <% elsif safe_media_url?(@merchant.shop_image_url) %>
-        <img src="<%= @merchant.shop_image_url %>" alt="<%= @merchant.name %>">
-      <% elsif @merchant.shop_image_url.present? %>
-        <div class="hero-placeholder" data-image-url="<%= @merchant.shop_image_url %>"><%= ui_initial(@merchant.name) %></div>
-      <% else %>
-        <div class="hero-placeholder"><%= ui_initial(@merchant.name) %></div>
-      <% end %>
-    </div>
-    <aside class="summary-panel stack">
-      <% if @merchant.logo.attached? %>
-        <%= image_tag @merchant.logo, alt: "#{@merchant.name} logo", style: "width: 72px; height: 72px; border-radius: var(--radius-lg); object-fit: cover;" %>
-      <% end %>
-      <p style="color: var(--muted-text);"><%= @merchant.shop_description.presence || "No shop description provided." %></p>
-      <div class="card-meta">
-        <span>★ <%= number_with_precision(@merchant.average_rating, precision: 2) %></span>
-        <span>✉ <%= @merchant.contact_email.presence || "No email" %></span>
-        <span>☎ <%= @merchant.contact_phone.presence || "No phone" %></span>
-      </div>
-    </aside>
-  </div>
-
-  <% end %>
-  <%= form_with url: merchant_storefront_path(@merchant), method: :get, class: "filter-bar" do |f| %>
-    <%= f.label :q, "Search this store" %><%= f.search_field :q, value: params[:q] %>
-    <%= f.label :sort %><%= f.select :sort, [["Name", ""], ["Price: low to high", "price_asc"], ["Price: high to low", "price_desc"], ["Newest", "newest"]], selected: params[:sort] %>
-    <%= f.submit "Search store", class: "btn btn-primary" %>
-  <% end %>
-  <div class="section-header">
-    <h3 class="section-title">Products</h3>
-  </div>
-  <% if @products.any? %>
-    <div class="market-grid">
-      <% @products.each do |product| %>
-        <%= render "home/product_card", product: product, variant: :standard %>
-      <% end %>
-    </div>
-  <% else %>
-    <div class="empty-state"><span class="empty-icon">📦</span><span>This merchant has no public products.</span></div>
-  <% end %>
-</div>
-
-<div class="table-container" style="margin-top: 1.5rem;">
-  <div class="table-header">
-    <h3 class="table-title">Services</h3>
-  </div>
-  <% if @services.any? %>
-    <div class="market-grid">
-      <% @services.each do |service| %>
-        <%= render "home/service_card", service: service, variant: :standard %>
-      <% end %>
-    </div>
-  <% else %>
-    <div class="empty-state"><span class="empty-icon">🛠</span><span>No public services.</span></div>
-  <% end %>
-</div>
+<% content_for :page_title, @merchant.name %><%= link_to "All stores", inventory_stores_path, class: "btn ghost" %>
+<section class="storebanner"><div><h1><%= @merchant.name %></h1><% if @merchant.public_shop? %><p><%= @merchant.shop_description %></p><% end %></div><span class="mark"><%= inventory_icon(:store) %></span></section>
+<p class="muted">★ <%= number_with_precision(@merchant.average_rating, precision: 2) %></p>
+<nav class="tabs"><% ["Products", "About", "Contact"].each do |label| %><%= link_to label, merchant_storefront_path(@merchant, tab: label.downcase), class: ("active" if params.fetch(:tab, "products") == label.downcase) %><% end %></nav>
+<% if params[:tab] == "about" %><section class="panel"><h2>About <%= @merchant.name %></h2><% if @merchant.public_shop? %><p><%= @merchant.shop_description %></p><% else %><p>No published store description.</p><% end %></section>
+<% elsif params[:tab] == "contact" %><section class="panel"><h2>Contact</h2><% if @merchant.public_shop? %><dl class="inventory-records"><div><dt>Email</dt><dd><%= @merchant.contact_email.presence || "Not provided" %></dd></div><div><dt>Telephone</dt><dd><%= @merchant.contact_phone.presence || "Not provided" %></dd></div><div><dt>Location</dt><dd><%= @merchant.address.presence || "Not provided" %></dd></div></dl><% else %><p>No published contact information.</p><% end %></section>
+<% else %>
+<%= render "catalog/approved_filters", target: merchant_storefront_path(@merchant) %><div class="shopgrid"><% @products.each do |product| %><%= render "catalog/approved_product", product: product %><% end %></div><% if @products.empty? %><div class="empty">This merchant has no public products.</div><% end %><%= pagination_controls(@products) %>
+<% if @merchant.public_shop? %><details class="panel"><summary>Store information</summary><p><%= @merchant.shop_description %></p><p>★ <%= number_with_precision(@merchant.average_rating, precision: 2) %></p><% if safe_media_url?(@merchant.shop_image_url) %><%= image_tag @merchant.shop_image_url, alt: "#{@merchant.name} storefront", class: "inventory-hero-photo" %><% elsif @merchant.shop_image_url.present? %><span data-image-url="<%= @merchant.shop_image_url %>">Store photograph unavailable</span><% end %><p><%= @merchant.contact_email %> · <%= @merchant.contact_phone %></p><% if @merchant.banner.attached? %><%= image_tag @merchant.banner, alt: "#{@merchant.name} banner", class: "inventory-hero-photo" %><% end %><% if @merchant.logo.attached? %><%= image_tag @merchant.logo, alt: "#{@merchant.name} logo", width: 72 %><% end %></details><% end %>
+<% if @services.any? %><section class="panel"><h2>Services</h2><div class="card-grid"><% @services.each do |service| %><%= render "home/service_card", service: service, variant: :standard %><% end %></div></section><% end %><% end %>

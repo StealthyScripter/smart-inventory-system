@@ -28,9 +28,9 @@ RSpec.describe "Dashboard", type: :request do
 
     it "renders marketplace landing content" do
       get root_path
-      expect(response.body).to include("Goods")
+      expect(response.body).to include("Products")
       expect(response.body).to include("Services")
-      expect(response.body).to include("Merchants")
+      expect(response.body).to include("Stores")
     end
   end
 

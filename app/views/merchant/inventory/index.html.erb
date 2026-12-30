@@ -1,6 +1,6 @@
 <% content_for :page_title, "Inventory" %>
 <div class="merchant-page-title"><h1>Inventory</h1><%= link_to "Physical counts", merchant_stock_counts_path, class: "btn btn-secondary" if @transfer_sites.present? %></div>
-<%= form_with url: merchant_inventory_path, method: :get, class: "merchant-filters" do |form| %><%= form.search_field :q, value: params[:q], placeholder: "Search inventory", aria: { label: "Search inventory" } %><%= form.select :visibility, [["All products", ""], ["Published", "published"], ["Local only", "local"]], selected: params[:visibility] %><%= form.submit "Apply" %><% end %>
+<%= form_with url: merchant_inventory_path, method: :get, class: "merchant-filters" do |form| %><%= form.search_field :q, value: params[:q], placeholder: "Search inventory", aria: { label: "Search inventory" } %><%= form.select :visibility, [["All products", ""], ["Published", "published"], ["Local only", "local"]], selected: params[:visibility] %><%= form.select :stock_status, [["All stock", ""], ["Low stock", "low"]], {selected: params[:stock_status]}, aria: {label: "Stock status"} %><%= form.select :sort, [["Name A–Z", "name"], ["Name Z–A", "name_desc"], ["Stock: low to high", "available"]], {selected: params[:sort]}, aria: {label: "Inventory sort"} %><%= form.submit "Apply" %><% end %>
 <p class="merchant-legend"><span class="marketplace-dot" aria-hidden="true"></span> Visible on the marketplace</p>
   <% if @transfer_sites.present? && @inventory_products.any? %>
     <details class="ui-card">
@@ -29,16 +29,16 @@
       <% end %>
     </details>
   <% end %>
-<div class="merchant-table-wrap merchant-panel"><table><thead><tr><th>Product</th><th>SKU</th><th>Location</th><th>Current</th><th>Reserved</th><th>Available</th><th>Actions</th></tr></thead><tbody>
+<div class="merchant-table-wrap merchant-panel inventory-stock-table"><table><thead><tr><th>Product</th><th>SKU</th><th>Location</th><th>On hand</th><th>Reserved</th><th>Available</th><th>Status</th><% unless inventory_employee? %><th>Actions</th><% end %></tr></thead><tbody>
 <% @display_products.each do |product| %>
   <% rows = @stock_levels.select { |level| level.product_id == product.id } %>
-  <% (rows.presence || [nil]).each do |stock_level| %><tr><td><% if product.publicly_listed? %><span class="marketplace-dot" role="img" aria-label="Visible on the marketplace"></span><% end %><%= product.name %></td><td><%= product.sku %></td><td><%= stock_level&.location&.name || "No assigned stock" %></td><td><%= stock_level&.current_quantity || "—" %></td><td><%= stock_level&.reserved_quantity || "—" %></td><td><%= stock_level&.available_quantity || "—" %></td><td>
+  <% (rows.presence || [nil]).each do |stock_level| %><tr><td><% if product.publicly_listed? %><span class="marketplace-dot" role="img" aria-label="Visible on the marketplace"></span><% end %><%= product.name %></td><td><%= product.sku %></td><td><%= stock_level&.location&.name || "No assigned stock" %></td><td><%= stock_level&.current_quantity || "—" %></td><td><%= stock_level&.reserved_quantity || "—" %></td><td><%= stock_level&.available_quantity || "—" %></td><td><span class="status <%= "warn" if stock_level && stock_level.available_quantity < product.reorder_point %>"><%= stock_level ? (stock_level.available_quantity < product.reorder_point ? "Low stock" : "In stock") : "Unassigned" %></span></td><% unless inventory_employee? %><td>
   <details><summary>Manage</summary>
-    <%= link_to "Movement history", merchant_inventory_movements_path(stock_level) if stock_level && stock_level.location.account_id == current_merchant_account&.id %>
+    <%= link_to "Movement history", merchant_inventory_movements_path(stock_level) if stock_level && stock_level.location.account_id == current_merchant_account&.id && !inventory_employee? %>
     <%= render "row_actions", stock_level: stock_level if stock_level %>
     <%= link_to "Edit product", edit_merchant_product_path(product) if can_manage_merchant?(:manage_catalog) %>
     <%= button_to "List on marketplace", merchant_inventory_product_marketplace_path(product), method: :patch, params: { visibility_choice: "marketplace" } if can_manage_merchant?(:publish_listings) %>
     <%= button_to "Keep private/local", merchant_inventory_product_marketplace_path(product), method: :patch, params: { visibility_choice: "local" } if can_manage_merchant?(:archive_listings) %>
-  </details></td></tr><% end %>
+  </details></td><% end %></tr><% end %>
 <% end %>
 </tbody></table><% if @display_products.empty? %><p>No inventory found.</p><% end %></div><%= merchant_table_pages(@display_products) %>

@@ -1,12 +1,6 @@
-<% if merchant_workspace_navigation? %>
-<% content_for :page_title, "Profile" %>
-<section class="merchant-profile-hub"><h1 class="customer-profile__name"><%= @merchant_profile&.display_name || @account&.name || @primary_supplier&.name %></h1>
-<div class="merchant-profile-list merchant-panel">
-<% if @can_edit_profile || legacy_supplier_merchant? %><%= link_to (@primary_supplier ? edit_merchant_shop_path(@primary_supplier) : edit_merchant_account_settings_path) do %><span class="customer-profile__row-label">Edit company profile</span><% end %><% end %>
-<% if @can_manage_team %><%= link_to merchant_members_path do %><span class="customer-profile__row-label">Team</span><% end %><% end %>
-<% if can_manage_locations? %><%= link_to locations_path do %><span class="customer-profile__row-label">Locations</span><% end %><% end %>
-<% if @can_manage_settings %><%= link_to edit_merchant_account_settings_path do %><span class="customer-profile__row-label">Settings</span><% end %><% end %>
-<span aria-disabled="true"><span class="customer-profile__row-label">Help</span></span><span aria-disabled="true"><span class="customer-profile__row-label">Contact us</span></span>
-<%= button_to logout_path, method: :delete, class: "btn btn-secondary" do %><span class="customer-profile__row-label">Sign out</span><% end %>
-</div></section>
-<% else %><%= render "legacy_profile" %><% end %>
+<% content_for :page_title, "Profile" %><div class="merchant-profile-hub">
+<% if params[:tab] == "business" && inventory_manager? %>
+<section class="panel"><div class="panelhead"><h2>Business information</h2><% if @can_edit_profile && @primary_supplier %><%= link_to "Edit business", edit_merchant_shop_path(@primary_supplier), class: "btn primary" %><% end %></div><dl class="inventory-records"><div><dt>Store</dt><dd class="customer-profile__name"><%= @merchant_profile&.display_name || @account&.name || @primary_supplier&.name %></dd></div><div><dt>Email</dt><dd><%= @primary_supplier&.contact_email.presence || "Not provided" %></dd></div><div><dt>Telephone</dt><dd><%= @primary_supplier&.contact_phone.presence || "Not provided" %></dd></div><div><dt>Location</dt><dd><%= @merchant_profile&.location.presence || @primary_supplier&.address.presence || "Not provided" %></dd></div></dl></section>
+<% else %>
+<section class="panel"><h2>Personal information</h2><div class="profilepic"><%= current_user.full_name.split.map(&:first).first(2).join %></div><dl class="inventory-records"><div><dt>Name</dt><dd><%= current_user.full_name %></dd></div><div><dt>Role</dt><dd><%= inventory_manager? ? "Owner / Manager" : "Employee" %></dd></div><div><dt>Email</dt><dd><%= current_user.email %></dd></div></dl></section>
+<% end %></div>

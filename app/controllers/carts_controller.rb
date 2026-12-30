@@ -1,4 +1,5 @@
 class CartsController < ApplicationController
+  layout "inventory_marketplace"
   before_action :require_customer_access
 
   def show

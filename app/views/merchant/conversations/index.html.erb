@@ -1,2 +1,2 @@
-<% content_for :page_title, "Inbox" %><h1>Inbox</h1>
+<% content_for :page_title, "Inbox" %><div class="panelhead"><h2>Inbox</h2></div>
 <div class="merchant-table-wrap merchant-panel"><table><thead><tr><th>Subject</th><th>Customer</th><th>Updated</th><th>Action</th></tr></thead><tbody><% @conversations.each do |conversation| %><tr><td><%= conversation.subject %></td><td><%= conversation.customer.full_name %></td><td><%= conversation.updated_at.to_fs(:short) %></td><td><%= link_to "Open", conversation_path(conversation) %></td></tr><% end %></tbody></table><% if @conversations.empty? %><p>No conversations.</p><% end %></div><%= merchant_table_pages(@conversations) %>

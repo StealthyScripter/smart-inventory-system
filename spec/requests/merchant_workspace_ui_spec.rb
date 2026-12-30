@@ -13,13 +13,13 @@ RSpec.describe "Simplified merchant workspace", type: :request do
     Nokogiri::HTML(response.body)
   end
 
-  it "uses exactly six primary entries and three authoritative dashboard metrics without double counting order lines" do
+  it "uses exactly seven approved primary entries and three authoritative dashboard metrics without double counting order lines" do
     buyer = create_authenticated_user(role: "customer")
     order = Order.create!(user: buyer, status: "pending", total_amount: 30)
     2.times { order.order_items.create!(account: account, supplier: supplier, product: product, quantity: 1, unit_price: 15, total_amount: 15) }
     SalesTransaction.create!(product: product, location: site, user: owner, quantity: 2, unit_price: 10, total_amount: 20, transaction_date: Time.current)
     get merchant_root_path
-    expect(doc.css(".merchant-primary-nav a").map { |link| link.css("span").last.text }).to eq(%w[Dashboard MyStore Transactions Contacts Messages Profile])
+    expect(doc.css(".merchant-primary-nav a").map { |link| link.css("span").last.text }).to eq(%w[Dashboard MyStore Transactions Contacts Analytics Messages Profile])
     expect(doc.css(".merchant-kpis section").size).to eq(3)
     expect(doc.at_css('[data-metric="listings"] strong').text).to eq("1 / 2")
     expect(doc.at_css('[data-metric="pending"] strong').text).to eq("1")
@@ -56,7 +56,7 @@ RSpec.describe "Simplified merchant workspace", type: :request do
     get merchant_products_path, params: { q: "Fictional public" }
     expect(doc.css('tbody tr').size).to eq(1)
     expect(doc.css('tbody').text).to include(product.name)
-    expect(response.body).to include("Add Product", "Duplicate", "Archive")
+    expect(response.body).to include("Add product", "Duplicate", "Archive")
   end
 
   it "retains POS posting and exposes no completed-sale update or delete action" do

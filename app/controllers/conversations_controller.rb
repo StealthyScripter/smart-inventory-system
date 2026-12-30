@@ -1,9 +1,11 @@
 class ConversationsController < ApplicationController
+  layout -> { suite_product.in?(%w[property patient]) ? "application" : helpers.merchant_workspace_navigation? ? "inventory_business" : customer? ? "inventory_marketplace" : "application" }
   before_action :set_conversation
 
   def show
     @conversation.messages.where.not(sender: current_user).unread.update_all(read_at: Time.current)
     @message = Message.new
+    render "inventory_conversations/show" unless suite_product.in?(%w[property patient])
   end
 
   def create

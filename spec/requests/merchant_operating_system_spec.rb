@@ -41,9 +41,10 @@ RSpec.describe "Merchant operating system dashboard", type: :request do
 
     get merchant_root_path
 
-    expect(response).to have_http_status(:success)
-    expect(response.body).to include("Local Inventory")
-    expect(response.body).to include(">Orders<")
+    expect(response).to redirect_to(merchant_sales_path)
+    follow_redirect!
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Point of sale", "Inventory", "Transactions")
     expect(response.body).not_to include("Marketplace Listings")
     expect(response.body).not_to include(">Team<")
     expect(response.body).not_to include(">Settings<")

@@ -1,10 +1,14 @@
 module Merchant
   class ProductsController < BaseController
     before_action -> { require_merchant_permission(:manage_catalog) }
-    before_action :set_product, only: [:edit, :update, :add_conversion]
+    before_action :set_product, only: [:show, :edit, :update, :add_conversion]
+
+    def show
+    end
 
     def index
       scope = merchant_products.includes(:category, :supplier, :stock_levels, :marketplace_listing)
+      scope = scope.where.not(marketplace_status: "archived") unless params[:status] == "archived"
       scope = scope.search(params[:q]) if params[:q].present?
       scope = scope.where(category_id: params[:category_id]) if params[:category_id].present?
       scope = scope.where(marketplace_status: params[:status]) if Product::MARKETPLACE_STATUSES.include?(params[:status])

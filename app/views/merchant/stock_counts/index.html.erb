@@ -1,13 +1,17 @@
 <% content_for :page_title, "Physical counts" %>
 <%= link_to "Back to inventory", merchant_inventory_path %>
-<h2>Physical counts</h2>
-<%= form_with url: merchant_stock_counts_path do |form| %>
+<div class="heading"><h1>Physical counts</h1></div>
+<section class="panel">
+<%= form_with url: merchant_stock_counts_path, class: "filters" do |form| %>
   <%= form.label :location_id, "Location" %>
   <%= form.collection_select :location_id, @sites, :id, :name, { prompt: "Choose a location" }, required: true, class: "form-select" %>
   <%= form.submit "Start count", class: "btn btn-primary" %>
 <% end %>
+<% if @counts.empty? %><div class="empty">No physical counts yet.</div><% end %>
 <ul>
   <% @counts.each do |count| %>
     <li><%= link_to "##{count.id} · #{count.location.name} · #{count.status.humanize} · #{count.created_at.to_fs(:long)}", merchant_stock_count_path(count) %></li>
   <% end %>
 </ul>
+
+</section>

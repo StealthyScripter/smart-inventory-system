@@ -1,8 +1,10 @@
 <h1><%= @contact.persisted? ? "Edit" : "Add" %> <%= @kind.singularize %></h1>
 <% @contact.errors.full_messages.each do |error| %><p role="alert"><%= error %></p><% end %>
-<section class="merchant-panel"><div style="padding:20px"><%= form_with scope: :contact, url: (@contact.persisted? ? merchant_contact_path(@contact, kind: @kind) : merchant_contacts_path(kind: @kind)), method: (@contact.persisted? ? :patch : :post) do |f| %>
+<section class="merchant-panel"><div><%= form_with scope: :contact, url: (@contact.persisted? ? merchant_contact_path(@contact, kind: @kind) : merchant_contacts_path(kind: @kind)), method: (@contact.persisted? ? :patch : :post) do |f| %>
 <%= f.hidden_field :lock_version, value: @contact.lock_version %>
+<div class="inventory-form-grid">
 <% [:name, :phone, :email, :address, :notes].each do |field| %><div class="form-group"><%= f.label field, class: "form-label" %><%= f.text_field field, value: @contact.public_send(field), required: field == :name, class: "form-input" %></div><% end %>
 <% if @kind == "suppliers" %><% [:contact_person, :supplied_categories].each do |field| %><div class="form-group"><%= f.label field, class: "form-label" %><%= f.text_field field, value: @contact.public_send(field), class: "form-input" %></div><% end %><div class="form-group"><%= f.label :product_ids, "Products supplied", class: "form-label" %><%= f.select :product_ids, @products.map { |p| ["#{p.name} · #{p.sku}", p.id] }, { selected: @contact.supplied_product_ids }, multiple: true, class: "form-input" %></div>
 <% else %><div class="form-group"><%= f.label :platform_user_id, "Existing order customer (optional)", class: "form-label" %><%= f.select :platform_user_id, @users.map { |u| [u.full_name, u.id] }, { include_blank: "Independent contact", selected: @contact.platform_user_id }, class: "form-input" %></div><% end %>
+</div>
 <%= f.submit "Save", class: "btn btn-primary" %><%= link_to "Cancel", merchant_contacts_path(kind: @kind), class: "btn btn-secondary" %><% end %></div></section>

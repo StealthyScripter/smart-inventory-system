@@ -6,7 +6,7 @@
   <p>Posted <%= @count.posted_at.to_fs(:long) %> by <%= @count.posted_by.first_name %> · <%= @count.reason %></p>
 <% end %>
 <%= form_with model: [:merchant, @count] do |form| %>
-  <div class="table-container">
+  <div class="tablewrap">
     <table>
       <thead><tr><th>Product</th><th>Expected</th><th>Observed</th><th>Variance</th></tr></thead>
       <tbody>

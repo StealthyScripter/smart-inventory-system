@@ -1,5 +1,4 @@
 <h1>Store orders</h1>
-<p>Purchase orders: supplier procurement and receiving. Stock changes only when an ordered purchase is received.</p>
 <%= link_to "New purchase order", "#{@purchase_path}/new", class: "btn btn-primary" %>
 <%= form_with url: @purchase_path, method: :get, class: "merchant-filters" do |form| %><%= form.select :status, PurchaseOrder::STATUSES.map { |status| [status.humanize, status] }, { include_blank: "All statuses", selected: params[:status] } %><%= form.submit "Apply" %><% end %>
 <div class="table-container"><table class="table"><thead><tr><th>Reference</th><th>Supplier</th><th>Date</th><th>Total</th><th>Status</th></tr></thead><tbody>

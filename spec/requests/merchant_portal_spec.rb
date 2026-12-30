@@ -295,13 +295,13 @@ RSpec.describe "Merchant portal", type: :request do
       )
       login_as(account_user)
 
-      get merchant_profile_path
+      get merchant_profile_path, params: { tab: "business" }
 
       expect(response).to have_http_status(:success)
       expect(response.body).to include("theme-individual-merchant")
       expect(response.body).to include("Solo Shop")
       expect(response.body).to include("merchant-profile-hub")
-      expect(response.body).to include("Edit company profile")
+      expect(response.body).to include("Edit business")
       expect(response.body).not_to include("Individual Merchant Account")
       expect(response.body).not_to include(">Team<")
       expect(response.body).not_to include("Settings")
@@ -323,7 +323,7 @@ RSpec.describe "Merchant portal", type: :request do
       )
       login_as(account_user)
 
-      get merchant_profile_path
+      get merchant_profile_path, params: { tab: "business" }
 
       expect(response).to have_http_status(:success)
       expect(response.body).to include("theme-enterprise-merchant")

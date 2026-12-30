@@ -3,7 +3,7 @@ module Merchant
     def index
       membership = current_account_membership(current_merchant_account)
       if membership && !membership.role.in?(%w[owner admin manager])
-        return render "merchant/dashboard/operations"
+        return redirect_to helpers.inventory_store_path, status: :see_other
       end
       @products = merchant_products.includes(:stock_levels)
       @product_count = @products.count

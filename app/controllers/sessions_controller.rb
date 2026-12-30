@@ -1,4 +1,5 @@
 class SessionsController < ApplicationController
+  layout -> { suite_product == "inventory" || params[:login_context].in?(%w[customer merchant]) ? "inventory_marketplace" : "application" }
   skip_before_action :require_login, only: [ :new, :create ]
 
   def new
@@ -31,6 +32,10 @@ class SessionsController < ApplicationController
 
   def post_login_path(login_context)
     if login_context == "inventory"
+      if merchant_memberships.any?
+        session[:inventory_workspace] = "operations"
+        return inventory_business_landing
+      end
       if customer?
         session[:inventory_workspace] = "shopping"
         return catalog_path
@@ -46,8 +51,14 @@ class SessionsController < ApplicationController
     return suite_workspace_path(login_context) if %w[property patient].include?(login_context)
     return catalog_path if login_context == "customer"
     if login_context == "merchant"
-      return merchant_root_path if current_merchant_account || legacy_supplier_merchant?
+      return inventory_business_landing if current_merchant_account
+      return merchant_root_path if legacy_supplier_merchant?
       return merchant_accounts_path if merchant_memberships.any?
+    end
+
+    if login_context.blank? && ENV["APP_PRODUCT"].in?([nil, "inventory"]) && merchant_memberships.any?
+      session[:inventory_workspace] = "operations"
+      return inventory_business_landing
     end
 
     if login_context.blank? && !customer? && merchant_memberships.any? { |membership| membership.role.in?(%w[owner admin manager]) }
@@ -56,5 +67,12 @@ class SessionsController < ApplicationController
     end
     session[:inventory_workspace] = "shopping" if login_context.blank? && customer?
     root_path
+  end
+
+  # Only selects an existing Inventory URL after the unchanged credential check.
+  def inventory_business_landing
+    return merchant_accounts_path unless current_merchant_account
+    membership = current_account_membership(current_merchant_account)
+    membership.role.in?(%w[owner admin manager]) ? merchant_root_path : helpers.inventory_store_path
   end
 end

@@ -1,4 +1,5 @@
 class LocationsController < ApplicationController
+  layout -> { inventory_modal_request? ? "inventory_modal" : suite_product.in?(%w[property patient]) ? "application" : helpers.merchant_workspace_navigation? ? "inventory_business" : customer? ? "inventory_marketplace" : "application" }
   before_action :require_back_office_access, unless: :can_manage_locations?
   before_action :set_location, only: [:show, :edit, :update, :destroy]
   before_action :require_location_management_permission, only: [:new, :create, :edit, :update]

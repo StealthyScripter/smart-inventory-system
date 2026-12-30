@@ -43,7 +43,10 @@ RSpec.describe SearchService do
   it "treats underscores and percent signs as literal search text" do
     supplier.update!(name: "Discovery_50%")
     expect(described_class.new(q: "_50%").merchants).to contain_exactly(supplier)
-    expect(described_class.new(q: "%").products).to be_empty
+    unrelated_supplier = Supplier.create!(name: "No wildcard store", shop_status: "public")
+    Product.create!(name: "Unrelated item", sku: "NO-WILDCARD", category: category, supplier: unrelated_supplier, marketplace_status: "public")
+    expect(described_class.new(q: "%").products).to contain_exactly(product)
+    expect(described_class.new(q: "_50%").products).to contain_exactly(product)
   end
 
   it "returns suggestions from public searchable records" do

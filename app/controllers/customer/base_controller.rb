@@ -1,6 +1,8 @@
 module Customer
   class BaseController < ApplicationController
+    layout "inventory_marketplace"
     before_action :require_customer_access
+    before_action -> { session[:inventory_workspace] = "shopping" }
 
     private
 

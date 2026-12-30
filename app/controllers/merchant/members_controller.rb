@@ -23,7 +23,9 @@ module Merchant
         @membership.reload
         return redirect_last_admin_alert if removing_last_owner_or_admin?(requested_role)
 
+        previous_role = @membership.role
         @membership.update!(role: requested_role)
+        AuditLog.record!(actor: current_user, auditable: @membership, action: "inventory_member_role_changed", details: { previous_role: previous_role, role: @membership.role })
       end
       redirect_to merchant_members_path, notice: "Member role was updated."
     rescue ActiveRecord::RecordInvalid

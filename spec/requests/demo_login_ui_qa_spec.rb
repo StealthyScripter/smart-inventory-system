@@ -32,7 +32,7 @@ RSpec.describe "Demo login UI QA", type: :request do
       label: "enterprise employee",
       path: :merchants_sign_in_path,
       email: "merchant.hardware.employee@example.com",
-      landing: :merchant_root_path,
+      landing: :merchant_sales_path,
       theme: "theme-enterprise-merchant"
     },
     {

@@ -1,11 +1,11 @@
 <% content_for :page_title, @order.order_number %>
-<% if @order.status == "pending" %><%= button_to "Start Manual Payment", payments_path(order_id: @order.id), method: :post, class: "btn btn-secondary" %><% end %>
+<% if @order.status == "pending" %><%= button_to "Manual payment request", payments_path(order_id: @order.id), method: :post, class: "btn btn-secondary" %><% end %>
 
 <section class="page-section">
   <div class="section-header">
     <div>
       <h2 class="section-title">Order <%= @order.order_number %></h2>
-      <p class="section-subtitle">Tracking, fulfillment, and review details.</p>
+
     </div>
     <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
       <%= link_to "PDF Receipt", customer_order_path(@order, format: :pdf), class: "btn btn-secondary" %>

@@ -1,6 +1,7 @@
 module Merchant
   # Choosing an account requires a login but cannot require an existing selection.
   class AccountsController < ApplicationController
+    layout "inventory_selection"
     def index
       @memberships = merchant_memberships
       head :forbidden if @memberships.empty?

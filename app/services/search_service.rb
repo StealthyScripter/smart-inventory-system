@@ -14,10 +14,31 @@ class SearchService
                                   .products
                                   .joins(product: [:category])
                                   .merge(Product.active_records.marketplace_supplier_available.where(marketplace_status: "public").marketplace_available)
-                                  .search(query)
                                   .for_category(params[:category_id])
                                   .for_supplier(merchant_id)
+    listings = listings.search(query).or(listings.where(product: Product.search(query))) if query.present?
     listings = listings.joins(product: :tags).where(tags: { id: params[:tag_id] }) if params[:tag_id].present?
+    [:min_price, :max_price].each do |key|
+      next if params[key].blank?
+      value = params[key].to_s
+      return listings.none unless value.match?(/\A\d{1,8}(?:\.\d{1,2})?\z/)
+      operator = key == :min_price ? ">=" : "<="
+      listings = listings.where("COALESCE(marketplace_listings.sale_price, marketplace_listings.public_price, products.selling_price) #{operator} ?", BigDecimal(value))
+    end
+    if params[:availability] == "in_stock"
+      listings = listings.where.not(availability: %w[unavailable out_of_stock preorder]).where(<<~SQL)
+        EXISTS (
+          SELECT 1 FROM stock_levels sl
+          JOIN locations l ON l.id = sl.location_id
+          JOIN accounts a ON a.id = sl.account_id AND a.status = 'active'
+          LEFT JOIN merchant_profiles mp ON mp.supplier_id = products.supplier_id
+          WHERE sl.product_id = products.id AND l.account_id = sl.account_id
+          AND sl.account_id = COALESCE(products.account_id, mp.account_id)
+          AND (mp.account_id IS NULL OR mp.account_id = sl.account_id)
+          AND sl.current_quantity > sl.reserved_quantity
+        )
+      SQL
+    end
 
     listings.includes(product: [:category, :supplier])
             .order(product_listing_order)

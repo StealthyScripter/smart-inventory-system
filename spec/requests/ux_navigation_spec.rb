@@ -15,13 +15,13 @@ RSpec.describe "UX navigation", type: :request do
     Nokogiri::HTML(response.body)
   end
 
-  it "renders merchant account navigation in the header and bottom bar" do
+  it "renders approved merchant sidebar navigation and persistent POS shortcut" do
     login_as(merchant_user)
 
     get merchant_root_path
 
     expect(response).to have_http_status(:success)
-    expect(body_doc.css(".merchant-primary-nav a").map { |link| link.css("span").last.text }).to eq(%w[Dashboard MyStore Transactions Contacts Messages Profile])
+    expect(body_doc.css(".merchant-primary-nav a").map { |link| link.css("span").last.text }).to eq(%w[Dashboard MyStore Transactions Contacts Analytics Messages Profile])
     expect(body_doc.at_css(".account-bottom-nav")).to be_nil
     expect(body_doc.at_css(".merchant-topbar")).to be_present
   end
@@ -32,10 +32,9 @@ RSpec.describe "UX navigation", type: :request do
     get catalog_path
 
     expect(response).to have_http_status(:success)
-    bottom_nav = body_doc.at_css(".account-bottom-nav")
-    expect(bottom_nav.text).to include("Home", "Shop", "Services", "Cart", "Profile")
-    expect(bottom_nav.text).not_to include("Search")
-    expect(body_doc.at_css(".topbar").text).to include("Cart")
+    expect(body_doc.css(".pubnav a").map(&:text)).to eq(["Marketplace", "Categories", "Stores", "My orders", "Messages", "Profile"])
+    expect(body_doc.css(".account-bottom-nav")).to be_empty
+    expect(body_doc.at_css(".pubheader").text).to include("Cart")
     expect(response.body).to include("theme-customer")
   end
 
@@ -45,17 +44,11 @@ RSpec.describe "UX navigation", type: :request do
     get customer_profile_path
 
     expect(response).to have_http_status(:success)
-    expect(response.body).to include("Orders")
-    expect(response.body).to include("Bookings")
-    expect(response.body).to include("Edit profile")
-    expect(response.body).to include("My lists")
-    expect(response.body).to include("Inbox")
-    expect(response.body).to include("Notifications")
-    expect(response.body).to include("Settings")
-    expect(response.body).to include("Help")
-    expect(response.body).to include("Contact us")
-    expect(response.body).to include("Sign out")
-    expect(body_doc.at_css(".account-bottom-nav").text).to include("Profile")
+    profile = body_doc.at_css(".customer-profile")
+    expect(profile.text).to include(customer_user.full_name, customer_user.email, "Personal information", "Your account", "My orders", "Messages", "Notifications", "Service bookings", "Help and FAQ", "Sign out")
+    expect(profile.css("a").map { |link| link["href"] }).to include(customer_orders_path, edit_customer_profile_path, customer_service_bookings_path)
+    expect(body_doc.css(".pubnav a").map(&:text)).to include("Profile")
+    expect(profile.text).not_to include("My lists", "Contact us")
   end
 
   it "renders a merchant profile hub with role-specific actions" do
@@ -64,14 +57,14 @@ RSpec.describe "UX navigation", type: :request do
     MerchantProfile.create!(account: account, supplier: supplier_record, display_name: "Merchant Co")
     login_as(merchant_account_owner)
 
-    get merchant_profile_path
+    get merchant_profile_path, params: { tab: "business" }
 
     expect(response).to have_http_status(:success)
     expect(response.body).not_to include(">Orders<")
     expect(response.body).not_to include(">Bookings<")
     expect(response.body).to include("Team")
     expect(response.body).to include("Locations")
-    expect(response.body).to include("Edit company profile")
+    expect(response.body).to include("Edit business")
     expect(response.body).to include("Settings")
     expect(response.body).to include("theme-enterprise-merchant")
     expect(response.body).to include("merchant-profile-hub")
@@ -82,14 +75,11 @@ RSpec.describe "UX navigation", type: :request do
     get root_path
 
     expect(response).to have_http_status(:success)
-    expect(response.body).to include("marketplace-home-header")
-    expect(response.body).to include("marketplace-home-account")
-    expect(response.body).to include("marketplace-home-hero")
-    expect(response.body).to include("marketplace-home-search__submit")
-    expect(response.body).to include("marketplace-menu__link")
-    expect(response.body).to include("Build smarter. Shop faster.")
-    expect(response.body).not_to include("Marketplace / Catalog")
-    expect(response.body).not_to include("topbar topbar--account")
+    expect(body_doc.css(".pubheader").size).to eq(1)
+    expect(body_doc.css(".pubnav a").map(&:text)).to eq(["Marketplace", "Categories", "Stores"])
+    expect(body_doc.css(".hero").size).to eq(1)
+    expect(response.body).to include("Find what you need, all in one place.", "Explore stores")
+    expect(response.body).not_to include("Marketplace / Catalog", "topbar topbar--account")
   end
 
   it "renders catalog pagination controls when enough rows exist" do

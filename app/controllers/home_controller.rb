@@ -1,10 +1,14 @@
 class HomeController < ApplicationController
+  layout -> { current_user&.admin? && current_merchant_account.blank? ? "application" : "inventory_marketplace" }
   MARKETPLACE_ROW_SIZE = 4
   SECTION_LIMIT = 12
 
   skip_before_action :require_login
 
   def index
+    @product_listings = SearchService.new(params.permit(:q, :category_id, :supplier_id, :sort, :page, :min_price, :max_price, :availability)).product_listings(limit: 25)
+    @categories = Category.joins(products: :marketplace_listing).merge(Product.publicly_listed).distinct.order(:name)
+    @suppliers = Supplier.joins(products: :marketplace_listing).merge(Product.publicly_listed).distinct.order(:name)
     search = SearchService.new({})
     @goods = search.products(limit: SECTION_LIMIT)
     @services = search.services(limit: SECTION_LIMIT)

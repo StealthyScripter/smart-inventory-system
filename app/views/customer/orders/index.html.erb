@@ -1,16 +1,1 @@
-<% content_for :page_title, "My Orders" %>
-
-<div class="table-container">
-  <div class="table-header">
-    <h3 class="table-title">Orders</h3>
-  </div>
-  <% if @orders.any? %>
-    <div class="card-grid">
-      <% @orders.each do |order| %>
-        <%= render "shared/order_card", order: order, path: customer_order_path(order) %>
-      <% end %>
-    </div>
-  <% else %>
-    <div class="empty-state"><span class="empty-icon">📦</span><span>No orders found.</span></div>
-  <% end %>
-</div>
+<% content_for :page_title, "My orders" %><div class="heading"><h1>My orders</h1></div><div class="tablewrap"><table><thead><tr><th>Order</th><th>Date</th><th>Store</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead><tbody><% @orders.each do |order| %><tr><td><%= order.order_number %></td><td><%= order.created_at.in_time_zone(InventorySalesOverview.zone).strftime("%d %b %Y") %></td><td><%= order.order_items.map { |item| item.supplier.name }.uniq.join(", ") %></td><td><%= currency(order.total_amount, order.currency) %></td><td><span class="status"><%= order.status.humanize %></span></td><td><%= link_to "View", customer_order_path(order) %></td></tr><% end %><% if @orders.empty? %><tr><td colspan="6" class="empty">No orders found.</td></tr><% end %></tbody></table></div><%= pagination_controls(@orders) %>

@@ -154,6 +154,9 @@ Rails.application.routes.draw do
   resources :purchase_orders, only: [:index, :show, :new, :create, :update]
 
   namespace :merchant do
+    resources :tills, only: [:new, :create, :show] do
+      post :close, on: :member
+    end
     resources :contacts, except: [:destroy] do
       patch :archive, on: :member
     end
@@ -165,7 +168,7 @@ Rails.application.routes.draw do
     patch "accounts", to: "accounts#update"
     get "catalog", to: "catalog#index"
     resource :profile, only: [:show]
-    resources :products, only: [:index, :new, :create, :edit, :update]
+    resources :products, only: [:index, :show, :new, :create, :edit, :update]
     post "products/:id/unit_conversions", to: "products#add_conversion", as: :product_unit_conversions
     post "products/bulk_update", to: "product_operations#bulk_update", as: :product_bulk_update
     post "products/:product_id/duplicate", to: "product_operations#duplicate", as: :product_duplicate
@@ -217,6 +220,11 @@ Rails.application.routes.draw do
   resources :suppliers
   resources :locations
 
+  get "inventory/help", to: "inventory_help#show", as: :inventory_help
+  get "inventory/about", to: "catalog#about", as: :inventory_about
+  get "inventory/for-business", to: "catalog#for_business", as: :inventory_for_business
+  get "categories", to: "catalog#categories", as: :inventory_categories
+  get "stores", to: "catalog#stores", as: :inventory_stores
   get "catalog", to: "catalog#index"
   get "catalog/:id", to: "catalog#show", as: :catalog_product
   get "search", to: "search#index"

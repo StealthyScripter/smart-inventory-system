@@ -1,0 +1,9 @@
+<div class="merchant-page-title"><h1>Open register</h1></div>
+<section class="merchant-panel inventory-register-form">
+<%= form_with url: merchant_tills_path, data: {turbo_frame: "_top"} do |form| %>
+  <%= form.hidden_field :token, value: SecureRandom.uuid %>
+  <div class="form-group"><%= form.label :location_id, "Register / location" %><%= form.collection_select :location_id, @locations, :id, :name, {}, required: true %></div>
+  <div class="form-group"><%= form.label :opening_float, "Opening float (#{current_merchant_account.currency})" %><%= form.number_field :opening_float, min: 0, step: "0.01", required: true %></div>
+  <%= form.submit "Open register", class: "btn btn-primary" %> <%= link_to "Cancel", merchant_sales_path, class: "btn", data: {action: "click->merchant-pos#dismiss"} %>
+<% end %>
+</section>

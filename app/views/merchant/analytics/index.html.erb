@@ -1,32 +1,14 @@
-<% content_for :page_title, "Merchant Analytics" %>
-
-<div style="margin-bottom: 1rem;">
-  <%= link_to "Export CSV", merchant_analytics_path(format: :csv), class: "btn btn-secondary" %>
-</div>
-
-<div class="stats-grid">
-  <div class="stat-card">
-    <div class="stat-header"><span class="stat-title">Sales</span></div>
-    <div class="stat-value"><%= currency(@summary[:sales_total], @summary[:currency]) %></div>
-  </div>
-  <div class="stat-card">
-    <div class="stat-header"><span class="stat-title">Delivered Items</span></div>
-    <div class="stat-value"><%= number_with_delimiter(@summary[:delivered_count]) %></div>
-  </div>
-  <div class="stat-card">
-    <div class="stat-header"><span class="stat-title">Rating</span></div>
-    <div class="stat-value"><%= number_with_precision(@summary[:average_rating], precision: 2) %></div>
-  </div>
-  <div class="stat-card">
-    <div class="stat-header"><span class="stat-title">Public Products</span></div>
-    <div class="stat-value"><%= number_with_delimiter(@summary[:public_product_count]) %></div>
-  </div>
-  <div class="stat-card">
-    <div class="stat-header"><span class="stat-title">Public Services</span></div>
-    <div class="stat-value"><%= number_with_delimiter(@summary[:public_service_count]) %></div>
-  </div>
-  <div class="stat-card">
-    <div class="stat-header"><span class="stat-title">Reviews</span></div>
-    <div class="stat-value"><%= number_with_delimiter(@summary[:review_count]) %></div>
-  </div>
-</div>
+<% content_for :inventory_actions do %><div class="actions"><% own_till = @overview && @overview[:open_sessions].find { |session| session.user_id == current_user.id } %><%= link_to "Record till count", own_till ? merchant_till_path(own_till) : new_merchant_till_path, class: "btn primary" %><%= link_to "Marketplace activity CSV", merchant_analytics_path(format: :csv), class: "btn" %></div><% end %>
+<% if @overview %><% o = @overview; code = current_merchant_account.currency %>
+<div class="filters"><% [["Today", "day"], ["This week", "week"], ["This month", "month"]].each do |label, value| %><%= link_to label, merchant_analytics_path(period: value, tab: params[:tab]), class: "btn #{'primary' if params.fetch(:period, 'day') == value}" %><% end %><small><%= o[:start].strftime("%d %b %Y") %> – <%= o[:finish].strftime("%d %b %Y") %> · <%= Time.zone.name %></small></div>
+<% if params[:tab] == "tills" %>
+<div class="metrics"><% [["Expected cash · closed tills", currency(o[:expected_cash], code)], ["Counted cash · closed tills", currency(o[:counted_cash], code)], ["Till variance", currency(o[:variance], code)], ["Open till sessions", o[:open_sessions].count]].each do |label, value| %><div class="metric"><span><%= label %></span><b><%= value %></b></div><% end %></div>
+<section class="panel"><div class="panelhead"><h2>Till reconciliation</h2></div><div class="tablewrap"><table><thead><tr><th>Date</th><th>Register</th><th>Cashier</th><th>Opening float</th><th>Cash sales</th><th>Cash in</th><th>Cash out</th><th>Expected cash</th><th>Counted cash</th><th>Variance</th><th>Status</th></tr></thead><tbody><% @till_counts.each do |count| %><tr><td><%= count.counted_at.strftime("%d %b %Y %H:%M") %></td><td><%= count.location.name %></td><td><%= count.user.full_name %></td><% [count.inventory_till_session.opening_float, count.net_cash_sales, count.cash_added, count.cash_removed, count.expected_cash, count.counted_cash, count.variance].each do |amount| %><td><%= currency(amount, code) %></td><% end %><td><span class="status <%= 'warn' unless count.variance.zero? %>"><%= count.status %></span><% if count.notes.present? %><details><summary>Notes</summary><p><%= count.notes %></p></details><% end %></td></tr><% end %><% if o[:counts].empty? %><tr><td colspan="11" class="empty">No completed till counts in this period.</td></tr><% end %></tbody></table></div><%= merchant_table_pages(@till_counts) %></section>
+<section class="panel"><h2>Open registers</h2><div class="tablewrap"><table><thead><tr><th>Register</th><th>Cashier</th><th>Opened</th><th>Opening float</th><th>Status</th></tr></thead><tbody><% o[:open_sessions].each do |session| %><tr><td><%= session.location.name %></td><td><%= session.user.full_name %></td><td><%= session.opened_at.strftime("%d %b %Y %H:%M") %></td><td><%= currency(session.opening_float, code) %></td><td>Awaiting count</td></tr><% end %></tbody></table></div></section>
+<% else %>
+<div class="metrics"><% [["POS sales", currency(o[:total], code)], ["Completed receipts", o[:receipt_count]], ["Average receipt", currency(o[:receipt_count].positive? ? o[:total] / o[:receipt_count] : 0, code)], ["Recorded expenses", currency(o[:expenses], code)]].each do |label, value| %><div class="metric"><span><%= label %></span><b><%= value %></b></div><% end %></div>
+<div class="grid2"><section class="panel"><h2>POS sales over time</h2><div class="inventory-sales-chart" role="img" aria-label="Completed POS sales by date"><% maximum = [o[:trend].map(&:last).max.to_d, 1].max %><% o[:trend].each do |date, amount| %><div class="inventory-chart-column"><small><%= currency(amount, code) %></small><div class="inventory-chart-bar" style="height:<%= [amount / maximum * 145, 3].max.to_i %>px"></div><small><%= date.strftime("%d %b") %></small></div><% end %></div></section><section class="panel"><h2>Payment methods</h2><div class="paybar" aria-hidden="true"><% [o[:cash_sales], o[:mobile_money_sales], o[:card_sales], o[:unknown_payment]].each do |amount| %><i style="width:<%= o[:total].positive? ? (amount / o[:total] * 100).round(2) : 0 %>%"></i><% end %></div><dl class="inventory-records"><% {"Cash" => o[:cash_sales], "Mobile money" => o[:mobile_money_sales], "Card" => o[:card_sales], "Unknown historical method" => o[:unknown_payment]}.each do |label, amount| %><div><dt><%= label %></dt><dd><%= currency(amount, code) %></dd></div><% end %></dl></section></div>
+<section class="panel"><h2>Cash payment detail</h2><dl class="inventory-records"><% {"Cash tendered" => o[:cash_tendered], "Change given" => o[:change_given], "Net cash POS sales" => o[:cash_sales]}.each do |label, amount| %><div><dt><%= label %></dt><dd><%= currency(amount, code) %></dd></div><% end %></dl></section>
+<section class="panel"><h2>Till overview</h2><div class="metrics"><div class="metric"><span>Closed till sessions</span><b><%= o[:closed_sessions] %></b></div><div class="metric"><span>Cash discrepancy</span><b><%= currency(o[:variance], code) %></b></div><div class="metric"><span>Open sessions</span><b><%= o[:open_sessions].count %></b></div></div><%= link_to "Review reconciliation", merchant_analytics_path(tab: "tills", period: params[:period]), class: "btn primary" %></section>
+<section class="panel"><h2>Sales by channel</h2><dl class="inventory-records"><div><dt>In-store POS</dt><dd><%= currency(o[:total], code) %></dd></div><div><dt>Delivered marketplace orders (separate)</dt><dd><%= currency(o[:marketplace_delivered], code) %></dd></div></dl></section>
+<% end %><% else %><%= render "legacy_analytics" %><% end %>
