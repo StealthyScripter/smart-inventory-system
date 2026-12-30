@@ -104,6 +104,19 @@ check_port() {
   fi
 }
 case "$OP" in initialize|update|start|restart|restore|rollback) check_port ;; esac
+check_disk() {
+  local directory=$1 minimum available
+  minimum=$(config_value MIN_FREE_DISK_MB)
+  minimum=${minimum:-4096}
+  [[ "$minimum" =~ ^[0-9]+$ && "$minimum" -ge 256 ]] || fail 'MIN_FREE_DISK_MB must be an integer of at least 256.'
+  while [[ ! -d "$directory" ]]; do directory=$(dirname -- "$directory"); done
+  available=$(df -Pk -- "$directory" | awk 'END { print int($4 / 1024) }')
+  [[ "$available" =~ ^[0-9]+$ && "$available" -ge "$minimum" ]] || fail "Insufficient disk space: need at least $minimum MiB free at $directory."
+  echo "Disk preflight: $available MiB available at $directory (minimum $minimum MiB)."
+}
+check_disk "$REPO_DIR"
+[[ -z "$BACKUP_DIR" ]] || check_disk "$BACKUP_DIR"
+
 if [[ "$BUILD" = 1 ]]; then
   [[ "$OP" = initialize || "$OP" = update ]] || fail '--build applies only to initialize/update.'
   [[ -z "$(git -C "$REPO_DIR" status --porcelain --untracked-files=all)" ]] || fail 'Build requires a clean committed checkout.'
@@ -116,6 +129,7 @@ if [[ "$BUILD" = 1 ]]; then
 fi
 docker image inspect "$APP_IMAGE" >/dev/null 2>&1 || fail 'Image missing: load the verified archive, pull the exact image, or use --build.'
 image_revision() { docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$APP_IMAGE"; }
+[[ "$(image_revision)" =~ ^[0-9a-f]{40}$ ]] || fail 'Image lacks a full source revision label; use a verified release image.'
 verify_archive() {
   local archive=$1
   tar -tzf "$archive" | awk 'BEGIN{bad=0} /^\// || /(^|\/)\.\.($|\/)/ {bad=1} END{exit bad}' || fail 'Unsafe archive paths.'
@@ -160,8 +174,12 @@ check_migrations() { compose run --rm --no-deps -T web ./bin/rails runner deploy
 start_services() {
   compose up -d --wait --wait-timeout 180 --no-build --pull never web worker
   curl --fail --silent --show-error --max-time 15 --header "Host: $APP_HOST" "http://127.0.0.1:$APP_PORT/up" >/dev/null
+  compose run --rm --no-deps -T web ./bin/rails runner deploy/pilot/runtime_check.rb
   compose ps
-  echo "Running $PROJECT image=$APP_IMAGE revision=$(image_revision)"
+  local running_image running_revision
+  running_image=$(docker inspect --format '{{.Image}}' "$(service_containers web)")
+  running_revision=$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$running_image")
+  echo "Running $PROJECT image=$APP_IMAGE id=$running_image revision=$running_revision"
 }
 case "$OP" in
   backup)

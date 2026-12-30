@@ -71,9 +71,9 @@ Configure the **existing** IONOS plan to include completed bundles and separatel
 ## Optional Property/Patient website configuration
 
 When the existing deployment helper is invoked with `--websites`, its matched
-backup additionally contains `websites.json`, `website-assets.tar.gz` and
-`WEBSITE_SHA256SUMS`. These are explicitly published information, kept separate
-from the private Active Storage archive. Verify both checksum files before use.
+backup additionally contains `websites.json`, `website-assets.tar.gz` and the shared
+`SHA256SUMS` inventory. These are explicitly published information, kept separate
+from the private Active Storage archive. Verify the checksum inventory before use.
 Restore the website JSON to the operator-controlled `PUBLIC_WEBSITES_FILE` and
 extract the public-image archive into a new reviewed directory selected by
 `PUBLIC_WEBSITE_ASSETS_DIR`; preserve readability for the container UID 1000.
@@ -99,3 +99,13 @@ Current local results and exact image/source references are recorded in the gene
 The localhost profile was explicitly approved for literal localhost HTTP with secure
 cookies and mandatory CSRF; public-domain operation retains HTTPS. Actual provider
 recovery, public ingress and offsite recovery remain separate unverified gates.
+
+## Frozen v1.0 migration boundary
+
+Migration `20261230150000_create_inventory_tills` is additive and intentionally
+irreversible. Never run a downward migration to remove payment or till history.
+An older image is usable only after an explicit schema-compatibility rehearsal;
+otherwise restore the matched pre-migration databases and attachments into another
+project and obtain an operator recovery-point/ingress decision. Preserve the newer
+volumes. Inventory remains one shared marketplace deployment, not one database per
+merchant; Property and Patient retain one instance per organization/application.

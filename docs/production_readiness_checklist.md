@@ -1,5 +1,11 @@
 # Pilot production readiness checklist
 
+Current v1.0 feature baseline: `bcfad035bd94fbbd5db10ed2e026bc688edf9868`.
+The current image/source manifest, verification report and residual findings are
+generated under `tmp/v1-pilot-release/package/`; earlier result paragraphs are
+historical. The canonical operator handbook remains `deploy/pilot/README.md`.
+Security admission requires operator review; no VPS operation is authorized.
+
 Status: **local production-image verification complete; actual VPS rollout/security acceptance not yet approved**. Feature development is frozen. See the [deployment assessment](pilot_deployment_preparation.md), [Docker runbook](../deploy/pilot/README.md) and [matched backup/restore procedure](../deploy/pilot/backup_restore.md). Checkboxes below are actual VPS acceptance gates, not assertions inferred from local tests.
 
 ## Before any VPS operation

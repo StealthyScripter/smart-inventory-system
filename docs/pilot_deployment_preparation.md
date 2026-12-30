@@ -1,5 +1,11 @@
 **Current source notice — 28 December 2026:** Property/Patient presentation refinement is ready for manual review. The image references below certify the earlier runtime only; they do not contain the new UI/EAT handling. Rebuild, retest and rescan before a refined Property/Patient deployment. Inventory and deployment architecture are unchanged. See [the current interface register](acceptance_review_register.md).
 
+Current v1.0 feature baseline: `bcfad035bd94fbbd5db10ed2e026bc688edf9868`.
+The current image/source manifest, verification report and residual findings are
+generated under `tmp/v1-pilot-release/package/`; earlier result paragraphs are
+historical. The canonical operator handbook remains `deploy/pilot/README.md`.
+Security admission requires operator review; no VPS operation is authorized.
+
 > Current interface/hostname work changes application source. Historical image results below certify only their recorded revisions; `smart-suite:79ae084-ruby3.4.13` does not contain this work. A new image has not been built or production-verified. See the [current interface register](final_interface_register.md) and existing deployment runbook. Local verification is not VPS/DNS/HTTPS/SMTP/offsite-recovery verification.
 
 **Current release:** section 14 supersedes earlier image, timezone and readiness references. Earlier sections retain historical evidence. No VPS deployment has been performed.

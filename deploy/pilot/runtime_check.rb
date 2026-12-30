@@ -11,6 +11,7 @@ raise "Unsafe cookie configuration" unless options[:secure] && options[:httponly
 raise "Cookie namespace mismatch" unless options[:key].include?(ENV.fetch("APP_INSTANCE"))
 raise "Unexpected HTTP cookie exception" unless ActionDispatch::Cookies::CookieJar.always_write_cookie == local
 product = ENV.fetch("APP_PRODUCT")
+Time.find_zone!(ENV.fetch("INVENTORY_TIME_ZONE", "Africa/Nairobi")) if product == "inventory"
 path = { "inventory" => "/merchants/sign_in", "property" => "/property/sign_in", "patient" => "/patient/sign_in" }.fetch(product)
 client = ActionDispatch::Integration::Session.new(Rails.application)
 host = ENV.fetch("APP_HOST") + (local ? ":#{ENV.fetch('APP_PORT')}" : "")

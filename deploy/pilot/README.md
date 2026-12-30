@@ -4,12 +4,16 @@ This is the single operator entry point for the shared repository's Inventory,
 Property and Patient instances. Feature development is frozen. These commands do
 not configure DNS, install a proxy, access a VPS or provision organizations.
 The operator selects the release and runs commands on the intended server.
-Current verification artifacts belong to `tmp/final-release/package/` and are
-not committed. Earlier `79ae084` archives do not contain the current interface.
+Current v1.0 verification artifacts belong to `tmp/v1-pilot-release/package/` and are
+not committed. The feature baseline is `bcfad035bd94fbbd5db10ed2e026bc688edf9868`. Earlier
+`79ae084` and `4deb1ab` images do not contain that final Inventory implementation.
+The final release manifest records the exact release-engineering source/image SHA.
 
 ## Architecture and prerequisites
 
-One Compose project per **organization/application**: web, existing Solid Queue
+Inventory is **one shared marketplace deployment** for its participating merchants;
+do not create separate merchant databases. Property/Patient each use one Compose
+project per **organization/application**. Each project has web, existing Solid Queue
 worker, dedicated PostgreSQL service, four logical databases (primary/cache/queue/
 cable), private attachment volume, database volume and isolated networks. Only
 web publishes a port, always on `127.0.0.1`. No global container/volume names and
@@ -60,6 +64,9 @@ Copy the matching template from `examples/{inventory,property,patient}-localhost
 or `examples/{inventory,property,patient}-production.env.example`. Do not source
 these files as shell scripts. Docker Compose reads them. Each file selects:
 
+- `MIN_FREE_DISK_MB` (default 4096 MiB; check additional volume/backup capacity),
+  `INVENTORY_TIME_ZONE` (default Africa/Nairobi; existing clinic/property organization
+  timezone settings remain authoritative).
 - Unique `ORGANIZATION_KEY` (2–41 lower-case letters/digits/underscore/hyphen),
   `APP_PRODUCT`, `APP_DATABASE_USER`, immutable `APP_IMAGE` and unused `APP_PORT`.
 - Separate external secret-file paths, SMTP and existing operational settings.
@@ -189,7 +196,9 @@ The script validates configuration/context/port/image, starts and waits for the
 selected database, refuses a nonempty initial primary database, initializes only
 empty auxiliary schemas through the existing guarded initializer, runs standard
 `db:migrate:primary`, checks pending migrations/schema readiness, starts web/worker
-and verifies health. It never runs `db:prepare`, demonstrations or seeds at startup.
+and verifies health plus the non-mutating cookie/CSRF runtime check, and reports
+the actual running image ID/source label. Images without a full source label are
+rejected. It never runs `db:prepare`, demonstrations or seeds at startup.
 Rails/PostgreSQL migration advisory locks plus a per-project local operator lock
 prevent concurrent releases. Failures return nonzero and leave writers stopped;
 inspect logs, preserve volumes, and use the recovery procedure before retrying.
@@ -335,3 +344,36 @@ worker, private mounts or Compose networks. Verify public TLS and SMTP separatel
   cookies; do not widen host/cookie allowlists or disable origin checks.
 - **Build/scan failures:** retain existing images. Check free disk/network/architecture
   and the residual security report. Findings require review, not automatic admission.
+
+
+## v1.0 package and migration acceptance
+
+The generated package contains the shared image archive, PostgreSQL archive,
+`release-manifest.json`, `application-references.json`, SHA256 checksums and copies
+of the operator files. Application-specific tags in `application-references.json`
+all identify the same verified image ID; choose the matching alias in each instance
+configuration. They do not duplicate the source or layers. Use the matching Git
+checkout to build or operate; operator-file copies alone are not another build tree.
+Reports and private verification evidence stay outside Git. Security admission is
+pending operator review, even when local functional checks pass.
+
+`20261230150000_create_inventory_tills` adds immutable payment/session/count
+history. It must run on existing databases through the controlled update operation.
+Do not attempt a down migration or invent payment methods for old receipts. A
+pre-Inventory-feature backup must first be restored using its compatible older
+image; then use `--update --image VERIFIED_IMAGE --backup-dir NEW_PATH` to migrate.
+The restore gate correctly refuses pending migrations when using the newer image
+straight against an older backup. Preserve that stopped restore and select the
+compatible image/rehearsed update; never reset it to bypass the check.
+
+Before public pilot admission, review every critical/high finding in the generated
+residual vulnerability register. Stable-image/libxml2 and bundled/default-library
+findings can remain even when no supported package update is available. No scan
+finding is automatically accepted, suppressed or cured by network isolation.
+Actual VPS operation, public DNS/TLS, live SMTP and offsite recovery are **Not Verified**.
+
+Docker address-pool exhaustion is an operator prerequisite failure: inspect existing
+networks and reserve unused private subnets using existing Docker administration.
+Never prune unrelated networks or alter the Docker daemon automatically. Local
+release rehearsals may preallocate labelled test networks when old retained
+verification networks consume the default pool; this does not modify VPS networking.

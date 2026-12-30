@@ -20,6 +20,7 @@ x-runtime: &runtime
     PILOT_DEPLOYMENT: "1"
     PILOT_LOCALHOST_HTTP: ${PILOT_LOCALHOST_HTTP:-0}
     APP_PORT: ${APP_PORT:?}
+    INVENTORY_TIME_ZONE: ${INVENTORY_TIME_ZONE:-Africa/Nairobi}
     APP_PRODUCT: ${APP_PRODUCT:?}
     APP_INSTANCE: ${ORGANIZATION_KEY:?}-${APP_PRODUCT:?}
     APP_HOST: ${APP_HOST:?Set the exact external hostname}

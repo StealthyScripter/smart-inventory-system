@@ -18,7 +18,15 @@ PG_VERSION=$(docker run --rm --entrypoint postgres "$POSTGRES_IMAGE" --version)
 mkdir -p "$OUTPUT"
 APP_ARCHIVE="smart-suite-${REVISION:0:12}-$ARCH.tar.gz"
 PG_ARCHIVE="postgres-17-$ARCH.tar.gz"
-docker save "$APP_IMAGE" | gzip -n > "$OUTPUT/$APP_ARCHIVE"
+APPLICATION_ALIASES=()
+for application in inventory property patient; do
+  alias="smart-suite-$application:${REVISION:0:12}-ruby$RUBY"
+  existing=$(docker image inspect --format '{{.Id}}' "$alias" 2>/dev/null || true)
+  [[ -z "$existing" || "$existing" = "$APP_ID" ]] || { echo 'An application release alias already names another image.' >&2; exit 1; }
+  docker tag "$APP_IMAGE" "$alias"
+  APPLICATION_ALIASES+=("$alias")
+done
+docker save "$APP_IMAGE" "${APPLICATION_ALIASES[@]}" | gzip -n > "$OUTPUT/$APP_ARCHIVE"
 docker save "$POSTGRES_IMAGE" | gzip -n > "$OUTPUT/$PG_ARCHIVE"
 (cd "$OUTPUT" && sha256sum "$APP_ARCHIVE" "$PG_ARCHIVE" > SHA256SUMS && sha256sum -c SHA256SUMS)
 APP_SHA=$(sha256sum "$OUTPUT/$APP_ARCHIVE" | cut -d' ' -f1)
@@ -29,4 +37,10 @@ printf '{\n  "source_revision": "%s",\n  "platform": "%s",\n  "ruby": "%s",\n  "
   "$(docker image inspect --format '{{.Created}}' "$APP_IMAGE")" "$(docker image inspect --format '{{.Size}}' "$APP_IMAGE")" "$APP_ARCHIVE" "$APP_SHA" \
   "$POSTGRES_IMAGE" "$PG_ID" "$PG_ID" "$(docker image inspect --format '{{json .RepoDigests}}' "$POSTGRES_IMAGE")" "$PG_VERSION" \
   "$(docker image inspect --format '{{.Size}}' "$POSTGRES_IMAGE")" "$PG_ARCHIVE" "$PG_SHA" > "$OUTPUT/release-manifest.json"
+mkdir -p "$OUTPUT/operator-files/deploy" "$OUTPUT/operator-files/docs"
+cp -- "$ROOT/Dockerfile" "$ROOT/.dockerignore" "$OUTPUT/operator-files/"
+cp -R -- "$ROOT/deploy/pilot" "$OUTPUT/operator-files/deploy/"
+cp -- "$ROOT/docs/production_readiness_checklist.md" "$ROOT/docs/pilot_deployment_preparation.md" "$OUTPUT/operator-files/docs/"
+printf '{"inventory":"%s","property":"%s","patient":"%s","shared_image_id":"%s","source_checkout_required_for_build":true}\n' "${APPLICATION_ALIASES[0]}" "${APPLICATION_ALIASES[1]}" "${APPLICATION_ALIASES[2]}" "$APP_ID" > "$OUTPUT/application-references.json"
+(cd "$OUTPUT" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS && sha256sum -c SHA256SUMS >/dev/null)
 echo "Exported source $REVISION and matching image archives to $OUTPUT. Add verified evidence; security admission is not automatic."
