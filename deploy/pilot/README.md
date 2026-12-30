@@ -132,13 +132,16 @@ was explicitly approved for local HTTP; it never enables public HTTP sessions.
 All three applications use the same immutable runtime image, selected explicitly
 by `APP_PRODUCT`; source is not duplicated. Set the same verified image reference
 in their separate env files. An explicit build requires a clean committed checkout
-and refuses to overwrite an existing release tag.
+and refuses to overwrite an existing release tag. Base-stage caching is bypassed
+on release builds so `apt-get update/install` picks up supported security patches;
+locked application gems are unchanged. The Docker BuildKit frontend must support
+`--no-cache-filter`. Verified archives retain the exact tested package versions.
 
 ```bash
 RELEASE=$(git rev-parse --short=12 HEAD)
 # Set APP_IMAGE=smart-suite:$RELEASE-ruby3.4.13 in each instance.env.
 # Either let the FIRST initial deployment build once (next section), OR:
-docker build --pull --build-arg RUBY_VERSION=3.4.13 \
+docker build --pull --no-cache-filter base --build-arg RUBY_VERSION=3.4.13 \
   --label "org.opencontainers.image.revision=$(git rev-parse HEAD)" \
   --label "org.opencontainers.image.created=$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
   -t "smart-suite:$RELEASE-ruby3.4.13" .

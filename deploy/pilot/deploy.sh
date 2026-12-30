@@ -122,7 +122,7 @@ if [[ "$BUILD" = 1 ]]; then
   [[ -z "$(git -C "$REPO_DIR" status --porcelain --untracked-files=all)" ]] || fail 'Build requires a clean committed checkout.'
   docker image inspect "$APP_IMAGE" >/dev/null 2>&1 && fail 'Release tag already exists; use it without --build or select a new tag.'
   df -h "$REPO_DIR"
-  docker build --pull --build-arg "RUBY_VERSION=$(config_value PILOT_RUBY_VERSION)" \
+  docker build --pull --no-cache-filter base --build-arg "RUBY_VERSION=$(config_value PILOT_RUBY_VERSION)" \
     --label "org.opencontainers.image.revision=$(git -C "$REPO_DIR" rev-parse HEAD)" \
     --label "org.opencontainers.image.created=$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
     --tag "$APP_IMAGE" --file "$REPO_DIR/Dockerfile" "$REPO_DIR"
