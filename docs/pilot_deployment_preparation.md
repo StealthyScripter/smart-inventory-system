@@ -378,3 +378,27 @@ For existing instances, use `--backup-dir /var/backups/smart-suite/SELECTED-PROJ
 | VPS / live DNS / HTTPS / SMTP / offsite recovery | Not verified; no access or deployment performed |
 
 See the [existing runbook](../deploy/pilot/README.md) and [matched backup/rollback procedure](../deploy/pilot/backup_restore.md). No new application features, roles, schema migration or Inventory development is part of this update.
+
+## Final frozen release packaging — 30 December 2026
+
+Starting source `8ae6881`; no application features, roles, business logic, schema or
+Inventory-specific source/tests are changed in this phase. The operator-approved
+literal-localhost HTTP profile retains Secure/HttpOnly/SameSite=Lax host-only cookies
+and CSRF origin/token checks; public deployments retain HTTPS. Cookie names include
+the explicit instance identifier. Property/Patient localhost aliases select an exact
+existing configured organization/property. Public mapping and source domains remain
+external configuration, with no schema changes.
+
+The authoritative current [operator handbook](../deploy/pilot/README.md) standardizes
+the existing entry point for deployment, lifecycle, migrations, backups, empty-target
+restore and explicitly compatible image rollback. No seeds/reset/downward migrations,
+volume deletion, live DNS, VPS access or automatic Git push are authorized. The
+source commit is built once for all three explicit application selections.
+
+The generated `tmp/final-release/package/release-manifest.json`, verification report,
+raw scans and per-finding residual report record actual final-image results and
+pending operator security decisions. Historical `79ae084`/other earlier images above
+are not the current release. This checkout began clean, including `db/schema.rb`;
+only disposable databases are used for fresh/upgrade/restore verification. Secret
+files, databases, attachments and image archives remain outside Git. No automatic
+risk acceptance is implied by a successful build, test suite or image scan.

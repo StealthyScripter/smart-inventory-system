@@ -2,7 +2,7 @@
   "sites": {
     "@": { "kind": "company" },
     "smartproperty": { "kind": "property_software" },
-    "property-one.smartproperty": {
+    "springhouse.smartproperty": {
       "kind": "property",
       "account_id": 1001,
       "property_id": 2001,

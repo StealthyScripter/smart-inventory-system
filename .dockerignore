@@ -65,3 +65,9 @@
 /README.md
 /db/seeds.rb
 /app/services/demo_marketplace_seed.rb
+# Host agent state and cloud credentials never belong in a runtime image.
+/.agents/
+/.codex/
+/.aws/
+/.ssh/
+/acceptance-review/

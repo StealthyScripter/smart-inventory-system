@@ -46,6 +46,14 @@ RSpec.describe "Explicit public website boundaries", type: :request do
     end
   end
 
+  it "binds localhost only to an explicitly selected existing organization website" do
+    configured = SuiteWebsites::Configuration.new(root_domain: "suite.localhost", product: "property", sites: { "springhouse.smartproperty" => site }, local_site: "springhouse.smartproperty")
+    expect(configured.resolve("localhost")).to eq(configured.resolve("springhouse.smartproperty.suite.localhost"))
+    expect(configured.resolve("unknown.suite.localhost")).to be_nil
+    expect { SuiteWebsites::Configuration.new(root_domain: "suite.localhost", product: "property", sites: { "springhouse.smartproperty" => site }, local_site: "unassigned.smartproperty") }.to raise_error(ArgumentError)
+    expect { SuiteWebsites::Configuration.new(root_domain: "suite.localhost", product: "property", sites: { "smartproperty" => { "kind" => "property_software" } }, local_site: "smartproperty") }.to raise_error(ArgumentError)
+  end
+
   it "renders only the explicitly approved property information, never private fields or occupancy" do
     get "/", env: { SuiteWebsites::ENV_KEY => site }
     expect(response).to have_http_status(:ok)

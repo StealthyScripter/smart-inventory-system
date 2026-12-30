@@ -18,6 +18,8 @@ x-runtime: &runtime
   environment: &environment
     RAILS_ENV: production
     PILOT_DEPLOYMENT: "1"
+    PILOT_LOCALHOST_HTTP: ${PILOT_LOCALHOST_HTTP:-0}
+    APP_PORT: ${APP_PORT:?}
     APP_PRODUCT: ${APP_PRODUCT:?}
     APP_INSTANCE: ${ORGANIZATION_KEY:?}-${APP_PRODUCT:?}
     APP_HOST: ${APP_HOST:?Set the exact external hostname}
@@ -77,6 +79,12 @@ services:
     command: ["./bin/jobs"]
     mem_limit: ${WORKER_MEMORY_LIMIT:-1g}
     pids_limit: 256
+    healthcheck:
+      test: [CMD, ./bin/pilot-entrypoint, ./bin/rails, runner, deploy/pilot/worker_health.rb]
+      interval: 30s
+      timeout: 20s
+      start_period: 60s
+      retries: 3
   db:
     image: ${POSTGRES_IMAGE:-postgres:17-bookworm}
     restart: unless-stopped

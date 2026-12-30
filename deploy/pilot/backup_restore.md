@@ -84,3 +84,18 @@ private-attachment change or role grant is needed for these public files.
 An image predating the hostname implementation cannot provide these websites;
 keep the prior configuration alongside that image for a presentation rollback.
 The VPS, DNS, HTTPS and offsite recovery steps remain unverified locally.
+
+## Current standard operator commands
+
+The [single deployment handbook](README.md) and executable `deploy.sh` now provide
+`--backup`, `--restore`, `--migrate`, `--rollback`, lifecycle and status/log operations.
+Use those commands rather than maintaining another deployment system. Restore is
+restricted to empty isolated volumes, checks all bundle checksums, rejects archive
+traversal/links, restores all four databases and private attachments, checks schema,
+and leaves writers stopped for job/SMTP review. Secrets still require independent
+encrypted recovery; they are not copied into the ordinary application bundle.
+Current local results and exact image/source references are recorded in the generated
+`tmp/final-release/package/` manifest/report, not the historical image paragraphs above.
+The localhost profile was explicitly approved for literal localhost HTTP with secure
+cookies and mandatory CSRF; public-domain operation retains HTTPS. Actual provider
+recovery, public ingress and offsite recovery remain separate unverified gates.

@@ -1,7 +1,7 @@
 {
   "sites": {
     "smartpatient": { "kind": "patient_software" },
-    "clinic-one.smartpatient": {
+    "uzimahc.smartpatient": {
       "kind": "healthcare",
       "account_id": 1001,
       "public": {

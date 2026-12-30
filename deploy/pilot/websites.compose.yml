@@ -3,6 +3,7 @@
 services:
   web:
     environment:
+      SUITE_LOCAL_SITE: ${SUITE_LOCAL_SITE:-}
       SUITE_ROOT_DOMAIN: ${SUITE_ROOT_DOMAIN:?Set the configurable pilot root domain}
       SUITE_WEBSITES_FILE: /run/suite-websites.json
       SUITE_PUBLIC_ASSETS_ROOT: /rails/website-assets

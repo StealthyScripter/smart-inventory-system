@@ -26,10 +26,17 @@ Rails.application.configure do
   config.active_storage.service = ENV.fetch("ACTIVE_STORAGE_SERVICE", "local").to_sym
 
   # Assume all access to the app is happening through a SSL-terminating reverse proxy.
-  config.assume_ssl = true
+  local_http = ENV["PILOT_DEPLOYMENT"] == "1" && ENV["PILOT_LOCALHOST_HTTP"] == "1"
+  raise "Local HTTP profile requires literal localhost" if local_http && ENV["APP_HOST"] != "localhost"
+  config.assume_ssl = !local_http
 
   # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.
   config.force_ssl = true
+  if local_http
+    # Explicit operator-approved loopback profile. Public hosts still redirect to HTTPS;
+    # secure, host-only cookies and Rails CSRF origin/token checks remain enabled.
+    config.ssl_options = { redirect: { exclude: ->(request) { request.host == "localhost" } } }
+  end
 
   # Skip http-to-https redirect for the default health check endpoint.
   # config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/up" } } }
@@ -61,10 +68,16 @@ Rails.application.configure do
   # config.action_mailer.raise_delivery_errors = false
 
   # Set host to be used by links generated in mailer templates.
-  config.action_mailer.default_url_options = { host: ENV.fetch("APP_HOST", "example.com"), protocol: "https" }
+  config.action_mailer.default_url_options = { host: ENV.fetch("APP_HOST", "example.com"), protocol: local_http ? "http" : "https" }
   if ENV["APP_HOST"].present?
     config.hosts = [ENV.fetch("APP_HOST")]
-    config.action_controller.default_url_options = { host: ENV.fetch("APP_HOST"), protocol: "https" }
+    config.action_controller.default_url_options = { host: ENV.fetch("APP_HOST"), protocol: local_http ? "http" : "https" }
+  end
+
+  if local_http
+    local_options = { host: "localhost", protocol: "http", port: Integer(ENV.fetch("APP_PORT")) }
+    config.action_mailer.default_url_options = local_options
+    config.action_controller.default_url_options = local_options
   end
 
   if ENV["SMTP_ADDRESS"].present?

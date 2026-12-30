@@ -16,7 +16,7 @@ module SuiteWebsites
   class Configuration
     attr_reader :root_domain, :sites, :product
 
-    def initialize(root_domain:, sites:, product:)
+    def initialize(root_domain:, sites:, product:, local_site: nil)
       @root_domain = root_domain.to_s.downcase
       @product = product
       raise ArgumentError, "Invalid SUITE_ROOT_DOMAIN" unless HOST.match?(@root_domain)
@@ -52,7 +52,13 @@ module SuiteWebsites
         raise ArgumentError, "Invalid public telephone" if content["telephone"].present? && !content["telephone"].match?(/\A[+0-9 ()-]{3,40}\z/)
         content.each_value { |value| value.freeze }
         [host, site.merge("public" => content.freeze).freeze]
-      end.freeze
+      end
+      if local_site.present?
+        selected = @sites.fetch("#{local_site}.#{@root_domain}") { raise ArgumentError, "Local website must select an explicitly configured hostname" }
+        raise ArgumentError, "Local website must select an organization/property" unless %w[property healthcare].include?(selected["kind"])
+        @sites["localhost"] = selected
+      end
+      @sites.freeze
     end
 
     def resolve(host)
