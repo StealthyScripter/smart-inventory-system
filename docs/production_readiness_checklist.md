@@ -1,12 +1,14 @@
-Current security-remediation verification is recorded in `tmp/v1-security-release/package/`.
-The previous `52c03af` package remains preserved at `tmp/v1-pilot-release/package/`.
-Application functionality, authorization and schema remain frozen; residual risks require explicit operator approval.
+Current compatible security-follow-up verification is recorded in `tmp/v1-security-followup/package/`.
+The previous packages remain preserved at `tmp/v1-security-release/package/` and
+`tmp/v1-pilot-release/package/`. Application functionality, authorization and schema
+remain frozen. The operator selected vendor-supported builds and retained
+vendor-unpatched blockers; public deployment is still blocked, not risk-approved.
 
 # Pilot production readiness checklist
 
 Current v1.0 feature baseline: `bcfad035bd94fbbd5db10ed2e026bc688edf9868`.
 The current image/source manifest, verification report and residual findings are
-generated under `tmp/v1-pilot-release/package/`; earlier result paragraphs are
+generated under `tmp/v1-security-followup/package/`; earlier result paragraphs are
 historical. The canonical operator handbook remains `deploy/pilot/README.md`.
 Security admission requires operator review; no VPS operation is authorized.
 
