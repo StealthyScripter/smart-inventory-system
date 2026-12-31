@@ -13,7 +13,7 @@ Operations (one):
   --backup DIR                 Quiesced backup, then resume previous services
   --restore DIR                Restore only into empty isolated volumes
   --rollback IMAGE --schema-compatible --backup-dir DIR
-Options: --build, --websites, --image IMAGE (prebuilt immutable image)
+Options: --build, --build-postgres (with --build), --websites, --image IMAGE
 Legacy invocation with only --backup-dir DIR means --update.
 USAGE
   exit 2
@@ -22,7 +22,7 @@ fail() { echo "ERROR: $*" >&2; exit 1; }
 [[ $# -ge 1 ]] || usage
 ENV_FILE=$1; shift
 [[ "$ENV_FILE" = /* && -f "$ENV_FILE" ]] || usage
-OP=; BUILD=0; WEBSITES=0; BACKUP_DIR=; RESTORE_DIR=; IMAGE_OVERRIDE=; COMPATIBLE=0
+OP=; BUILD=0; BUILD_POSTGRES=0; WEBSITES=0; BACKUP_DIR=; RESTORE_DIR=; IMAGE_OVERRIDE=; COMPATIBLE=0
 operation() { [[ -z "$OP" ]] || usage; OP=$1; }
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -36,12 +36,14 @@ while [[ $# -gt 0 ]]; do
     --image) [[ $# -ge 2 ]] || usage; IMAGE_OVERRIDE=$2; shift 2 ;;
     --schema-compatible) COMPATIBLE=1; shift ;;
     --build) BUILD=1; shift ;;
+    --build-postgres) BUILD_POSTGRES=1; shift ;;
     --websites) WEBSITES=1; shift ;;
     *) usage ;;
   esac
 done
 [[ -n "$OP" ]] || { [[ -n "$BACKUP_DIR" ]] && OP=update; }
 [[ -n "$OP" ]] || usage
+[[ "$BUILD_POSTGRES" = 0 || "$BUILD" = 1 ]] || fail '--build-postgres requires --build.'
 case "$OP" in update|migrate|rollback) [[ "$BACKUP_DIR" = /* ]] || usage ;; esac
 [[ "$OP" != rollback || "$COMPATIBLE" = 1 ]] || fail 'Rollback needs an explicit --schema-compatible decision; otherwise restore into a NEW instance.'
 SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
@@ -77,7 +79,9 @@ if [[ "$OP" != status && "$OP" != logs && "$OP" != stop ]]; then
 fi
 if [[ -n "$IMAGE_OVERRIDE" ]]; then export APP_IMAGE=$IMAGE_OVERRIDE; fi
 APP_IMAGE=$(config_value APP_IMAGE)
+POSTGRES_IMAGE=$(config_value POSTGRES_IMAGE)
 [[ "$APP_IMAGE" = *@sha256:* || "$APP_IMAGE" = *:* && "$APP_IMAGE" != *:latest && "$APP_IMAGE" != *REPLACE* ]] || fail 'Select an immutable image tag/digest.'
+[[ "$POSTGRES_IMAGE" = *@sha256:* || "$POSTGRES_IMAGE" = *:* && "$POSTGRES_IMAGE" != *:latest && "$POSTGRES_IMAGE" != *REPLACE* ]] || fail 'Select an immutable PostgreSQL image tag/digest.'
 if [[ "$OP" = status ]]; then compose ps; exit; fi
 if [[ "$OP" = logs ]]; then exec docker compose --project-name "$PROJECT" --env-file "$ENV_FILE" "${FILES[@]}" logs --tail 100 --follow web worker db; fi
 LOCK_ROOT="${XDG_RUNTIME_DIR:-/tmp}/smart-suite-operator-$UID"
@@ -116,6 +120,12 @@ check_disk() {
 }
 check_disk "$REPO_DIR"
 [[ -z "$BACKUP_DIR" ]] || check_disk "$BACKUP_DIR"
+if [[ "$BUILD_POSTGRES" = 0 ]]; then
+  docker image inspect "$POSTGRES_IMAGE" >/dev/null 2>&1 || fail 'PostgreSQL image missing: load the verified archive or use --build --build-postgres.'
+else
+  [[ "$POSTGRES_IMAGE" != *@* && "$POSTGRES_IMAGE" = smart-suite-postgres:* ]] || fail 'Build PostgreSQL into a new smart-suite-postgres release tag.'
+  docker image inspect "$POSTGRES_IMAGE" >/dev/null 2>&1 && fail 'PostgreSQL release tag already exists; use the verified image without --build-postgres.'
+fi
 
 if [[ "$BUILD" = 1 ]]; then
   [[ "$OP" = initialize || "$OP" = update ]] || fail '--build applies only to initialize/update.'
@@ -126,6 +136,12 @@ if [[ "$BUILD" = 1 ]]; then
     --label "org.opencontainers.image.revision=$(git -C "$REPO_DIR" rev-parse HEAD)" \
     --label "org.opencontainers.image.created=$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
     --tag "$APP_IMAGE" --file "$REPO_DIR/Dockerfile" "$REPO_DIR"
+  if [[ "$BUILD_POSTGRES" = 1 ]]; then
+    docker build --pull --no-cache-filter runtime \
+      --label "org.opencontainers.image.revision=$(git -C "$REPO_DIR" rev-parse HEAD)" \
+      --label "org.opencontainers.image.created=$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+      --tag "$POSTGRES_IMAGE" --file "$SCRIPT_DIR/Dockerfile.postgres" "$REPO_DIR"
+  fi
 fi
 docker image inspect "$APP_IMAGE" >/dev/null 2>&1 || fail 'Image missing: load the verified archive, pull the exact image, or use --build.'
 image_revision() { docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$APP_IMAGE"; }
@@ -144,7 +160,11 @@ backup() {
     docker image inspect --format '{{.Id}} {{index .Config.Labels "org.opencontainers.image.revision"}}' "$(docker inspect --format '{{.Image}}' "$running_web")" > "$BACKUP_DIR/previous-image.txt"
   fi
   compose stop web worker
-  wait_database
+  # Start the EXISTING database without changing its image before the backup.
+  # A missing database must fail rather than create a misleading empty backup.
+  compose start --wait --wait-timeout 120 db
+  compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -Atc 'SELECT 1' >/dev/null
+  docker inspect --format '{{.Image}}' "$(service_containers db)" > "$BACKUP_DIR/previous-postgres-image.txt"
   for database in primary cache queue cable; do
     compose exec -T db pg_dump -U postgres -d "$database" --format=custom --no-owner --no-privileges > "$BACKUP_DIR/$database.dump"
     test -s "$BACKUP_DIR/$database.dump"

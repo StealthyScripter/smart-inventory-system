@@ -87,7 +87,7 @@ services:
       start_period: 60s
       retries: 3
   db:
-    image: ${POSTGRES_IMAGE:-postgres:17-bookworm}
+    image: ${POSTGRES_IMAGE:?Set the verified PostgreSQL image}
     restart: unless-stopped
     environment:
       POSTGRES_USER: postgres

@@ -4,8 +4,9 @@ This is the single operator entry point for the shared repository's Inventory,
 Property and Patient instances. Feature development is frozen. These commands do
 not configure DNS, install a proxy, access a VPS or provision organizations.
 The operator selects the release and runs commands on the intended server.
-Current v1.0 verification artifacts belong to `tmp/v1-pilot-release/package/` and are
-not committed. The feature baseline is `bcfad035bd94fbbd5db10ed2e026bc688edf9868`. Earlier
+Current security-remediation artifacts belong to `tmp/v1-security-release/package/`.
+The previous verified package remains unchanged at `tmp/v1-pilot-release/package/`.
+Neither package is committed. The feature baseline is `bcfad035bd94fbbd5db10ed2e026bc688edf9868`. Earlier
 `79ae084` and `4deb1ab` images do not contain that final Inventory implementation.
 The final release manifest records the exact release-engineering source/image SHA.
 
@@ -139,6 +140,29 @@ locked application gems are unchanged. The Docker BuildKit frontend must support
 The asset-build dummy secret file is removed before the final image is assembled;
 runtime secrets remain external and mandatory.
 
+The Ruby base is pinned by version, Debian release and official image digest.
+The application does not implement libvips transformations (`image_processing`
+is not installed and no blob variant/preview is called), so libvips and the system
+SQLite CLI are excluded; native gem SQLite support, uploads, downloads, original
+images and existing PDF exports remain. No gem/framework upgrade is implied.
+
+`deploy/pilot/Dockerfile.postgres` derives from the pinned PostgreSQL 17.12
+Bookworm image. It retains server/client binaries, libc/ICU, locales, data format,
+entrypoint and SCRAM configuration. It removes build-only GPG tools and their
+unused SQLite dependency, and starts as the existing `postgres` user directly,
+making gosu unnecessary. APT/gpgv signature verification remains enabled. Existing
+data must already have its standard postgres ownership; do not override the image
+user or automatically change ownership of unknown volumes. No libc/musl switch,
+collation migration or PostgreSQL major upgrade is performed.
+
+For a source build, set `POSTGRES_IMAGE=smart-suite-postgres:RELEASE-pg17.12`
+using the same release SHA prefix as APP_IMAGE, and add `--build-postgres` to the
+first `--build` invocation. It builds both shared images once. For prebuilt images,
+load both archives and omit both build flags. The exporter requires both image
+source labels to match the clean checkout, and records base identities and the
+Gemfile.lock checksum in `security-provenance.json`. Residual findings require
+operator review; removal of an unused component is not a patch to a retained one.
+
 ```bash
 RELEASE=$(git rev-parse --short=12 HEAD)
 # Set APP_IMAGE=smart-suite:$RELEASE-ruby3.4.13 in each instance.env.
@@ -187,7 +211,7 @@ copies credentials, databases or attachments and never grants security admission
 With external files configured, use **new project names/empty volumes**:
 
 ```bash
-./deploy/pilot/deploy.sh /etc/smart-suite/ORGANIZATION-inventory/instance.env --initialize --build
+./deploy/pilot/deploy.sh /etc/smart-suite/ORGANIZATION-inventory/instance.env --initialize --build --build-postgres
 ./deploy/pilot/deploy.sh /etc/smart-suite/ORGANIZATION-property/instance.env --initialize --websites
 ./deploy/pilot/deploy.sh /etc/smart-suite/ORGANIZATION-patient/instance.env --initialize --websites
 ```
@@ -256,7 +280,11 @@ services. Other operations fail if a concurrent operation holds the project lock
 ## 6. Backup, restore and rollback
 
 Backup and migration operations first quiesce writers and wait for PostgreSQL,
-including when the instance was fully stopped. Database readiness failure leaves
+including when the instance was fully stopped. The backup starts the existing
+database container without recreating it or switching its image. Only after a
+verified backup does an update start the selected database image on its existing
+volume. A nonexistent database fails instead of creating an empty backup.
+Database readiness failure leaves
 writers stopped and never marks an incomplete backup as complete.
 
 ```bash

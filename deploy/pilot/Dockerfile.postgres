@@ -1,0 +1,18 @@
+# syntax=docker/dockerfile:1
+# Existing PostgreSQL 17 binaries, libc/ICU, locales, data layout and entrypoint.
+FROM docker.io/library/postgres:17.12-bookworm@sha256:b05ed042e6779f57c6a9b67eb475035c254a7ac8b6dfb1280491aa5bd83da3b8 AS runtime
+LABEL org.opencontainers.image.base.name="docker.io/library/postgres:17.12-bookworm@sha256:b05ed042e6779f57c6a9b67eb475035c254a7ac8b6dfb1280491aa5bd83da3b8"
+
+# Package signatures remain verified by APT/gpgv. GPG tooling is not used by
+# PostgreSQL or the existing pg_dump/pg_restore backup workflow; it alone pulls
+# in the system SQLite library. No server-linked library is removed.
+RUN apt-get update -qq && \
+    apt-get upgrade --no-install-recommends -y && \
+    apt-get purge --auto-remove -y gnupg dirmngr gpg gpg-agent \
+      gpg-wks-client gpg-wks-server gpgconf gpgsm && \
+    rm -f /usr/local/bin/gosu && \
+    rm -rf /var/lib/apt/lists /var/cache/apt/archives
+
+# The upstream entrypoint supports an existing postgres user directly. Its
+# root-only gosu branch is unnecessary. UID/data ownership stays unchanged.
+USER postgres

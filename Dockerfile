@@ -9,14 +9,17 @@
 
 # Default follows the security-reviewed .ruby-version; pilot Compose also requires an explicit patch version.
 ARG RUBY_VERSION=3.4.13
-FROM docker.io/library/ruby:$RUBY_VERSION-slim AS base
+# Update the runtime version and official multi-platform digest together.
+FROM docker.io/library/ruby:$RUBY_VERSION-slim-trixie@sha256:99bc83f8c9df265e93b92afda71c3a01af9e826b51208383c48619c1e57ef109 AS base
+ARG RUBY_VERSION
+LABEL org.opencontainers.image.base.name="docker.io/library/ruby:${RUBY_VERSION}-slim-trixie@sha256:99bc83f8c9df265e93b92afda71c3a01af9e826b51208383c48619c1e57ef109"
 
 # Rails app lives here
 WORKDIR /rails
 
 # Install base packages
 RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y curl libjemalloc2 libpq5 libvips sqlite3 && \
+    apt-get install --no-install-recommends -y curl libjemalloc2 libpq5 && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives
 
 # Set production environment

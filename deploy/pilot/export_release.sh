@@ -9,6 +9,7 @@ ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
 [[ -z "$(git -C "$ROOT" status --porcelain --untracked-files=all)" ]] || { echo 'Export requires the clean committed release checkout.' >&2; exit 1; }
 REVISION=$(git -C "$ROOT" rev-parse HEAD)
 [[ "$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$APP_IMAGE")" = "$REVISION" ]] || { echo 'Application image revision does not match this checkout.' >&2; exit 1; }
+[[ "$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$POSTGRES_IMAGE")" = "$REVISION" ]] || { echo 'Hardened PostgreSQL image revision does not match this checkout.' >&2; exit 1; }
 APP_ID=$(docker image inspect --format '{{.Id}}' "$APP_IMAGE")
 PG_ID=$(docker image inspect --format '{{.Id}}' "$POSTGRES_IMAGE")
 PLATFORM=$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$APP_IMAGE")
@@ -17,7 +18,7 @@ RUBY=$(docker run --rm --entrypoint ruby "$APP_IMAGE" -e 'print RUBY_VERSION')
 PG_VERSION=$(docker run --rm --entrypoint postgres "$POSTGRES_IMAGE" --version)
 mkdir -p "$OUTPUT"
 APP_ARCHIVE="smart-suite-${REVISION:0:12}-$ARCH.tar.gz"
-PG_ARCHIVE="postgres-17-$ARCH.tar.gz"
+PG_ARCHIVE="smart-suite-postgres-${REVISION:0:12}-$ARCH.tar.gz"
 APPLICATION_ALIASES=()
 for application in inventory property patient; do
   alias="smart-suite-$application:${REVISION:0:12}-ruby$RUBY"
@@ -38,6 +39,11 @@ printf '{\n  "source_revision": "%s",\n  "platform": "%s",\n  "ruby": "%s",\n  "
   "$POSTGRES_IMAGE" "$PG_ID" "$PG_ID" "$(docker image inspect --format '{{json .RepoDigests}}' "$POSTGRES_IMAGE")" "$PG_VERSION" \
   "$(docker image inspect --format '{{.Size}}' "$POSTGRES_IMAGE")" "$PG_ARCHIVE" "$PG_SHA" > "$OUTPUT/release-manifest.json"
 mkdir -p "$OUTPUT/operator-files/deploy" "$OUTPUT/operator-files/docs"
+printf '{\n  "feature_baseline": "bcfad035bd94fbbd5db10ed2e026bc688edf9868",\n  "previous_release": "52c03af0d0d437a1361fcf1500f78d2214f0ae83",\n  "source_revision": "%s",\n  "dependency_lock_sha256": "%s",\n  "ruby_base_reference": "%s",\n  "postgres_base_reference": "%s",\n  "postgres_source_revision": "%s"\n}\n' \
+  "$REVISION" "$(sha256sum "$ROOT/Gemfile.lock" | cut -d' ' -f1)" \
+  "$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.base.name"}}' "$APP_IMAGE")" \
+  "$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.base.name"}}' "$POSTGRES_IMAGE")" \
+  "$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$POSTGRES_IMAGE")" > "$OUTPUT/security-provenance.json"
 cp -- "$ROOT/Dockerfile" "$ROOT/.dockerignore" "$OUTPUT/operator-files/"
 cp -R -- "$ROOT/deploy/pilot" "$OUTPUT/operator-files/deploy/"
 cp -- "$ROOT/docs/production_readiness_checklist.md" "$ROOT/docs/pilot_deployment_preparation.md" "$OUTPUT/operator-files/docs/"

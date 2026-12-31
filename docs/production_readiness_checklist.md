@@ -1,3 +1,7 @@
+Current security-remediation verification is recorded in `tmp/v1-security-release/package/`.
+The previous `52c03af` package remains preserved at `tmp/v1-pilot-release/package/`.
+Application functionality, authorization and schema remain frozen; residual risks require explicit operator approval.
+
 # Pilot production readiness checklist
 
 Current v1.0 feature baseline: `bcfad035bd94fbbd5db10ed2e026bc688edf9868`.
