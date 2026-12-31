@@ -66,7 +66,15 @@ services:
     mem_limit: ${WEB_MEMORY_LIMIT:-768m}
     pids_limit: 128
     healthcheck:
-      test: [CMD, ruby, deploy/pilot/web_health.rb]
+      # The legacy branch preserves image-only rollback to pre-helper images.
+      # Current images contain web_health.rb and do not contain curl.
+      test:
+        - CMD-SHELL
+        - |
+          if test -f deploy/pilot/web_health.rb; then
+            exec ruby deploy/pilot/web_health.rb
+          fi
+          exec curl --fail --silent --header "Host: $$APP_HOST" http://127.0.0.1:3000/up >/dev/null
       interval: 30s
       timeout: 5s
       start_period: 45s

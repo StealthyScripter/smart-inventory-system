@@ -41,6 +41,8 @@ The web container probes `/up` through Ruby's existing HTTP library, with a fixe
 loopback destination and explicit configured Host header. It does not use an
 environment HTTP proxy and rejects redirects or error responses. Curl remains a
 host-side deployment prerequisite; it is not needed in the application image.
+The Compose probe retains the previous curl command only for rollback images
+that predate the helper. This does not approve older images for public use.
 
 ## 1. Obtain and select the release
 
