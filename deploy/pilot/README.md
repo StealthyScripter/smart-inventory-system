@@ -4,9 +4,10 @@ This is the single operator entry point for the shared repository's Inventory,
 Property and Patient instances. Feature development is frozen. These commands do
 not configure DNS, install a proxy, access a VPS or provision organizations.
 The operator selects the release and runs commands on the intended server.
-Current security-remediation artifacts belong to `tmp/v1-security-release/package/`.
-The previous verified package remains unchanged at `tmp/v1-pilot-release/package/`.
-Neither package is committed. The feature baseline is `bcfad035bd94fbbd5db10ed2e026bc688edf9868`. Earlier
+Current compatible security-follow-up artifacts belong to `tmp/v1-security-followup/package/`.
+The previous packages remain unchanged at `tmp/v1-security-release/package/` and
+`tmp/v1-pilot-release/package/`. These packages are not committed. The feature
+baseline is `bcfad035bd94fbbd5db10ed2e026bc688edf9868`. Earlier
 `79ae084` and `4deb1ab` images do not contain that final Inventory implementation.
 The final release manifest records the exact release-engineering source/image SHA.
 
@@ -35,6 +36,11 @@ worker ingress. Public-domain operation additionally needs existing proxy/TLS,
 correct DNS, authorized SMTP, independent secrets and encrypted offsite recovery.
 Actual VPS HTTPS, SMTP and offsite recovery are not certified by local checks.
 Never run global prune, `down -v`, database reset or seed commands.
+
+The web container probes `/up` through Ruby's existing HTTP library, with a fixed
+loopback destination and explicit configured Host header. It does not use an
+environment HTTP proxy and rejects redirects or error responses. Curl remains a
+host-side deployment prerequisite; it is not needed in the application image.
 
 ## 1. Obtain and select the release
 

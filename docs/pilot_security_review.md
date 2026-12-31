@@ -2,9 +2,11 @@
 
 The feature baseline is `bcfad035bd94fbbd5db10ed2e026bc688edf9868`; the previous
 production release is `52c03af0d0d437a1361fcf1500f78d2214f0ae83`.
-Its images, package and acceptance evidence remain preserved. The new immutable
-image identities, full finding register and actual verification results belong
-to `tmp/v1-security-release/package/`, outside Git. Public deployment requires
+Its images, package and acceptance evidence remain preserved, along with the
+`6d86bc5873655960626a7dda93cd8f91ad691277` security release at
+`tmp/v1-security-release/package/`. The compatible follow-up's immutable image
+identities, finding register and actual verification results belong to
+`tmp/v1-security-followup/package/`, outside Git. Public deployment requires
 the operator's explicit residual-risk decision. No VPS work or push is authorized.
 
 ## Supported, limited changes
@@ -33,6 +35,24 @@ See the existing [operator handbook](../deploy/pilot/README.md) for the single
 deployment entry point, source-build flags, image loading and recovery commands.
 No application source, authorization definition, navigation or migration changes
 are part of these packaging measures.
+
+## Compatible follow-up — 31 December 2026
+
+The operator selected vendor-supported builds and retained unpatched blockers;
+custom-maintained PostgreSQL/libc builds or upstream backports are not authorized.
+Fresh signed-repository checks found no available upgrades for either existing
+runtime. Do not describe vendor-unfixed findings as patched.
+
+Curl is used inside the application image only by its old health check. Replace
+that check with Ruby's existing Net::HTTP and remove curl's unused dependency
+chain. Preserve the fixed loopback target, configured Host, timeouts and nonzero
+failure result. Host-side deployment curl is unchanged. Test valid and invalid
+HTTP responses, missing configuration, proxy isolation and native gem loading.
+
+Do not force-purge the Rails system SQLite library: Debian util-linux pre-depends
+on liblastlog2-2, which requires libsqlite3-0. Removing that essential dependency
+would create an unsupported runtime. Production still uses PostgreSQL and the
+Ruby SQLite gem's separate bundled library remains unchanged.
 
 ## Findings must retain evidence
 
