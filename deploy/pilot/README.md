@@ -164,6 +164,9 @@ making gosu unnecessary. APT/gpgv signature verification remains enabled. Existi
 data must already have its standard postgres ownership; do not override the image
 user or automatically change ownership of unknown volumes. No libc/musl switch,
 collation migration or PostgreSQL major upgrade is performed.
+The database also drops Linux capabilities and enables no-new-privileges, like
+web/worker; normal PostgreSQL, initialization and backup commands run as postgres
+without those capabilities. Database role definitions and SCRAM remain unchanged.
 
 For a source build, set `POSTGRES_IMAGE=smart-suite-postgres:RELEASE-pg17.12`
 using the same release SHA prefix as APP_IMAGE, and add `--build-postgres` to the
