@@ -135,12 +135,22 @@ by `APP_PRODUCT`; source is not duplicated. Set the same verified image referenc
 in their separate env files. An explicit build requires a clean committed checkout
 and refuses to overwrite an existing release tag. Base-stage caching is bypassed
 on release builds so `apt-get update/install` picks up supported security patches;
-locked application gems are unchanged. The Docker BuildKit frontend must support
+existing application gem versions are unchanged. The Docker BuildKit frontend must support
 `--no-cache-filter`. Verified archives retain the exact tested package versions.
 The asset-build dummy secret file is removed before the final image is assembled;
 runtime secrets remain external and mandatory.
 
 The Ruby base is pinned by version, Debian release and official image digest.
+Production keeps the Nokogiri 1.19.8 Ruby API but builds its source variant against
+checksum-pinned official libxml2 2.15.4 and libxslt 1.1.45 in an isolated build
+stage. `mini_portile2` is the source gem's necessary build dependency; existing
+platform locks and Bundler version remain. Normal workstation builds retain their
+existing native-gem selection unless `NOKOGIRI_USE_SYSTEM_LIBRARIES=true` is set.
+Only the shared libraries, provenance and licenses enter the runtime; build tools,
+source archives and XML command-line utilities do not. Native library versions
+and advisory mappings are recorded in `native-libraries.json` and release evidence.
+The new XML library's retired legacy network loaders are not used by any existing
+application workflow; no XML URL-fetch or transformation feature is introduced.
 The application does not implement libvips transformations (`image_processing`
 is not installed and no blob variant/preview is called), so libvips and the system
 SQLite CLI are excluded; native gem SQLite support, uploads, downloads, original

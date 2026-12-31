@@ -9,9 +9,15 @@ the operator's explicit residual-risk decision. No VPS work or push is authorize
 
 ## Supported, limited changes
 
-- Pin the existing Ruby 3.4.13 Trixie base by official digest; retain locked gems.
+- Pin the existing Ruby 3.4.13 Trixie base by official digest; retain existing gem versions.
   Ruby 3.4.13 already includes the upstream November security fixes. Newer major
   Ruby versions and non-security gem feature updates are outside this phase.
+- Keep Nokogiri's existing 1.19.8 Ruby API and normal workstation platform choices.
+  In production, use its documented source/system-library build with official,
+  checksum-pinned libxml2 2.15.4 and libxslt 1.1.45. Add only its required
+  mini_portile2 source-build dependency. Native library changes address the
+  advisory mappings in `deploy/pilot/native-libraries.json`; record any remaining
+  native advisories separately from OS-package scanner totals. Retain licenses.
 - Exclude libvips and the system SQLite CLI from the Rails runtime. There are no
   application blob variant/preview calls and `image_processing` is not installed.
   Original uploads/downloads, Ruby SQLite support and existing exports remain.

@@ -26,20 +26,40 @@ RUN apt-get update -qq && \
 ENV RAILS_ENV="production" \
     BUNDLE_DEPLOYMENT="1" \
     BUNDLE_PATH="/usr/local/bundle" \
-    BUNDLE_WITHOUT="development:test"
+    BUNDLE_WITHOUT="development:test" \
+    NOKOGIRI_USE_SYSTEM_LIBRARIES="true" \
+    LD_LIBRARY_PATH="/opt/suite-xml/lib"
+
+# Official, checksum-pinned native security updates; no distribution mixing.
+FROM base AS native_xml
+RUN apt-get update -qq && \
+    apt-get install --no-install-recommends -y build-essential pkg-config xz-utils zlib1g-dev && \
+    rm -rf /var/lib/apt/lists /var/cache/apt/archives
+ADD --checksum=sha256:98087fd181d9070724f3fbc65c7377db03038eb92bd882374daff44940138821 https://download.gnome.org/sources/libxml2/2.15/libxml2-2.15.4.tar.xz /tmp/libxml2.tar.xz
+ADD --checksum=sha256:9acfe68419c4d06a45c550321b3212762d92f41465062ca4ea19e632ee5d216e https://download.gnome.org/sources/libxslt/1.1/libxslt-1.1.45.tar.xz /tmp/libxslt.tar.xz
+RUN cd /tmp && tar -xf libxml2.tar.xz && cd libxml2-2.15.4 && \
+    ./configure --prefix=/opt/suite-xml --without-python --with-zlib --disable-static && \
+    make -j2 && make install && \
+    cd /tmp && tar -xf libxslt.tar.xz && cd libxslt-1.1.45 && \
+    PKG_CONFIG_PATH=/opt/suite-xml/lib/pkgconfig ./configure --prefix=/opt/suite-xml --without-python --disable-static && \
+    make -j2 && make install
 
 # Throw-away build stage to reduce size of final image
 FROM base AS build
+COPY --from=native_xml /opt/suite-xml /opt/suite-xml
+ENV PKG_CONFIG_PATH="/opt/suite-xml/lib/pkgconfig" \
+    BUNDLE_BUILD__NOKOGIRI="--use-system-libraries"
 
 # Install packages needed to build gems
 RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y build-essential git libpq-dev libyaml-dev pkg-config && \
+    apt-get install --no-install-recommends -y build-essential git libpq-dev libyaml-dev pkg-config zlib1g-dev && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives
 
 # Install application gems
 COPY Gemfile Gemfile.lock ./
 RUN bundle install && \
     rm -rf ~/.bundle/ "${BUNDLE_PATH}"/ruby/*/cache "${BUNDLE_PATH}"/ruby/*/bundler/gems/*/.git && \
+    rm -rf "${BUNDLE_PATH}"/ruby/*/gems/nokogiri-*/ports/archives && \
     bundle exec bootsnap precompile --gemfile
 
 # Copy application code
@@ -57,6 +77,10 @@ RUN SECRET_KEY_BASE_DUMMY=1 ./bin/rails assets:precompile && \
 
 # Final stage for app image
 FROM base
+COPY --from=native_xml /opt/suite-xml /opt/suite-xml
+COPY --from=native_xml /tmp/libxml2-2.15.4/Copyright /opt/suite-xml/licenses/libxml2-Copyright
+COPY --from=native_xml /tmp/libxslt-1.1.45/Copyright /opt/suite-xml/licenses/libxslt-Copyright
+COPY deploy/pilot/native-libraries.json /opt/suite-xml/provenance.json
 
 # Copy built artifacts: gems, application
 COPY --from=build "${BUNDLE_PATH}" "${BUNDLE_PATH}"
@@ -65,7 +89,9 @@ COPY --from=build /rails /rails
 # Run and own only the runtime files as a non-root user for security
 RUN groupadd --system --gid 1000 rails && \
     useradd rails --uid 1000 --gid 1000 --create-home --shell /bin/bash && \
-    chown -R rails:rails db log storage tmp
+    chown -R rails:rails db log storage tmp && \
+    rm -rf /opt/suite-xml/bin /opt/suite-xml/share /opt/suite-xml/include /opt/suite-xml/lib/pkgconfig && \
+    rm -f /opt/suite-xml/lib/*.la
 USER 1000:1000
 
 # Entrypoint prepares the database.

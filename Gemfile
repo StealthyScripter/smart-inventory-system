@@ -2,6 +2,8 @@ source "https://rubygems.org"
 
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
 gem "rails", "~> 8.1.4", ">= 8.1.4.1"
+# Production builds use maintained native XML libraries with the same Nokogiri API.
+gem "nokogiri", "1.19.8", force_ruby_platform: ENV["NOKOGIRI_USE_SYSTEM_LIBRARIES"] == "true"
 # The modern asset pipeline for Rails [https://github.com/rails/propshaft]
 gem "propshaft"
 # Keep SQLite for local installs and migration rehearsals. PostgreSQL uses DATABASE_URL.

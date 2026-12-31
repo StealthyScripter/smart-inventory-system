@@ -1,0 +1,21 @@
+{
+  "nokogiri_api_version": "1.19.8",
+  "build": "Supported source gem with --use-system-libraries; production sets NOKOGIRI_USE_SYSTEM_LIBRARIES=true",
+  "libraries": {
+    "libxml2": {
+      "version": "2.15.4",
+      "previous_bundled_version": "2.13.9",
+      "source": "https://download.gnome.org/sources/libxml2/2.15/libxml2-2.15.4.tar.xz",
+      "sha256": "98087fd181d9070724f3fbc65c7377db03038eb92bd882374daff44940138821",
+      "security_advisories": ["CVE-2026-86138", "CVE-2026-86140", "CVE-2026-86142", "CVE-2026-86143", "CVE-2026-86144"]
+    },
+    "libxslt": {
+      "version": "1.1.45",
+      "previous_bundled_version": "1.1.43",
+      "source": "https://download.gnome.org/sources/libxslt/1.1/libxslt-1.1.45.tar.xz",
+      "sha256": "9acfe68419c4d06a45c550321b3212762d92f41465062ca4ea19e632ee5d216e",
+      "security_advisories": ["CVE-2025-7424", "CVE-2025-11731"]
+    }
+  },
+  "scope": "Rails web/worker only. PostgreSQL retains its separate Bookworm-linked libxml2; its residual findings are not fixed by this update."
+}

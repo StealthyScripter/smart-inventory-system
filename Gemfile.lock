@@ -149,6 +149,7 @@ GEM
       net-smtp
     marcel (1.1.0)
     mini_mime (1.1.5)
+    mini_portile2 (2.8.9)
     minitest (5.26.0)
     msgpack (1.8.8)
     net-imap (0.7.0)
@@ -168,6 +169,9 @@ GEM
       logger
       openssl (>= 3.2.0)
     nio4r (2.7.4)
+    nokogiri (1.19.8)
+      mini_portile2 (~> 2.8.2)
+      racc (~> 1.4)
     nokogiri (1.19.8-aarch64-linux-gnu)
       racc (~> 1.4)
     nokogiri (1.19.8-aarch64-linux-musl)
@@ -398,6 +402,7 @@ DEPENDENCIES
   importmap-rails
   jbuilder
   kamal
+  nokogiri (= 1.19.8)
   pg (~> 1.6)
   propshaft
   puma (~> 7.2, >= 7.2.3)
